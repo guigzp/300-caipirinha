@@ -11,7 +11,7 @@ test('the menu offers local play and a disabled online button',()=>{
  const html=titleScreen(base);
  assert.match(html,/data-action="title-play"/);
  assert.match(html,/<button class="ts-online" data-action="title-online" disabled/);
- for(const action of ['rules','title-settings','title-credits'])assert.match(html,new RegExp(`data-action="${action}"`));
+ for(const action of ['rules','title-settings'])assert.match(html,new RegExp(`data-action="${action}"`));
  assert.equal((html.match(/class="ts-pal"/g)||[]).length,CHARACTERS.length);
 });
 

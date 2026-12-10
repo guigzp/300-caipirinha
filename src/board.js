@@ -29,7 +29,7 @@ export function scenery(){const B=bounds();return `<defs>
 const shade=(hex,amount,to=0)=>{const a=parseInt(hex.slice(1),16),ch=s=>Math.round(((a>>s)&255)*(1-amount)+to*amount);return `rgb(${ch(16)},${ch(8)},${ch(0)})`;};
 // Bold filled pictograms for panel types, drawn on an upright badge so they stay readable at an angle.
 const STAR='M12 2.2l2.9 6 6.6.8-4.8 4.6 1.2 6.6L12 17l-5.9 3.2 1.2-6.6L2.5 9l6.6-.8Z';
-// Panel pictures: Fluent Emoji 3D images (MIT, see CREDITS.md), stored locally in src/img/panels.
+// Panel pictures: Fluent Emoji 3D images (MIT), stored locally in src/img/panels.
 export const PANEL_IMAGES={bonus:'glowing_star',drop:'money_with_wings',draw:'joker',encounter:'crab',party:'party_popper',kiosk:'coconut',warp:'ferry',home:'hut',neutral:'palm_tree',sprint:'sprint.svg',boss:'boss.svg',seaweed:'seaweed.svg',quicksand:'quicksand.svg',minigame:'minigame.svg'};
 export const panelImage=type=>{const f=PANEL_IMAGES[type]||PANEL_IMAGES.neutral;return `src/img/panels/${f.includes('.')?f:f+'.png'}`;};
 export const PICTOS={

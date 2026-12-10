@@ -30,7 +30,7 @@ let lobby=loadLobby(localStorage);
 let roster=null,focusNext=null;
 let game=createGame(lobby.character,Date.now(),lobby.map,undefined,lobby), setup=true, started=false, rules=false, paceIndex=Number(localStorage.getItem('caipirinha-pace')??1)||0, timer, previous={}, inspected=null;
 let rolling=null;
-// The title screen (v0.84) shows before the Lobby; titleView is its menu, settings or credits page.
+// The title screen (v0.84) shows before the Lobby; titleView is its menu or settings page.
 let title=true,titleView='menu';
 // Which full-screen menu is open; the Lobby opens at its top and a title panel scrolls into view, so Back is on screen.
 let screenKey='';
@@ -417,7 +417,7 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
   sound.play('select');render();return;}
  if(action==='title-play'){title=false;titleView='menu';sound.play('select');render();return;}
  if(action==='title'){roster=null;title=true;titleView='menu';sound.play('select');render();return;}
- if(['title-menu','title-settings','title-credits'].includes(action)){titleView=action.slice(6);sound.play('select');render();return;}
+ if(['title-menu','title-settings'].includes(action)){titleView=action.slice(6);sound.play('select');render();return;}
  if(action==='sound'){toggleSound();render();return;}
  if(action==='pace-set'){paceIndex=Number(index)||0;localStorage.setItem('caipirinha-pace',paceIndex);sound.play('select');render();return;}
  if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);preloadSprites(game.players);routePlan=null;previous={};inspected=null;pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}

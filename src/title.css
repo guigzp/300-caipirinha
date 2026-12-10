@@ -53,12 +53,12 @@
 .ts-online{position:relative;border:2px dashed var(--sea-lo);background:#f2faf7;color:var(--ink-soft);opacity:1}
 #app .ts-online:disabled{cursor:not-allowed;opacity:1}
 .ts-online em{margin-left:auto;flex:none;padding:4px 10px;border-radius:999px;background:var(--sea);color:var(--ink);font:900 10px "Outfit",sans-serif;font-style:normal;letter-spacing:1.2px;text-transform:uppercase;rotate:-3deg}
-.ts-minor{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ts-minor{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .ts-chip{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:14px;border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink);font:800 14px "Outfit",sans-serif;box-shadow:inset 0 -3px 0 var(--sand-lo);transition:transform .12s,background .12s}
 .ts-chip .icon{flex:none;width:19px;height:19px}
 .ts-chip:hover{background:var(--sand-hi);transform:translateY(-1px)}.ts-chip:active{transform:translateY(1px)}
 
-/* settings and credits pages */
+/* settings page */
 /* The Back button stays in view while a long panel scrolls (phones on their side). */
 .ts-panel>header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:-4px 0 8px;padding-block:6px;background:#fffdf6}
 .ts-panel h2{margin:0;font:900 26px "Outfit",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--coral-deep)}
@@ -79,10 +79,6 @@
 .ts-seg button{padding:5px 10px;border:0;border-radius:9px;background:none;color:var(--ink-soft);font:800 13px "Outfit",sans-serif}
 .ts-seg button[aria-checked="true"]{background:var(--coral);color:var(--ink);box-shadow:inset 0 -2px 0 var(--coral-lo)}
 .ts-note{margin:10px 0 0;font-size:12px;color:var(--ink-soft);text-align:center}
-.ts-credits{margin:0;display:flex;flex-direction:column}
-.ts-credits>div{padding:9px 0;border-top:2px dashed var(--sand)}
-.ts-credits dt{font:900 11px "Outfit",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--coral-deep)}
-.ts-credits dd{margin:2px 0 0;font-size:14px}
 
 .ts-foot{padding-top:16px;display:flex;gap:14px;font:700 11px "Outfit",sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);opacity:.8}
 .ts-foot span:first-child{color:var(--coral-deep)}

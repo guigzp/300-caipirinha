@@ -6,7 +6,7 @@ import { PACES } from './pacing.js';
 import { icon,figure } from './art.js';
 
 export const VERSION='v0.104';
-export const TITLE_VIEWS=['menu','settings','credits'];
+export const TITLE_VIEWS=['menu','settings'];
 
 const back=`<button class="ts-back" data-action="title-menu" aria-label="Back to the title menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>`;
 const toggle=(action,on,label,hint,iconOn,iconOff=iconOn)=>`<div class="ts-row"><span class="ts-row-icon">${icon(on?iconOn:iconOff)}</span><span class="ts-row-text"><b id="ts-${action}">${label}</b><small>${hint}</small></span>
@@ -24,7 +24,6 @@ function menu(){return `<div class="ts-card ts-menu">
  <div class="ts-minor">
   <button class="ts-chip" data-action="rules">${icon('help')}<span>How to play</span></button>
   <button class="ts-chip" data-action="title-settings">${icon('gear')}<span>Settings</span></button>
-  <button class="ts-chip" data-action="title-credits">${icon('info')}<span>Credits</span></button>
  </div></div>`;}
 
 function settings(s){return `<div class="ts-card ts-panel" role="group" aria-labelledby="ts-settings-title"><header>${back}<h2 id="ts-settings-title">Settings</h2></header>
@@ -36,23 +35,12 @@ function settings(s){return `<div class="ts-card ts-panel" role="group" aria-lab
  ${toggle('toggle-pick-roll',!!s.pickRoll,'Pick my roll','For testing: choose your movement die instead of rolling.','dice')}
  <p class="ts-note">Settings save on this device. Most can change during a match from the top bar too.</p></div>`;}
 
-function credits(){return `<div class="ts-card ts-panel" role="group" aria-labelledby="ts-credits-title"><header>${back}<h2 id="ts-credits-title">Credits</h2></header>
- <dl class="ts-credits">
-  <div><dt>Game</dt><dd>An independent dice-and-cards board game, inspired by the party board games we love. Not an official port of anything.</dd></div>
-  <div><dt>Characters</dt><dd>Original sprite art made for this game.</dd></div>
-  <div><dt>Island, cards and icons</dt><dd>Original art, drawn in SVG for this game.</dd></div>
-  <div><dt>Music and sound</dt><dd>Original, synthesized live in your browser. No samples.</dd></div>
-  <div><dt>Panel pictures</dt><dd>Fluent Emoji by Microsoft, MIT License.</dd></div>
-  <div><dt>Fonts</dt><dd>Outfit and DM Sans, SIL Open Font License.</dd></div>
- </dl>
- <p class="ts-note">300% Caipirinha ${VERSION} · Island Mix</p></div>`;}
-
 // s: {view, sound, music, pace (index), skipFights, pickRoll, hidden (true while the rules sit on top)}
 export function titleScreen(s){const view=TITLE_VIEWS.includes(s.view)?s.view:'menu';
  return `<div class="${s.hidden?'':'modal-backdrop '}title-backdrop is-${view}" ${s.hidden?'inert':''}><section class="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
  <div class="ts-sky" aria-hidden="true"><span class="ts-sun"></span><span class="ts-cloud is-a"></span><span class="ts-cloud is-b"></span></div>
  <header class="ts-head">${logo()}</header>
  <div class="ts-shore">${lineup()}</div>
- <div class="ts-sand">${view==='settings'?settings(s):view==='credits'?credits():menu()}
+ <div class="ts-sand">${view==='settings'?settings(s):menu()}
  <footer class="ts-foot"><span>${VERSION} · Island Mix</span><span>Made for a laid-back, luck-filled little rivalry.</span></footer></div>
  </section></div>`;}
