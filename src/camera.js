@@ -14,14 +14,18 @@ export function bindMapCamera(map,{get,set,enabled,onDragEnd}){
    const padding=Math.min(24,view.width*.04,view.height*.04),slack=Math.min(48,view.width*.06,view.height*.06);
    function limitAxis(value,start,end,viewStart,viewEnd){
     const near=viewStart+padding-(start-value),far=viewEnd-padding-(end-value);
+    // Zoomed in, let the island edges slide past the screen edges so panels
+    // hidden under the HUD (player cards, top bar) can be dragged into view.
+    // Ramps in from 1x to 1.5x so normal framing stays as it was.
+    const over=(viewEnd-viewStart)*.3*clamp((zoom-1)/.5,0,1);
     if(near<=far){
      // Keep a small nudge at normal zoom; allow more framing room when enlarged.
      const center=clamp(0,near,far);
      const room=slack+Math.max(0,zoom-1)*(end-start)*.4;
-     return clamp(value,Math.max(near,center-room),Math.min(far,center+room));
+     return clamp(value,Math.max(near,center-room)-over,Math.min(far,center+room)+over);
     }
-    // When zoomed in, allow panning all the way to either edge of the island.
-    return clamp(value,far,near);
+    // Island bigger than the view: pan to either edge, plus the overscroll.
+    return clamp(value,far-over,near+over);
    }
    pan={x:limitAxis(pan.x,Math.min(...corners.map(p=>p.x)),Math.max(...corners.map(p=>p.x)),view.left,view.right),y:limitAxis(pan.y,Math.min(...corners.map(p=>p.y)),Math.max(...corners.map(p=>p.y)),view.top,view.bottom)};
   }

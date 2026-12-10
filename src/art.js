@@ -95,6 +95,10 @@ export function portrait(c,cls=''){
 // (sprites:{idle,rolled,hit,evaded,attack,ko}); a missing pose falls back to idle.
 export const POSES=['idle','rolled','hit','evaded','attack','ko'];
 export function spriteFor(c,pose='idle'){return c.sprites[pose]||c.sprites.idle;}
+// Fetch and decode every pose of the characters in play up front, so a pose swap mid-game never
+// flashes an empty frame. The Image objects are kept so the decoded pictures stay in memory.
+const spriteCache=new Map();
+export function preloadSprites(chars){for(const c of chars)for(const src of Object.values(c.sprites||{}))if(!spriteCache.has(src)){const img=new Image();img.src=src;img.decode?.().catch(()=>{});spriteCache.set(src,img);}}
 // Full-body figure for the board, lobby and title: a 100×150 box with the feet at y≈146.
 // Sprites are drawn facing left; flip:true mirrors the picture (about its own centre, x=47) to face right.
 export function figure(c,{back=false,pose='idle',flip=false}={}){

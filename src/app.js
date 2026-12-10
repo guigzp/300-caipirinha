@@ -2,7 +2,7 @@ import { createGame,dispatch,botAction,finishBattle,canPlay,specialOffer,qualifi
 import { PANEL,FIELD_EVENTS,cardView } from './data.js';
 import { movementRoutes,nextPlannedStep } from './routes.js';
 import { renderBoard,ferryStatus } from './board.js';
-import { icon,portrait,figure } from './art.js';
+import { icon,portrait,figure,preloadSprites } from './art.js';
 import { rollOverlay } from './dice.js';
 import { combatOverlay,renderCombat } from './combat.js';
 import { bindMapCamera } from './camera.js';
@@ -47,7 +47,7 @@ let battleClosing=false, previousCombat='', previousPhase='', previousExchange='
 let routePlan=null,previousRouteChoice='';
 let cameraCleanup,boundMap;
 const pace=()=>demo?PACES[1]:PACES[paceIndex];
-let turnCards=false,battlePick=false,logOpen=false, legendOpen=false, zoom=1, pan={x:0,y:0}, suppressTileClick=false;
+let turnCards=false,choiceMin=false,battlePick=false,logOpen=false, legendOpen=false, zoom=1, pan={x:0,y:0}, suppressTileClick=false;
 const app=document.querySelector('#app');
 app.className='fullscreen-game';
 const boardScene=document.createElement('section');boardScene.className='board-area';boardScene.setAttribute('aria-label','Game board');
@@ -70,7 +70,8 @@ function render(){
  if(demo&&game.phase==='won')demo.finale=true;
  app.classList.toggle('is-demo',!!demo);
  const choice=needsChoice(),showChoice=choice&&!setup&&!rules&&!rolling&&!ferry&&!cardReveal;
- app.classList.toggle('is-choice',choice);
+ if(!showChoice)choiceMin=false;
+ app.classList.toggle('is-choice',choice&&!choiceMin);
  // Sea Fog: every card face is hidden until the fog lifts (you can still play them, blind).
  document.body.classList.toggle('is-foggy',started&&eventOn(game,'fog'));
  const routeChoices=game.phase==='route'&&game.turn===0&&!routePlan?movementRoutes(player().pos,game.remaining,game):game.phase==='pier'&&game.turn===0&&!ferry?game.piers.map(id=>({key:'pier-'+id,destination:id,path:[id],pier:true})):[];
@@ -96,7 +97,7 @@ function render(){
  <aside class="right-rail"><section class="activity ${logOpen?'is-open':''}"><div class="section-label"><span>TABLE TALK</span>${icon('cards')}</div><div class="log" role="log">${game.log.slice(0,60).reverse().map((x,i,all)=>`<p class="${i===all.length-1?'latest':''}"><span>${String(x.chapter).padStart(2,'0')}</span>${x.text}</p>`).join('')}</div></section></aside></div>
  <section class="hand-area ${game.players[0].hand.length?'':'is-empty'}" aria-label="Your hand"><div class="hand">${handCards()}</div></section>
  </main><footer class="footer"><span>300% CAIPIRINHA <span class="version">ISLAND MIX · ${VERSION}</span></span><span>Made for a laid-back, luck-filled little rivalry.</span></footer>
- ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({demo:!(rolling||ferry||cardReveal),inMatch:started&&!setup}):''}${game.phase==='won'&&!setup&&!demo?victoryModal(game):''}${demo&&!demo.leaving&&(demo.caption||demo.finale)?demoCaption({...demo.caption,seen:demo.seen,holding:demo.holding,finale:demo.finale,backToMatch:demo.stash.started&&!demo.stash.setup}):''}${showChoice?choiceModal():''}${demo&&game.phase==='minigame'&&game.minigame?.over?`<div class="modal-backdrop choice-backdrop spectator-layer"><section class="choice-dialog phase-minigame" aria-labelledby="choice-title">${minigameResult(game,{spectator:true})}</section></div>`:''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
+ ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({demo:!(rolling||ferry||cardReveal),inMatch:started&&!setup}):''}${game.phase==='won'&&!setup&&!demo?victoryModal(game):''}${demo&&!demo.leaving&&(demo.caption||demo.finale)?demoCaption({...demo.caption,seen:demo.seen,holding:demo.holding,finale:demo.finale,backToMatch:demo.stash.started&&!demo.stash.setup}):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${demo&&game.phase==='minigame'&&game.minigame?.over?`<div class="modal-backdrop choice-backdrop spectator-layer"><section class="choice-dialog phase-minigame" aria-labelledby="choice-title">${minigameResult(game,{spectator:true})}</section></div>`:''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
  {const box=document.querySelector('.log');if(box&&logAtEnd)box.scrollTop=box.scrollHeight;}
  syncMinigame();
  renderCombat(combatRoot,isBattle()&&!setup&&!rules?battleModal(presentation):'');
@@ -170,7 +171,8 @@ function turnPrompt(p){
 function rollPicker(tailwind,action='roll'){const [lo,hi]=tailwind?[2,12]:[1,6];return `<div class="roll-picker" role="group" aria-labelledby="roll-picker-label"><span id="roll-picker-label">Pick your roll</span><div>${Array.from({length:hi-lo+1},(_,i)=>`<button data-action="${action}" data-pick="${lo+i}" aria-label="Move with a ${lo+i}">${lo+i}</button>`).join('')}</div></div>`;}
 function chipSpecial(p){const held=p.hand.includes('special'),how=held?'In hand.':p.freeSpecial?'Stop at home to pick it up for free.':'Stop at home and trade a card to pick it up.';return `<span class="chip-special ${held?'is-ready':''}" title="Special card: ${p.move}. ${p.moveText} ${how}">${icon(p.moveIcon)}</span>`;}
 function orderSummary(p){const o=p.order,info=ORDERS[o.type],done=qualified(p),prog=Math.min(progress(p),o.need);return `<div class="order-summary goal-${o.type} ${done?'ready':''}">${icon(info.icon)}<div><span class="eyebrow">LEVEL ${p.norma} OF 5 · ${info.name.toUpperCase()} GOAL</span><b>${done?'Goal done!':info.text(o.need)}</b><small>${done?'Stop at any home to level up.':(p.norma>=5?'Then stop at any home to win the match.':`Then stop at any home to reach level ${p.norma+1}.`)}</small></div><strong>${done?icon('check'):`${prog}/${o.need}`}</strong></div>`;}
-function choiceModal(){if(game.phase==='discard')return discardDialog(game,discardSelection);return `<div class="modal-backdrop choice-backdrop"><section class="choice-dialog phase-${game.phase} ${game.phase==='discard'?'discard-dialog':''}" role="dialog" aria-modal="true" aria-labelledby="choice-title" aria-describedby="choice-description">${actionPanel(true)}</section></div>`;}
+function choiceModal(){if(game.phase==='discard')return discardDialog(game,discardSelection);return `<div class="modal-backdrop choice-backdrop"><section class="choice-dialog phase-${game.phase} ${game.phase==='discard'?'discard-dialog':''}" role="dialog" aria-modal="true" aria-labelledby="choice-title" aria-describedby="choice-description"><button class="choice-min" data-action="choice-min" aria-label="Hide to look at the board" title="Hide to look at the board">–</button>${actionPanel(true)}</section></div>`;}
+function choicePeek(){return `<button class="choice-peek" data-action="choice-min" aria-label="Show your turn options">▴ ${game.phase==='ready'&&game.turn===0?'Your move':'Your choice'}</button>`;}
 function handCards(){const p=game.players[0];if(!p.hand.length)return '';return p.hand.map((id,i)=>{const c=cardView(id,p),discard=game.phase==='discard'&&game.turn===0,trade=game.phase==='special'&&game.turn===0;const usable=discard||(trade&&id!=='special')||(game.turn===0&&game.phase==='ready'&&canPlay(game,p,i))||(game.phase==='battle-card'&&canPlay(game,p,i,true));return `<button class="game-card tcg-card ${usable?'playable':''}" data-action="card" data-index="${i}" ${usable?'':'disabled'} style="--card:${c.color}">${cardFrame(id,c,discard?'Click to discard':trade?(usable?'Click to trade':'Already yours'):usable?'Click to play':c.type==='battle'?'During battle':'Before moving')}</button>`;}).join('');}
 // While a board die (movement, recovery, bonus…) is in the air, its roller shows the "rolled" sprite.
 function boardPoses(){const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return {};const p=game.players.find(q=>q.name===r.actor);return p?{[p.player]:'rolled'}:{};}
@@ -330,7 +332,7 @@ function startDemo(){if(rolling||ferry||cardReveal)return;
  clearTimeout(timer);sound.stop();
  const stash={game,setup,started,title,titleView,zoom,pan,inspected,routePlan};
  demo={seen:[],caption:null,holding:false,finale:false,more:false,stash};
- game=demoGame();setup=false;started=true;rules=false;battleClosing=false;routePlan=null;previous={};inspected=null;zoom=1;pan={x:0,y:0};turnCards=false;battlePick=false;
+ game=demoGame();preloadSprites(game.players);setup=false;started=true;rules=false;battleClosing=false;routePlan=null;previous={};inspected=null;zoom=1;pan={x:0,y:0};turnCards=false;battlePick=false;
  render();}
 // Ending waits for a roll, ferry or card in flight to finish (their timers write to game), then swaps the table back.
 function exitDemo(to='back'){if(!demo)return;clearTimeout(demo.hold);demo.leaving=to;demo.holding=false;render();}
@@ -369,6 +371,7 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
  if(action==='fullscreen'){toggleFullscreen();return;}
  if(action==='log'){logOpen=!logOpen;render();return;}
  if(action==='battle-pick'){battlePick=!battlePick;sound.play('select');render();return;}
+ if(action==='choice-min'){choiceMin=!choiceMin;sound.play('select');render();if(!choiceMin)document.querySelector('.choice-dialog button:not(.choice-min)')?.focus();return;}
  if(action==='turn-cards'){turnCards=!turnCards;sound.play('select');render();return;}
  if(action==='legend'){legendOpen=!legendOpen;render();return;}
  if(action==='close-inspector'){inspected=null;render();return;}
@@ -389,7 +392,7 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
  if(['title-menu','title-settings','title-credits'].includes(action)){titleView=action.slice(6);sound.play('select');render();return;}
  if(action==='sound'){toggleSound();render();return;}
  if(action==='pace-set'){paceIndex=Number(index)||0;localStorage.setItem('caipirinha-pace',paceIndex);sound.play('select');render();return;}
- if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);routePlan=null;previous={};inspected=null;pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}
+ if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);preloadSprites(game.players);routePlan=null;previous={};inspected=null;pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}
  if(action==='new'){sound.stop();clearTimeout(timer);setup=true;started=false;render();return;}
  if(action==='rules'){rules=!rules;if(rules)sound.stop();render();return;}
  if(action==='music'){music.toggle();if(music.on)sound.play('select');render();return;}
