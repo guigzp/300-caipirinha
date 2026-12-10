@@ -3,7 +3,6 @@
         "id": "abacaxi",
         "name": "Abacaxi",
         "sprites": "abacaxi",
-        "color": "#d3ec83",
         "stats": {
             "hp": 5,
             "atk": 0,
@@ -27,7 +26,6 @@
         "id": "cherry",
         "name": "Cherry",
         "sprites": "cherry",
-        "color": "#f5b781",
         "stats": {
             "hp": 7,
             "atk": 1,
@@ -50,7 +48,6 @@
         "id": "cranberry",
         "name": "Cranberry",
         "sprites": "cranberry",
-        "color": "#9ddbd8",
         "stats": {
             "hp": 4,
             "atk": -1,
@@ -73,7 +70,6 @@
         "id": "abacate",
         "name": "Abacate",
         "sprites": "abacate",
-        "color": "#b9d0ea",
         "stats": {
             "hp": 5,
             "atk": 1,
@@ -98,7 +94,6 @@
         "id": "alicianrone",
         "name": "Alicianrone",
         "sprites": "alicianrone",
-        "color": "#e9c3f0",
         "stats": {
             "hp": 5,
             "atk": 1,

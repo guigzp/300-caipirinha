@@ -2,6 +2,7 @@
 // Play online is a placeholder for now. Settings reuse the switches from the top bar (sound, music,
 // pace, bot fights), and How to play opens the rules. Pure template: it reads only its arguments.
 import { CHARACTERS } from './engine.js';
+import { SEAT_COLORS } from './data.js';
 import { PACES } from './pacing.js';
 import { icon,figure } from './art.js';
 
@@ -16,7 +17,7 @@ function logo(){return `<div class="ts-logo"><span class="ts-slice" aria-hidden=
  <p class="ts-tagline">A little luck. A lot of lime.</p>`;}
 // Everyone on the beach, standing along the waterline.
 // Only the first few fit on the shore, however big the roster grows (v0.104).
-function lineup(){return `<div class="ts-lineup" aria-hidden="true">${CHARACTERS.slice(0,6).map((c,i)=>`<span class="ts-pal" style="--player:${c.color};--i:${i}"><span class="ts-shadow"></span>${figure(c)}</span>`).join('')}</div>`;}
+function lineup(){return `<div class="ts-lineup" aria-hidden="true">${CHARACTERS.slice(0,6).map((c,i)=>`<span class="ts-pal" style="--player:${SEAT_COLORS[i%4]};--i:${i}"><span class="ts-shadow"></span>${figure(c)}</span>`).join('')}</div>`;}
 
 function menu(){return `<div class="ts-card ts-menu">
  <button class="primary ts-play" data-action="title-play">${icon('dice')}<span><b>Play locally</b><small>You and 3 bots on this device</small></span></button>

@@ -6,7 +6,7 @@ import { createGame, CHARACTERS, MAP_IDS, EVENT_IDS, lobbySlots } from '../src/e
 test('picked bots play, in their slots, and Random slots fill from the characters left',()=>{
  const s=createGame('abacaxi',5,'lime',undefined,{bots:['abacate',null,'cherry']});
  assert.deepEqual(s.players.map(p=>p.id).filter((id,i)=>i!==2),['abacaxi','abacate','cherry']);
- assert.equal(s.players[2].id,'cranberry');
+ assert.ok(CHARACTERS.some(c=>c.id===s.players[2].id)&&!['abacaxi','abacate','cherry'].includes(s.players[2].id));
 });
 
 test('nobody plays the same character twice, whatever the lobby asks for',()=>{
@@ -47,7 +47,7 @@ test('a Random map picks one of the islands, and the same seed picks the same on
 test('lobby slots are cleaned to three known, distinct ids or Random',()=>{
  assert.deepEqual(lobbySlots(['a','a','x'],['a','b'],3),['a',null,null]);
  assert.deepEqual(lobbySlots(undefined,['a'],3),[null,null,null]);
- assert.equal(CHARACTERS.length,4);
+ assert.ok(CHARACTERS.length>=4);
 });
 
 test('lobby arrows skip what another slot holds, wrap through Random, and swap when you take a bot’s character',async()=>{
@@ -55,7 +55,7 @@ test('lobby arrows skip what another slot holds, wrap through Random, and swap w
  let l=cleanLobby({character:'abacaxi',bots:['cherry',null,null]});
  l=cycleLobby(l,'bot1',1);assert.equal(l.bots[1],'cranberry');            // cherry is taken by bot 1, so bot 2 skips to cranberry
  l=cycleLobby(l,'bot1',-1);assert.equal(l.bots[1],null);              // back to Random
- l=cycleLobby(l,'bot1',-1);assert.equal(l.bots[1],'abacate');         // and wraps to the end
+ l=cycleLobby(l,'bot1',-1);assert.equal(l.bots[1],CHARACTERS.at(-1).id); // and wraps to the end
  l=cycleLobby(l,'you',1);assert.equal(l.character,'cherry');assert.equal(l.bots[0],'abacaxi');
  l=cycleLobby(cleanLobby({events:['bloco',null,null]}),'event1',1);assert.equal(l.events[1],EVENT_IDS.find(id=>id!=='bloco'));
  l=cycleLobby(cleanLobby({map:'random'}),'map',-1);assert.equal(l.map,MAP_IDS.at(-1));

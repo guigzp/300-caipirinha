@@ -2,7 +2,7 @@
 // slots on a band across the middle, your abilities, deck and the three field events below. The island,
 // every bot and every event can be left on Random. Pure state helpers plus one template function.
 import { CHARACTERS,MAP_IDS,EVENT_IDS,RANDOM,lobbySlots } from './engine.js';
-import { PANEL,MAPS,FIELD_EVENTS,project,withSkin } from './data.js';
+import { PANEL,MAPS,FIELD_EVENTS,SEAT_COLORS,project,withSkin } from './data.js';
 import { buildMap } from './maps.js';
 import { icon,figure,spriteFor } from './art.js';
 import { deckStrip } from './deck-builder.js';
@@ -78,20 +78,22 @@ const artButton=(slot,label,body)=>`<button class="lb-art" data-action="roster-o
 // Your skin: once the character is chosen, its recolors and alternatives cycle under its name.
 function skinCycler(c,l){const skins=c.skins||[];if(skins.length<2)return '';const i=Math.max(0,skins.findIndex(k=>k.id===l.skin));
  return `<div class="lb-skin">${cycler('skin','skin',`<small>${skins[i].name}</small><small class="lb-skin-n">${i+1}/${skins.length}</small>`)}</div>`;}
-function youSlot(c,l){const worn=withSkin(c,l.skin);return `<article class="lb-slot is-you" style="--player:${c.color}"><header><span class="lb-badge">P1</span><b>You</b></header>
+function youSlot(c,l){const worn=withSkin(c,l.skin);return `<article class="lb-slot is-you" style="--player:${SEAT_COLORS[0]}"><header><span class="lb-badge">P1</span><b>You</b></header>
  ${artButton('you','your character',`<span class="lb-ring"></span>${figure(worn)}`)}${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}${skinCycler(c,l)}</article>`;}
-function botSlot(id,i){const c=char(id);return `<article class="lb-slot ${c?'':'is-random'}" style="--player:${c?.color||'#c9d6cf'}"><header><span class="lb-badge">P${i+2}</span><b>Bot ${i+1}</b></header>
+function botSlot(id,i){const c=char(id);return `<article class="lb-slot ${c?'':'is-random'}" style="--player:${SEAT_COLORS[i+1]}"><header><span class="lb-badge">P${i+2}</span><b>Bot ${i+1}</b></header>
  ${artButton('bot'+i,`bot ${i+1}`,c?`<span class="lb-ring"></span>${figure(c)}`:mystery)}${c?stats(c):'<div class="lb-stats is-empty"><small>Any character left</small></div>'}${cycler('bot'+i,`bot ${i+1}`,`<b>${c?c.name:'Random'}</b>`)}</article>`;}
 
 // The roster sheet. r: {slot, query, sort, trait, peek}. Tiles pick on click; hovering or focusing one
 // shows it in the side panel. Faces are lazy <img>s so a 100+ roster only loads what scrolls into view.
+// The roster wears the colour of the seat being chosen for: P1 for you, P2–P4 for bots 0–2.
+const seatColor=slot=>SEAT_COLORS[slot==='you'?0:+slot.slice(3)+1];
 const face=c=>`<span class="rs-face"><img src="${spriteFor(c)}" alt="" loading="lazy" decoding="async"></span>`;
 function rosterTile(c,r,h,l){const mine=r.slot==='you'?l.character===c.id:l.bots[+r.slot.slice(3)]===c.id,yours=r.slot!=='you'&&c.id===l.character,tag=h[c.id];
- return `<button class="rs-tile ${mine?'is-current':''} ${tag&&!mine?'is-taken':''}" style="--player:${c.color}" data-action="roster-pick" data-character="${c.id}" data-peek="${c.id}" aria-pressed="${mine}" ${yours?'disabled':''}
+ return `<button class="rs-tile ${mine?'is-current':''} ${tag&&!mine?'is-taken':''}" style="--player:${seatColor(r.slot)}" data-action="roster-pick" data-character="${c.id}" data-peek="${c.id}" aria-pressed="${mine}" ${yours?'disabled':''}
   aria-label="${c.name}${mine?' (current)':tag?yours?' (you)':`, held by ${tag}: swap`:''}">${face(c)}<b>${c.name}</b>${tag?`<em>${yours?'You':tag}</em>`:''}</button>`;}
 function rosterDetail(c,r,h,l){if(!c)return `<aside class="rs-detail is-random"><div class="rs-figure">${mystery}</div><h3>Random</h3><p class="rs-note">The bot plays any character nobody else picked, drawn when the match begins.</p></aside>`;
  const yours=r.slot!=='you'&&c.id===l.character,mine=r.slot==='you'?l.character===c.id:l.bots[+r.slot.slice(3)]===c.id,tag=h[c.id];
- return `<aside class="rs-detail" style="--player:${c.color}" aria-live="polite"><div class="rs-figure"><span class="lb-ring"></span>${figure(c)}</div><h3>${c.name}</h3>${stats(c)}
+ return `<aside class="rs-detail" style="--player:${seatColor(r.slot)}" aria-live="polite"><div class="rs-figure"><span class="lb-ring"></span>${figure(c)}</div><h3>${c.name}</h3>${stats(c)}
   <div class="rs-ab"><em>Passive</em><b>${c.passive}</b><p>${c.description}</p></div><div class="rs-ab is-special"><em>Special move</em><b>${c.move}</b><p>${c.moveText}</p></div>
   <p class="rs-note">${mine?'Already in this slot.':yours?'This is your character.':tag?`${tag} has ${c.name}: picking swaps them.`:''}</p></aside>`;}
 export function rosterModal(l,r){l=cleanLobby(l);const h=holders(l),bot=r.slot!=='you',list=rosterList(r),current=bot?char(l.bots[+r.slot.slice(3)]):char(l.character);
@@ -118,7 +120,7 @@ function poolPicker(l){const n=l.pool.length,atMin=n<=POOL_MIN;
 
 export function lobbyModal(l,deck=STARTER_DECK){const c=char(l.character)||CHARACTERS[0],m=MAPS[l.map];
  const map=`<div class="lb-map ${m?'':'is-random'}" style="--map:${m?.color||'#c9d6cf'}">${m?mapPreview(l.map):'<div class="lb-map-art lb-map-q" aria-hidden="true">?</div>'}<span><b>${m?m.name:'Random island'}</b><small>${m?m.tagline:'Any of the '+MAP_IDS.length+' islands.'}</small></span></div>`;
- return `<div class="modal-backdrop setup-backdrop lobby-backdrop"><section class="lobby" role="dialog" aria-modal="true" aria-labelledby="lobby-title" style="--player:${c.color}">
+ return `<div class="modal-backdrop setup-backdrop lobby-backdrop"><section class="lobby" role="dialog" aria-modal="true" aria-labelledby="lobby-title" style="--player:${SEAT_COLORS[0]}">
  <header class="lb-bar"><button class="lb-home" data-action="title" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button><h2 id="lobby-title">Lobby</h2><span class="lb-sub">1 player · 3 bots</span></header>
  <div class="lb-top"><span class="lb-label">Island</span>${cycler('map','island',map)}</div>
  <div class="lb-band" role="group" aria-label="Players">${youSlot(c,l)}${l.bots.map(botSlot).join('')}</div>

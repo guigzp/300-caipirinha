@@ -17,7 +17,6 @@ test('every roster entry is complete and valid', () => {
     assert.match(e.id, /^[a-z0-9_-]+$/, `bad id ${e.id}`);
     assert.ok(!ids.has(e.id), `duplicate id ${e.id}`); ids.add(e.id);
     assert.ok(e.name, `${e.id}: name`);
-    assert.match(e.color, /^#[0-9a-f]{6}$/i, `${e.id}: color`);
     for (const k of STATS) assert.ok(Number.isInteger(e.stats?.[k]), `${e.id}: stats.${k}`);
     assert.ok(e.stats.hp >= 1 && e.stats.rec >= 1 && e.stats.rec <= 6, `${e.id}: hp/rec range`);
     for (const [slot, registry] of [['passive', PASSIVES], ['signature', SIGNATURES]]) {
@@ -56,7 +55,7 @@ test('rules text is written from the parameters, and JSON text overrides it', ()
 });
 
 test('a JSON-only character works with new parameters and no engine code', () => {
-  const c = makeCharacter({ id: 'test', name: 'Testfruit', sprites: 'abacate', color: '#aabbcc',
+  const c = makeCharacter({ id: 'test', name: 'Testfruit', sprites: 'abacate',
     stats: { hp: 6, atk: 0, def: 0, evd: 0, rec: 5 },
     passive: { id: 'home_heal', amount: 3, name: 'Spa day' },
     signature: { id: 'area_damage', radius: 30, amount: 2, name: 'Juice Blast', icon: 'drop' } });

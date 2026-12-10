@@ -1,5 +1,5 @@
 import { MINIGAMES, MINIGAME_IDS, PLACE_STARS, BOT_SKILL, WILD, WILD_IDS, WILD_REWARD, BOSS, CHARACTERS, CARDS, BOARD, HOMES, FIELD_EVENTS, EVENT_IDS, EVENT_SLOTS, EVENT_BEATS, ORDERS, DECK_SIZE, DETOURS, STARTER_DECK, validDeck, randomDeck, floodedFork, MAPS, MAP_IDS, useMap, currentMap } from './data.js';
-import { withSkin } from './data.js';
+import { withSkin,SEAT_COLORS } from './data.js';
 import { passiveMod, runSignature, botWantsSignature } from './abilities.js';
 export { EVENT_IDS, BOSS, CHARACTERS, CARDS, BOARD, HOMES, ORDERS, DECK_SIZE, DETOURS, MAPS, MAP_IDS, useMap, STARTER_DECK, validDeck, randomDeck };
 export function seededRandom(seed=Date.now()) { let n=seed>>>0; return ()=>{ n+=0x6D2B79F5; let t=n; t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -14,7 +14,7 @@ export function createGame(character='abacaxi', seed=Date.now(), map=currentMap(
   useMap(map);
   // The human wears the lobby's skin; bots wear their default. Players don't carry the skin list.
   const cast=pickCast(seed,character,lobby.bots).map((c,i)=>{const {skins,...rest}=i===0?withSkin(c,lobby.skin):c;return rest;});
-  const state={version:3,map,seed,rng:seededRandom(seed),players:cast.map((c,i)=>({...c, player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,wild:Object.fromEntries(WILD_IDS.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
+  const state={version:3,map,seed,rng:seededRandom(seed),players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,wild:Object.fromEntries(WILD_IDS.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
   state.fieldSlots=pickFieldSlots(state,lobby.events,Array.isArray(lobby.pool)?lobby.pool:EVENT_IDS);
   state.decks=state.players.map((p,i)=>i===0?(validDeck(deck)?[...deck]:[...STARTER_DECK]):randomDeck(state.rng));
   state.deck=shuffle(state,state.decks.flatMap(d=>[...d,'shell']));

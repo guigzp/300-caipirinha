@@ -2,7 +2,7 @@
 // Pure template functions: they read only their arguments and static game data.
 import { ORDERS,CHARACTERS } from './engine.js';
 import { panelImage } from './board.js';
-import { PANEL,MINIGAMES } from './data.js';
+import { PANEL,MINIGAMES,SEAT_COLORS } from './data.js';
 import { icon,portrait } from './art.js';
 import { awardsMarkup } from './juice.js';
 const smallStat=(name,value)=>`<span>${icon(name)} ${value}</span>`;
@@ -15,7 +15,7 @@ const pips=n=>`<span class="how-die" aria-hidden="true">${[1,2,3,4,5,6,7,8,9].ma
 const STEPS=[
  {title:'Roll and move',text:'Play one card if you like, then roll and walk 1–6 panels.',art:()=>`${pips(5)}<span class="how-arrow" aria-hidden="true">→</span>${pic('neutral','is-small')}${pic('neutral','is-small')}${pic('bonus')}`},
  {title:'Land on a panel',text:'Every panel does something. Stars are what you chase.',art:()=>`${pic('bonus')}${pic('drop')}${pic('draw')}`},
- {title:'Battle',text:'Die + ATK against die + DEF. Or Evade: roll higher and take nothing.',art:()=>`<span class="how-face" style="--player:${CHARACTERS[0].color}">${portrait(CHARACTERS[0])}</span><span class="how-vs">${icon('sword')}</span>${pic('encounter')}`},
+ {title:'Battle',text:'Die + ATK against die + DEF. Or Evade: roll higher and take nothing.',art:()=>`<span class="how-face" style="--player:${SEAT_COLORS[0]}">${portrait(CHARACTERS[0])}</span><span class="how-vs">${icon('sword')}</span>${pic('encounter')}`},
  {title:'Level up to win',text:'Finish your goal, then stop at any home. Do it at level 5 to win.',art:()=>`<span class="how-levels" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i>${n}</i>`).join('')}</span>${pic('home')}<span class="how-trophy">${icon('trophy')}</span>`},
 ];
 // o: {demo (the demo can start now), inMatch (a match is under way and pauses for it)}

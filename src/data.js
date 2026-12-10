@@ -12,11 +12,13 @@ const ability=(registry,{id,name,icon,text,...params},c)=>{const def=registry[id
   const p={...def.params,...params};return {id,params:p,name,icon,text:text??def.text(p,c)};};
 export function makeCharacter(e){
   const passive=ability(PASSIVES,e.passive,e),signature=ability(SIGNATURES,e.signature,e),skins=skinsFor(e.sprites||e.id).map(({id,name,poses})=>({id,name,sprites:poses}));
-  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),skins,sprites:skins[0]?.sprites||{},color:e.color,...e.stats,
+  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),skins,sprites:skins[0]?.sprites||{},...e.stats,
     passive:passive.name,description:passive.text,move:signature.name,moveIcon:signature.icon,moveText:signature.text,
     abilities:{passive:{id:passive.id,params:passive.params},signature:{id:signature.id,params:signature.params}}};
 }
 export const CHARACTERS = ROSTER.map(makeCharacter);
+// Player colours belong to the seat, not the character: P1 to P4 always wear these, in order.
+export const SEAT_COLORS=['#f5b781','#9ddbd8','#d3ec83','#e9c3f0'];
 // The character wearing one of its skins (unknown ids keep the default).
 export function withSkin(c,skinId){const k=c?.skins?.find(s=>s.id===skinId);return k?{...c,sprites:k.sprites,skin:k.id}:c;}
 // Card colours follow the pastel palette: sea glass for boosts, coral for battle cards,

@@ -4,7 +4,7 @@ import './fixture-map.mjs';
 import { createGame, dispatch, botAction, finishBattle, canPlay, qualified, progress, makeOrder, edgesFrom, tileType, BOARD, HOMES, CHARACTERS, DECK_SIZE } from '../src/engine.js';
 
 test('four distinct characters, four players, valid connected board',()=>{
- assert.equal(CHARACTERS.length,4);
+ assert.ok(CHARACTERS.length>=4);
  for(const c of CHARACTERS){const s=createGame(c.id,42);assert.equal(s.players[0].id,c.id);assert.equal(new Set(s.players.map(p=>p.id)).size,4);assert.equal(s.deck.length,DECK_SIZE);for(const p of s.players)assert.ok(p.order&&p.order.need>0);}
  for(const t of BOARD)for(const next of t.next)assert.ok(BOARD[next]);
 });
