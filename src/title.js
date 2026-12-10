@@ -5,7 +5,7 @@ import { CHARACTERS } from './engine.js';
 import { PACES } from './pacing.js';
 import { icon,figure } from './art.js';
 
-export const VERSION='v0.101';
+export const VERSION='v0.102';
 export const TITLE_VIEWS=['menu','settings','credits'];
 
 const back=`<button class="ts-back" data-action="title-menu" aria-label="Back to the title menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>`;

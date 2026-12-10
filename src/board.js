@@ -55,20 +55,8 @@ function badge(type,home=false){const size=home?58:50,cy=home?-16:-13;
 const PEEL=`<g transform="translate(-30 -40)"><ellipse cx="30" cy="39" rx="21" ry="5" fill="#2b2a1a" opacity=".28"/><path d="M27 24C17 23 9 30 5 38c6-1 13-4 20-8Z" fill="#f2cc2e" stroke="#7a5a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M33 24c10-1 18 6 22 13-6-1-13-3-20-7Z" fill="#f2cc2e" stroke="#7a5a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 27c-3 6-4 11 0 15 4-3 6-9 5-15Z" fill="#fae58a" stroke="#7a5a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M25 29C24 17 27 8 30 5c4 3 6 11 5 24Z" fill="#f7d74a" stroke="#7a5a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M29 5l1-4 3 1-1 4Z" fill="#5a4318"/><path d="M28 12c0 5 0 10 1 14" stroke="#fff6c4" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="14" cy="33" r="1.3" fill="#7a5a12"/><circle cx="45" cy="32" r="1.2" fill="#7a5a12"/><circle cx="33" cy="16" r="1" fill="#7a5a12"/></g>`;
 // Cherry's beach tent: a striped A-frame in the owner's colour with a little pennant.
 const TENT=`<g transform="translate(0 -2)"><ellipse cx="0" cy="2" rx="22" ry="6" fill="#1d2a22" opacity=".3"/><path d="M-19 1 0-27 19 1Z" fill="var(--owner)" stroke="#5a3a22" stroke-width="1.8" stroke-linejoin="round"/><path d="M-9.5-13 0-27 9.5-13Z" fill="#fffbe6" opacity=".85"/><path d="M-19 1-9.5-13H9.5L19 1Z" fill="none"/><path d="M-14.3-6H14.3" stroke="#fffbe6" stroke-width="3" opacity=".85"/><path d="M-6 1 0-9 6 1Z" fill="#3d2a1e"/><path d="M0-27v-9" stroke="#5a3a22" stroke-width="1.6" stroke-linecap="round"/><path d="M0-36l9 3-9 3Z" fill="#ff6f61" stroke="#5a3a22" stroke-width="1"/></g>`;
-// Home panels share one lime colour; a little beach house sits on the back corner, flying its owner's flag.
+// Home panels share one lime colour (their field texture covers the top).
 const HOME_TILE='#d5eb86';
-function house(owner){return `<g class="home-house" transform="translate(${(-TW*.5).toFixed(1)} ${(-TH*.12).toFixed(1)}) scale(1.05)" style="--owner:${owner.color}">
- <ellipse cx="0" cy="2" rx="24" ry="6" fill="#1d2a22" opacity=".28"/>
- <path d="M-15 1v-6M15 1v-6" stroke="#7a5230" stroke-width="2.4" stroke-linecap="round"/>
- <rect x="-18" y="-24" width="36" height="20" rx="2" fill="#fff4d6" stroke="#6b4a2b" stroke-width="1.8"/>
- <path d="M-18-17h36M-18-11h36" stroke="#e8d4a8" stroke-width="1.2"/>
- <rect x="-5" y="-17" width="10" height="13" rx="1.5" fill="#6b4a2b"/>
- <rect x="-14" y="-20" width="6" height="6" rx="1" fill="#9ddbd8" stroke="#6b4a2b" stroke-width="1.2"/><rect x="8" y="-20" width="6" height="6" rx="1" fill="#9ddbd8" stroke="#6b4a2b" stroke-width="1.2"/>
- <path d="M-24-23 0-40 24-23Z" fill="#e9b872" stroke="#6b4a2b" stroke-width="1.8" stroke-linejoin="round"/>
- <path d="M-17-28h34M-10-33h20" stroke="#c98f4b" stroke-width="1.3"/>
- <path d="M0-40v-12" stroke="#6b4a2b" stroke-width="1.6" stroke-linecap="round"/>
- <path d="M0-52l11 3.5-11 3.5Z" fill="var(--owner)" stroke="#6b4a2b" stroke-width="1"/>
-</g>`;}
 const WHIRL=`<g transform="translate(0 -6) scale(1.15)"><ellipse cx="0" cy="2" rx="22" ry="11" fill="#3f8fb5" opacity=".35"/><path d="M-18 0a18 9 0 1 0 36 0a13 6.5 0 1 0-26 0a8 4 0 1 0 16 0a3 1.6 0 1 0-6 0" fill="none" stroke="#e8f7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M-18 0a18 9 0 1 0 36 0" fill="none" stroke="#2c6f92" stroke-width="1.4" opacity=".6"/></g>`;
 // Direction chevrons on the seam between connected panels.
 function seamArrows(game){return BOARD.flatMap(t=>t.next.map((n,i)=>{const q=BOARD[n],x=(t.x+q.x)/2,y=(t.y+q.y)/2,angle=Math.atan2(q.y-t.y,q.x-t.x)*180/Math.PI,closed=i&&game.flood===t.id;
@@ -81,20 +69,23 @@ const TW=TILE.w-3,TH=TILE.h-3*TILE.h/TILE.w,TD=TILE.depth;
 const ISO=`matrix(${(TW/100).toFixed(4)} ${(TH/100).toFixed(4)} ${(-TW/100).toFixed(4)} ${(TH/100).toFixed(4)} 0 0)`;
 const RAYS=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,b=a+Math.PI/12,r=80;return `M0 0L${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}L${(Math.cos(b)*r).toFixed(1)} ${(Math.sin(b)*r).toFixed(1)}Z`;}).join('');
 const DIAMOND=`M${-TW} 0L0 ${-TH}L${TW} 0L0 ${TH}Z`;
-function tileBlock(color,home=false,flooded=false,type='neutral',name=''){const dark=shade(color,.5),light=shade(color,.55,255),label=home?name.toUpperCase():(PICTOS[type]||PICTOS.neutral).label;
+// Panels with a painted top texture show only the art: no base colour, rim, rays, lime, label or edge highlight.
+// The empty tile-top rect on top only carries hover/selection outlines.
+const TILE_TEXTURES=new Set(['bonus','boss','kiosk','draw','drop','encounter','warp','home','minigame','party','neutral','sprint']);
+function tileBlock(color,home=false,flooded=false,type='neutral',name=''){const dark=shade(color,.5),light=shade(color,.55,255),label=home?name.toUpperCase():(PICTOS[type]||PICTOS.neutral).label,tex=home?'home':type,texture=TILE_TEXTURES.has(tex)&&`src/img/fields/${tex}.png`;
  return `<path class="tile-shadow" d="M${-TW} ${TD+6}L0 ${TH+TD+10}L${TW} ${TD+6}L0 ${TD-TH+6}Z"/>
  <path class="tile-side" d="M${-TW} 0L0 ${TH}V${TH+TD}L${-TW} ${TD}Z" style="fill:${shade(color,.3)}"/>
  <path class="tile-side" d="M0 ${TH}L${TW} 0V${TD}L0 ${TH+TD}Z" style="fill:${shade(color,.48)}"/>
  <path d="M${-TW} ${TD}L0 ${TH+TD}L${TW} ${TD}" fill="none" stroke="#0005" stroke-width="1.5"/>
  <g transform="${ISO}">
-  <rect class="tile-top" x="-50" y="-50" width="100" height="100" rx="9" style="fill:${color};stroke:${dark}" stroke-width="2.5"/>
+  ${texture?`<image class="tile-texture" href="${texture}" x="-50" y="-50" width="100" height="100" preserveAspectRatio="none"/><rect class="tile-top is-textured" x="-50" y="-50" width="100" height="100" rx="9"/>`:`<rect class="tile-top" x="-50" y="-50" width="100" height="100" rx="9" style="fill:${color};stroke:${dark}" stroke-width="2.5"/>
   <g clip-path="url(#tile-clip)"><path d="${RAYS}" fill="#fff" opacity=".2"/><rect x="-50" y="-50" width="100" height="100" fill="url(#tile-glow)"/></g>
   <g class="tile-lime">${limeSlice(0,0,40,15)}</g>
   <rect x="-44" y="-44" width="88" height="88" rx="6" fill="none" style="stroke:${light}" stroke-width="${home?4:2.6}"/>
-  <g class="tile-decal" transform="rotate(-45)"><text y="${home?8:7}" text-anchor="middle" class="${home?'is-home':''}" style="stroke:${shade(color,.6)}">${label}</text></g>
+  <g class="tile-decal" transform="rotate(-45)"><text y="${home?8:7}" text-anchor="middle" class="${home?'is-home':''}" style="stroke:${shade(color,.6)}">${label}</text></g>`}
   ${flooded?'<rect class="flood-water" x="-50" y="-50" width="100" height="100" rx="9"/><path class="flood-ripples" d="M-36-12q9-8 18 0t18 0 18 0 18 0M-36 14q9-8 18 0t18 0 18 0 18 0"/>':''}
  </g>
- <path d="M${-TW} 0L0 ${-TH}L${TW} 0" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/>`;}
+ ${texture?'':`<path d="M${-TW} 0L0 ${-TH}L${TW} 0" fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"/>`}`;}
 // Remember which way each figure faces between renders.
 // Figures always face the viewer straight on.
 function facingFor(){return {left:false,back:false};}
@@ -118,7 +109,7 @@ export function boardMarkup(game,{previous={},inspected=null,zoom=1,pan={x:0,y:0
   const tentDescription=tent?`Beach tent: the next rival to reach this panel must stop. Pitched by ${game.players[tent.owner].name}.`:'';
   return `<g class="tile world-tile ${landed?'just-landed':''} ${destination?'route-option':routeChoices.length&&!isActive?'not-option':''} ${isActive?'occupied-tile':''} ${trap?'trapped-tile':''} ${inspected===t.id?'inspected-tile':''}" data-tile="${t.id}" tabindex="${routeChoices.length?'-1':'0'}" role="button" aria-label="Panel ${t.id+1}: ${panel.name}${stall?' (new stall)':''}${home>=0?', '+owner.name+'’s home':''}${detour?', '+detour[1].name:''}${trap?', '+trapDescription:''}${tent?', '+tentDescription:''}" style="--tile-color:${panel.color}" data-kind="${type}">
   <g transform="translate(${t.x} ${t.y})">
-   ${tileBlock(home>=0?HOME_TILE:panel.color,home>=0,flooded,type,home>=0?owner.name:'')}${home>=0?house(owner):''}
+   ${tileBlock(home>=0?HOME_TILE:panel.color,home>=0,flooded,type,home>=0?owner.name:'')}
   </g>${trap?(classic?`<g class="trap-marker ${undertow?'undertow-marker':'peel-marker'}" transform="translate(${t.x+30} ${t.y+12}) scale(.85)" aria-hidden="true">${undertow?WHIRL:PEEL}</g>`:`<g class="trap-marker card-trap-marker" transform="translate(${t.x+30} ${t.y+6})" aria-hidden="true"><ellipse cy="12" rx="15" ry="4" fill="#2b2a1a" opacity=".25"/><circle r="13" fill="#f1d9b4" stroke="#c4a26d" stroke-width="2.5"/><g transform="translate(-8 -8) scale(.68)" fill="none" stroke="#2d4a4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[CARDS[trap.card].icon]||''}</g></g>`):''}${tent?`<g class="tent-marker" transform="translate(${t.x-36} ${t.y+10}) scale(1.4)" style="--owner:${game.players[tent.owner].color}">${TENT}</g>`:''}${fieldMarkers(game,t)}
   </g>`;
  }).join('');

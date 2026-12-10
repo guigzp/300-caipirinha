@@ -130,7 +130,7 @@ export const PLACE_STARS=[3,1,0,0];
 export const BOT_SKILL=[.15,.35,.35,.15];
 // Isometric tile board. Every panel sits on a square grid cell (gx, gy) and touches the
 // panels it leads to. The grid is drawn as a diamond: x=(gx-gy)·TILE.w, y=(gx+gy)·TILE.h.
-export const TILE={w:62,h:36,depth:11};
+export const TILE={w:62,h:36,depth:7};
 export function project(gx,gy){return {x:460+(gx-gy+.5)*TILE.w,y:30+(gx+gy)*TILE.h,s:1};}
 // The current island. Maps live in maps.js; useMap() rebuilds these shared tables in place,
 // so every module keeps the same BOARD / HOMES / DETOURS objects.

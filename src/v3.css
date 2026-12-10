@@ -348,3 +348,8 @@ body:has(.spectator-layer) .roll-overlay{pointer-events:none;cursor:default}
 @media(min-width:701px){.fullscreen-game .chip-num{left:6px;top:6px;font-size:13px;padding:4px 7px 3px;border-radius:9px;letter-spacing:.5px;box-shadow:0 0 0 2.5px #fff8e0,0 3px 8px #0a2b3266;transform:rotate(-6deg)}}
 /* v0.53: the open log scrolls on its own */
 .fullscreen-game .activity.is-open{display:flex;flex-direction:column}.fullscreen-game .activity .log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;mask-image:linear-gradient(transparent,#000 14%)}
+/* Textured panels: the art is the whole top face; the tile-top rect stays empty except for selection outlines. */
+.world-tile .tile-top.is-textured{fill:none;stroke:none}
+.world-tile .tile-texture{transition:filter .15s}
+.world-tile:hover .tile-texture,.world-tile:focus-visible .tile-texture{filter:brightness(1.12) saturate(1.1)}
+.world-tile.occupied-tile .tile-texture{filter:brightness(1.06)}
