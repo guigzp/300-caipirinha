@@ -5,7 +5,7 @@ import { CHARACTERS } from './engine.js';
 import { PACES } from './pacing.js';
 import { icon,figure } from './art.js';
 
-export const VERSION='v0.103';
+export const VERSION='v0.104';
 export const TITLE_VIEWS=['menu','settings','credits'];
 
 const back=`<button class="ts-back" data-action="title-menu" aria-label="Back to the title menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>`;
@@ -15,7 +15,8 @@ const toggle=(action,on,label,hint,iconOn,iconOff=iconOn)=>`<div class="ts-row">
 function logo(){return `<div class="ts-logo"><span class="ts-slice" aria-hidden="true"></span><h1 id="title-heading"><span class="ts-300">300<i>%</i></span><span class="ts-name">Caipirinha</span></h1></div>
  <p class="ts-tagline">A little luck. A lot of lime.</p>`;}
 // Everyone on the beach, standing along the waterline.
-function lineup(){return `<div class="ts-lineup" aria-hidden="true">${CHARACTERS.map((c,i)=>`<span class="ts-pal" style="--player:${c.color};--i:${i}"><span class="ts-shadow"></span>${figure(c)}</span>`).join('')}</div>`;}
+// Only the first few fit on the shore, however big the roster grows (v0.104).
+function lineup(){return `<div class="ts-lineup" aria-hidden="true">${CHARACTERS.slice(0,6).map((c,i)=>`<span class="ts-pal" style="--player:${c.color};--i:${i}"><span class="ts-shadow"></span>${figure(c)}</span>`).join('')}</div>`;}
 
 function menu(){return `<div class="ts-card ts-menu">
  <button class="primary ts-play" data-action="title-play">${icon('dice')}<span><b>Play locally</b><small>You and 3 bots on this device</small></span></button>

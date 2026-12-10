@@ -7,6 +7,7 @@ Automated engine tests: five characters, valid board graph, scaled bonus, home h
 ## Browser controls and visible states
 
 - Lobby (v0.83): step the island, your character, each bot and each event through every option and back to Random; no character or event appears twice; picks survive a reload; Begin starts the match with those picks.
+- Roster (v0.104): clicking any slot's portrait opens a sheet of every character. Search (name, passive, move), the A–Z/HP/ATK/DEF/EVD sort and the trait chips narrow it; typing keeps focus in the search box. Clicking a tile fills the slot; a character another bot holds swaps with it; your own character is disabled for bots; bots get a Random tile. Enter picks the first match, arrow keys move across the grid, Escape or the backdrop closes it and focus returns to the slot. Checked with 124 characters at 800×600 and 375×812.
 - Movement: roll, visible die, step animation, route controls and highlighted board destinations, home stopping, pass/challenge.
 - Cards: affordable standby card, unaffordable/unavailable state, battle-card choice/skip, three-card discard.
 - Battles: attack, defense and evade, visible HP/damage, battle exit; also defend during a bot's turn.

@@ -76,3 +76,36 @@ test('Random event slots draw only from the Random pool, which keeps at least 3 
  assert.deepEqual(togglePool(three,'all').pool,EVENT_IDS);
  assert.deepEqual(cleanLobby({pool:['fog']}).pool,EVENT_IDS);          // a saved pool under 3 resets to all
 });
+
+test('the roster searches, filters by trait and sorts, for any roster size (v0.104)',async()=>{
+ const { rosterList } = await import('../src/lobby.js');
+ assert.deepEqual(rosterList().map(c=>c.name),[...CHARACTERS].map(c=>c.name).sort((a,b)=>a.localeCompare(b)));
+ assert.deepEqual(rosterList({query:'CHER'}).map(c=>c.id),['cherry']);
+ assert.deepEqual(rosterList({query:'perfect wave'}).map(c=>c.id),['cranberry']);     // moves count too
+ assert.deepEqual(rosterList({query:'zzz'}),[]);
+ assert.equal(rosterList({sort:'hp'})[0].id,'cherry');
+ assert.equal(rosterList({sort:'evd'})[0].id,'cranberry');
+ assert.ok(rosterList({trait:'hitter'}).every(c=>c.atk>0));
+ assert.equal(rosterList().length,CHARACTERS.length);                                // never mutates the roster order
+});
+
+test('picking from the roster puts a character straight in a slot and swaps with whoever held it (v0.104)',async()=>{
+ const { pickLobby, cleanLobby } = await import('../src/lobby.js');
+ let l=cleanLobby({character:'abacaxi',bots:['cherry',null,'abacate']});
+ l=pickLobby(l,'you','cherry');assert.equal(l.character,'cherry');assert.deepEqual(l.bots,['abacaxi',null,'abacate']);
+ l=pickLobby(l,'bot1','abacate');assert.deepEqual(l.bots,['abacaxi','abacate',null]);  // bot 3 had it, takes bot 2's Random
+ l=pickLobby(l,'bot0',null);assert.equal(l.bots[0],null);
+ assert.deepEqual(pickLobby(l,'bot2','cherry'),l);                                     // a bot can't take your character
+ assert.deepEqual(pickLobby(l,'you','nope'),l);
+});
+
+test('the roster sheet renders every character, the Random tile for bots, and who holds what (v0.104)',async()=>{
+ const { rosterModal, cleanLobby } = await import('../src/lobby.js');
+ const l=cleanLobby({character:'abacaxi',bots:['cherry',null,null]});
+ const you=rosterModal(l,{slot:'you',query:'',sort:'name'});
+ assert.equal((you.match(/class="rs-tile /g)||[]).length,CHARACTERS.length);
+ assert.ok(!you.includes('aria-label="Random"'));assert.ok(you.includes('<em>P2</em>'));
+ const bot=rosterModal(l,{slot:'bot1',query:'',sort:'name'});
+ assert.ok(bot.includes('aria-label="Random"'));assert.ok(/data-character="abacaxi"[^>]*disabled/.test(bot));
+ assert.ok(rosterModal(l,{slot:'you',query:'zzz'}).includes('Nobody matches'));
+});

@@ -4,7 +4,7 @@
 import { CHARACTERS,MAP_IDS,EVENT_IDS,RANDOM,lobbySlots } from './engine.js';
 import { PANEL,MAPS,FIELD_EVENTS,project } from './data.js';
 import { buildMap } from './maps.js';
-import { icon,figure } from './art.js';
+import { icon,figure,spriteFor } from './art.js';
 import { deckStrip } from './deck-builder.js';
 import { STARTER_DECK } from './data.js';
 
@@ -43,6 +43,26 @@ export function cycleLobby(l,slot,dir=1){l=cleanLobby(l);const next=(options,cur
  const options=m[1]==='bot'?[null,...CHARACTERS.map(c=>c.id).filter(id=>id!==l.character)]:[null,...EVENT_IDS];
  const taken=list.filter((x,j)=>j!==i&&x);
  return {...l,[key]:list.map((x,j)=>j===i?next(options,x,taken):x)};}
+// The roster (v0.104): built for 100+ characters. Each lobby slot opens a searchable, sortable grid;
+// the arrows still step one by one. Traits are read from the stats, so new characters sort themselves in.
+export const ROSTER_SORTS=[['name','A–Z'],['hp','HP'],['atk','ATK'],['def','DEF'],['evd','EVD']];
+export const ROSTER_TRAITS={sturdy:{label:'Sturdy',hint:'6+ HP',test:c=>c.hp>=6},hitter:{label:'Hard hitter',hint:'ATK above 0',test:c=>c.atk>0},
+ guard:{label:'Guard',hint:'DEF above 0',test:c=>c.def>0},nimble:{label:'Nimble',hint:'EVD above 0',test:c=>c.evd>0}};
+const byName=(a,b)=>a.name.localeCompare(b.name);
+// The characters matching a search (name, passive or move), an optional trait, in the chosen order.
+export function rosterList({query='',sort='name',trait=null}={}){const q=query.trim().toLowerCase(),t=ROSTER_TRAITS[trait];
+ const list=CHARACTERS.filter(c=>(!q||[c.name,c.passive,c.move].some(s=>String(s).toLowerCase().includes(q)))&&(!t||t.test(c)));
+ return list.sort(sort==='name'||!ROSTER_SORTS.some(([k])=>k===sort)?byName:(a,b)=>b[sort]-a[sort]||byName(a,b));}
+// Put a character (or null = Random, bots only) straight into a slot. Taking one another slot holds swaps the two;
+// a bot can't take your character.
+export function pickLobby(l,slot,id){l=cleanLobby(l);
+ if(slot==='you'){if(!char(id))return l;return {...l,character:id,bots:l.bots.map(b=>b===id?l.character:b)};}
+ const m=/^bot([0-2])$/.exec(slot);if(!m||(id!==null&&!char(id))||id===l.character)return l;const i=+m[1],old=l.bots[i];
+ return {...l,bots:l.bots.map((b,j)=>j===i?id:id&&b===id?old:b)};}
+// Who holds each character right now, as a short badge: {id:'P1'|'P3'…}.
+function holders(l){const h={[l.character]:'P1'};l.bots.forEach((b,i)=>{if(b)h[b]='P'+(i+2);});return h;}
+const slotName=slot=>slot==='you'?'you':'Bot '+(+slot.slice(3)+1);
+
 // A small top-down-ish preview of a map: one diamond per panel in its panel colour.
 function mapPreview(id){const {cells}=buildMap(id),pts=cells.map(c=>project(c.gx,c.gy)),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs)-70,y0=Math.min(...ys)-45,w=Math.max(...xs)-x0+70,h=Math.max(...ys)-y0+45;
  return `<svg class="lb-map-art" viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true">${cells.map((c,i)=>`<path transform="translate(${pts[i].x} ${pts[i].y})" d="M-58 0L0-33L58 0L0 33Z" fill="${c.type==='home'?'#fff3d6':PANEL[c.type].color}" stroke="#123c3a" stroke-width="6"/>`).join('')}</svg>`;}
@@ -52,10 +72,37 @@ const cycler=(slot,label,body)=>`<div class="lb-cycler">${arrow(slot,-1,'Previou
 const stats=c=>`<div class="lb-stats">${[['HP',c.hp,0],['ATK',signed(c.atk),c.atk],['DEF',signed(c.def),c.def],['EVD',signed(c.evd),c.evd]].map(([k,v,raw])=>`<span class="${raw>0?'is-up':raw<0?'is-down':''}"><small>${k}</small><b>${v}</b></span>`).join('')}</div>`;
 const mystery=`<div class="lb-mystery" aria-hidden="true"><span>?</span></div>`;
 
+const browse=()=>`<span class="lb-browse" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All ${CHARACTERS.length}</span>`;
+const artButton=(slot,label,body)=>`<button class="lb-art" data-action="roster-open" data-slot="${slot}" aria-label="Choose ${label} from all ${CHARACTERS.length} characters">${body}${browse()}</button>`;
 function youSlot(c){return `<article class="lb-slot is-you" style="--player:${c.color}"><header><span class="lb-badge">P1</span><b>You</b></header>
- <div class="lb-art"><span class="lb-ring"></span>${figure(c)}</div>${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}</article>`;}
+ ${artButton('you','your character',`<span class="lb-ring"></span>${figure(c)}`)}${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}</article>`;}
 function botSlot(id,i){const c=char(id);return `<article class="lb-slot ${c?'':'is-random'}" style="--player:${c?.color||'#c9d6cf'}"><header><span class="lb-badge">P${i+2}</span><b>Bot ${i+1}</b></header>
- <div class="lb-art">${c?`<span class="lb-ring"></span>${figure(c)}`:mystery}</div>${c?stats(c):'<div class="lb-stats is-empty"><small>Any character left</small></div>'}${cycler('bot'+i,`bot ${i+1}`,`<b>${c?c.name:'Random'}</b>`)}</article>`;}
+ ${artButton('bot'+i,`bot ${i+1}`,c?`<span class="lb-ring"></span>${figure(c)}`:mystery)}${c?stats(c):'<div class="lb-stats is-empty"><small>Any character left</small></div>'}${cycler('bot'+i,`bot ${i+1}`,`<b>${c?c.name:'Random'}</b>`)}</article>`;}
+
+// The roster sheet. r: {slot, query, sort, trait, peek}. Tiles pick on click; hovering or focusing one
+// shows it in the side panel. Faces are lazy <img>s so a 100+ roster only loads what scrolls into view.
+const face=c=>`<span class="rs-face"><img src="${spriteFor(c)}" alt="" loading="lazy" decoding="async"></span>`;
+function rosterTile(c,r,h,l){const mine=r.slot==='you'?l.character===c.id:l.bots[+r.slot.slice(3)]===c.id,yours=r.slot!=='you'&&c.id===l.character,tag=h[c.id];
+ return `<button class="rs-tile ${mine?'is-current':''} ${tag&&!mine?'is-taken':''}" style="--player:${c.color}" data-action="roster-pick" data-character="${c.id}" data-peek="${c.id}" aria-pressed="${mine}" ${yours?'disabled':''}
+  aria-label="${c.name}${mine?' (current)':tag?yours?' (you)':`, held by ${tag}: swap`:''}">${face(c)}<b>${c.name}</b>${tag?`<em>${yours?'You':tag}</em>`:''}</button>`;}
+function rosterDetail(c,r,h,l){if(!c)return `<aside class="rs-detail is-random"><div class="rs-figure">${mystery}</div><h3>Random</h3><p class="rs-note">The bot plays any character nobody else picked, drawn when the match begins.</p></aside>`;
+ const yours=r.slot!=='you'&&c.id===l.character,mine=r.slot==='you'?l.character===c.id:l.bots[+r.slot.slice(3)]===c.id,tag=h[c.id];
+ return `<aside class="rs-detail" style="--player:${c.color}" aria-live="polite"><div class="rs-figure"><span class="lb-ring"></span>${figure(c)}</div><h3>${c.name}</h3>${stats(c)}
+  <div class="rs-ab"><em>Passive</em><b>${c.passive}</b><p>${c.description}</p></div><div class="rs-ab is-special"><em>Special move</em><b>${c.move}</b><p>${c.moveText}</p></div>
+  <p class="rs-note">${mine?'Already in this slot.':yours?'This is your character.':tag?`${tag} has ${c.name}: picking swaps them.`:''}</p></aside>`;}
+export function rosterModal(l,r){l=cleanLobby(l);const h=holders(l),bot=r.slot!=='you',list=rosterList(r),current=bot?char(l.bots[+r.slot.slice(3)]):char(l.character);
+ const peekId=r.peek===undefined?current?.id??null:r.peek,peek=peekId?char(peekId):null;
+ const random=bot?`<button class="rs-tile is-random ${current?'':'is-current'}" data-action="roster-pick" data-character="" data-peek="" aria-pressed="${!current}" aria-label="Random">${`<span class="rs-face">${mystery}</span>`}<b>Random</b></button>`:'';
+ return `<div class="modal-backdrop roster-backdrop"><section class="roster" role="dialog" aria-modal="true" aria-labelledby="roster-title">
+ <header class="rs-head"><h2 id="roster-title">${bot?'Choose for '+slotName(r.slot):'Choose your character'}</h2><span class="rs-count">${list.length===CHARACTERS.length?CHARACTERS.length+' characters':list.length+' of '+CHARACTERS.length}</span>
+  <button class="lb-chip-btn" data-action="roster-random">${icon('dice')}<span>Surprise me</span></button>
+  <button class="rs-close" data-action="roster-close" aria-label="Close the roster">${icon('close')}</button></header>
+ <div class="rs-tools"><label class="rs-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" data-roster-search value="${String(r.query||'').replace(/"/g,'&quot;')}" placeholder="Search names, passives, moves" aria-label="Search characters" autocomplete="off" spellcheck="false"></label>
+  <div class="rs-seg" role="radiogroup" aria-label="Sort by">${ROSTER_SORTS.map(([k,label])=>`<button role="radio" aria-checked="${(r.sort||'name')===k}" data-action="roster-sort" data-sort="${k}">${label}</button>`).join('')}</div>
+  <div class="rs-traits" role="group" aria-label="Filter by trait">${Object.entries(ROSTER_TRAITS).map(([k,t])=>`<button class="rs-trait" aria-pressed="${r.trait===k}" data-action="roster-trait" data-trait="${k}" title="${t.hint}">${t.label}</button>`).join('')}</div></div>
+ <div class="rs-body"><div class="rs-grid" role="group" aria-label="Characters">${random}${list.map(c=>rosterTile(c,r,h,l)).join('')}${list.length?'':`<p class="rs-empty">Nobody matches${r.query?` “${r.query.replace(/[<&]/g,'')}”`:''}${ROSTER_TRAITS[r.trait]?` as ${ROSTER_TRAITS[r.trait].label}`:''}. <button class="lb-chip-btn" data-action="roster-clear">Clear ${r.query&&r.trait?'filters':r.query?'search':'filter'}</button></p>`}</div>
+  ${rosterDetail(peek,r,h,l)}</div>
+ </section></div>`;}
 function eventRow(id,i){const e=FIELD_EVENTS[id];return `<li class="lb-event ${e?'':'is-random'}" style="--event:${e?.color||'#e8e2d2'}">${arrow('event'+i,-1,`Previous event ${i+1}`)}
  <div class="lb-event-body" title="${e?e.text:'Any event from the Random pool you did not pick. Each event repeats every 3 to 7 chapters.'}"><span class="lb-event-icon">${e?icon(e.icon):'?'}</span><span><b>${e?e.name:'Random'}</b><small>${e?e.text:'Any event from the Random pool.'}</small></span></div>${arrow('event'+i,1,`Next event ${i+1}`)}</li>`;}
 

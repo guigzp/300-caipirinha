@@ -18,7 +18,7 @@ import { mountMinigame,minigameResult } from './minigame.js';
 import { seaLife } from './sealife.js';
 initTooltips();
 import { rulesModal,victoryModal } from './screens.js';
-import { lobbyModal,loadLobby,saveLobby,cycleLobby,togglePool } from './lobby.js';
+import { lobbyModal,loadLobby,saveLobby,cycleLobby,togglePool,rosterModal,rosterList,pickLobby } from './lobby.js';
 import { titleScreen,VERSION } from './title.js';
 import { deckBuilderModal,loadDeck,sortDeck } from './deck-builder.js';
 import { STARTER_DECK,randomDeck,maxCopies,DECK_LIMIT,validDeck,useMap } from './data.js';
@@ -26,6 +26,8 @@ import { demoGame,demoAction,demoBeat,demoDone,demoCaption } from './demo.js';
 
 // The lobby's picks (v0.83): island, your character, three bots and three events; Random where left open.
 let lobby=loadLobby(localStorage);
+// The roster sheet (v0.104), open over the Lobby for one slot: {slot, query, sort, trait, peek}. UI only, not saved.
+let roster=null,focusNext=null;
 let game=createGame(lobby.character,Date.now(),lobby.map,undefined,lobby), setup=true, started=false, rules=false, paceIndex=Number(localStorage.getItem('caipirinha-pace')??1)||0, timer, previous={}, inspected=null;
 let rolling=null;
 // The title screen (v0.84) shows before the Lobby; titleView is its menu, settings or credits page.
@@ -86,7 +88,7 @@ function render(){
  app.classList.toggle('is-battle',isBattle());
  const scrolls={characters:document.querySelector('.character-grid')?.scrollLeft||0,hand:document.querySelector('.hand')?.scrollLeft||0};
  const focused=document.activeElement?.dataset;
- const focusSelector=focused?.routeKey?`[data-route-key="${focused.routeKey}"]`:focused?.action?`[data-action="${focused.action}"]${focused.character?`[data-character="${focused.character}"]`:''}${focused.map?`[data-map="${focused.map}"]`:''}${focused.index!==undefined?`[data-index="${focused.index}"]`:''}`:null;
+ const focusSelector=focusNext||(focused?.routeKey?`[data-route-key="${focused.routeKey}"]`:focused?.rosterSearch!==undefined?'[data-roster-search]':focused?.action?`[data-action="${focused.action}"]${['character','map','index','slot','dir','sort','trait'].map(k=>focused[k]!==undefined?`[data-${k}="${focused[k]}"]`:'').join('')}`:null);focusNext=null;
  clearTimeout(timer);
  renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,ferry,poses:boardPoses()});
  // The log reads oldest to newest; it follows new entries only when you are already at the bottom.
@@ -97,7 +99,7 @@ function render(){
  <aside class="right-rail"><section class="activity ${logOpen?'is-open':''}"><div class="section-label"><span>TABLE TALK</span>${icon('cards')}</div><div class="log" role="log">${game.log.slice(0,60).reverse().map((x,i,all)=>`<p class="${i===all.length-1?'latest':''}"><span>${String(x.chapter).padStart(2,'0')}</span>${x.text}</p>`).join('')}</div></section></aside></div>
  <section class="hand-area ${game.players[0].hand.length?'':'is-empty'}" aria-label="Your hand"><div class="hand">${handCards()}</div></section>
  </main><footer class="footer"><span>300% CAIPIRINHA <span class="version">ISLAND MIX · ${VERSION}</span></span><span>Made for a laid-back, luck-filled little rivalry.</span></footer>
- ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({demo:!(rolling||ferry||cardReveal),inMatch:started&&!setup}):''}${game.phase==='won'&&!setup&&!demo?victoryModal(game):''}${demo&&!demo.leaving&&(demo.caption||demo.finale)?demoCaption({...demo.caption,seen:demo.seen,holding:demo.holding,finale:demo.finale,backToMatch:demo.stash.started&&!demo.stash.setup}):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${demo&&game.phase==='minigame'&&game.minigame?.over?`<div class="modal-backdrop choice-backdrop spectator-layer"><section class="choice-dialog phase-minigame" aria-labelledby="choice-title">${minigameResult(game,{spectator:true})}</section></div>`:''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
+ ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&!title&&!deckDraft&&roster?rosterModal(lobby,roster):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({demo:!(rolling||ferry||cardReveal),inMatch:started&&!setup}):''}${game.phase==='won'&&!setup&&!demo?victoryModal(game):''}${demo&&!demo.leaving&&(demo.caption||demo.finale)?demoCaption({...demo.caption,seen:demo.seen,holding:demo.holding,finale:demo.finale,backToMatch:demo.stash.started&&!demo.stash.setup}):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${demo&&game.phase==='minigame'&&game.minigame?.over?`<div class="modal-backdrop choice-backdrop spectator-layer"><section class="choice-dialog phase-minigame" aria-labelledby="choice-title">${minigameResult(game,{spectator:true})}</section></div>`:''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
  {const box=document.querySelector('.log');if(box&&logAtEnd)box.scrollTop=box.scrollHeight;}
  syncMinigame();
  renderCombat(combatRoot,isBattle()&&!setup&&!rules?battleModal(presentation):'');
@@ -109,11 +111,12 @@ function render(){
  previous=Object.fromEntries(game.players.map(p=>{const t=BOARD[p.pos],same=game.players.filter(q=>q.pos===p.pos);return [p.player,{pos:p.pos,x:t.x+(same.indexOf(p)-(same.length-1)/2)*26,y:t.y-2}];}));
  if(document.querySelector('.character-grid'))document.querySelector('.character-grid').scrollLeft=scrolls.characters;
  document.querySelector('.hand').scrollLeft=scrolls.hand;
- const modal=document.querySelector('.modal-backdrop:not(.spectator-layer)');
+ const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop:not(.spectator-layer)');
  boardScene.inert=!!modal||!!rolling||!!ferry||!!cardReveal;
  // Clear last render's locks (patched elements persist), then lock what this state needs.
  for(const el of document.querySelectorAll('.topbar,.game-shell,.footer,.hand-area,.table-bar,.modal-backdrop'))el.inert=false;
  const busy=!!(rolling||ferry||cardReveal),blocking=modal&&!(busy&&!showChoice&&!rules&&!setup)&&!modal.classList.contains('choice-backdrop');
+ if(modal?.classList.contains('roster-backdrop'))document.querySelector('.lobby-backdrop').inert=true;
  if(blocking){document.querySelector('.topbar').inert=true;document.querySelector('.game-shell').inert=true;document.querySelector('.footer').inert=true;}
  const focusTarget=(focusSelector&&(modal||document).querySelector(focusSelector+':not(:disabled)'))||modal?.querySelector('button:not(:disabled)')||(presentation.entry?modal?.querySelector('[role="dialog"]'):null)||(!modal&&!rolling&&routeEntry?document.querySelector('[data-route-key]'):null);
  focusTarget?.focus({preventScroll:true});
@@ -346,6 +349,21 @@ async function toggleFullscreen(){
 }
 function syncFullscreenButton(){const button=document.querySelector('[data-action="fullscreen"]');if(button){const active=!!document.fullscreenElement;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');button.innerHTML=`⛶ <span>${active?'Windowed':'Fullscreen'}</span>`;}}
 document.addEventListener('fullscreenchange',syncFullscreenButton);
+function closeRoster(){if(!roster)return;focusNext=`[data-action="roster-open"][data-slot="${roster.slot}"]`;roster=null;render();}
+// Roster search, the hover/focus preview, arrow keys across the grid and a click on the backdrop.
+document.addEventListener('input',e=>{if(roster&&e.target.matches?.('[data-roster-search]')){roster={...roster,query:e.target.value};render();}});
+function peekRoster(e){const tile=e.target.closest?.('.roster [data-peek]');if(!roster||!tile||tile.disabled)return;const id=tile.dataset.peek||null;if(roster.peek!==id){roster={...roster,peek:id};render();}}
+document.addEventListener('pointerover',peekRoster);document.addEventListener('focusin',peekRoster);
+document.addEventListener('click',e=>{if(roster&&e.target.classList?.contains('roster-backdrop'))closeRoster();});
+document.addEventListener('keydown',e=>{if(!roster)return;
+ if(e.key==='Enter'&&e.target.matches?.('[data-roster-search]')){e.preventDefault();document.querySelector('.rs-grid .rs-tile:not(.is-random):not(:disabled)')?.click();return;}
+ if(e.key==='ArrowDown'&&e.target.matches?.('[data-roster-search]')){e.preventDefault();document.querySelector('.rs-grid .rs-tile:not(:disabled)')?.focus();return;}
+ const tile=e.target.closest?.('.rs-tile');if(!tile||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+ const tiles=[...document.querySelectorAll('.rs-grid .rs-tile')],cols=getComputedStyle(tile.parentElement).gridTemplateColumns.split(' ').length,i=tiles.indexOf(tile);
+ const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];let j=e.key==='Home'?0:e.key==='End'?tiles.length-1:i+step;
+ if(e.key==='ArrowUp'&&j<0){e.preventDefault();document.querySelector('[data-roster-search]')?.focus();return;}
+ j=Math.max(0,Math.min(tiles.length-1,j));while(tiles[j]?.disabled&&j!==i)j+=Math.sign(step||1)||1;
+ e.preventDefault();tiles[j]?.focus();tiles[j]?.scrollIntoView({block:'nearest'});});
 function toggleSound(){sound.toggle();if(!sound.muted)sound.play('select');}
 document.addEventListener('pointerdown',e=>{if(e.isTrusted)sound.unlock();},{capture:true});
 document.addEventListener('keydown',e=>{if(e.isTrusted)sound.unlock();if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();toggleSound();if(setup&&title)render();}},{capture:true});
@@ -387,8 +405,18 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
   if(action==='deck-done'&&validDeck(deckDraft)){myDeck=sortDeck(deckDraft);localStorage.setItem('caipirinha-deck',JSON.stringify(myDeck));deckDraft=null;}
   sound.play('select');render();return;}
  if(action==='lobby'||action==='lobby-random'||action==='lobby-pool'){lobby=action==='lobby'?cycleLobby(lobby,el.dataset.slot,Number(el.dataset.dir)||1):action==='lobby-pool'?togglePool(lobby,el.dataset.event):{...lobby,events:[null,null,null]};saveLobby(localStorage,lobby);sound.play('select');render();return;}
+ if(action?.startsWith('roster-')){
+  if(action==='roster-open'){roster={slot:el.dataset.slot,query:'',sort:'name',trait:null};focusNext='[data-roster-search]';}
+  if(action==='roster-close'){closeRoster();return;}
+  if(action==='roster-sort')roster={...roster,sort:el.dataset.sort};
+  if(action==='roster-trait')roster={...roster,trait:roster.trait===el.dataset.trait?null:el.dataset.trait};
+  if(action==='roster-clear'){roster={...roster,query:'',trait:null};focusNext='[data-roster-search]';}
+  if(action==='roster-pick'||action==='roster-random'){let id=el.dataset.character||null;
+   if(action==='roster-random'){const open=rosterList(roster).filter(c=>c.id!==lobby.character||roster.slot==='you');if(!open.length)return;id=open[Math.floor(Math.random()*open.length)].id;}
+   lobby=pickLobby(lobby,roster.slot,id);saveLobby(localStorage,lobby);sound.play('select');closeRoster();return;}
+  sound.play('select');render();return;}
  if(action==='title-play'){title=false;titleView='menu';sound.play('select');render();return;}
- if(action==='title'){title=true;titleView='menu';sound.play('select');render();return;}
+ if(action==='title'){roster=null;title=true;titleView='menu';sound.play('select');render();return;}
  if(['title-menu','title-settings','title-credits'].includes(action)){titleView=action.slice(6);sound.play('select');render();return;}
  if(action==='sound'){toggleSound();render();return;}
  if(action==='pace-set'){paceIndex=Number(index)||0;localStorage.setItem('caipirinha-pace',paceIndex);sound.play('select');render();return;}
@@ -408,7 +436,7 @@ if(action==='speed'){paceIndex=(paceIndex+1)%PACES.length;localStorage.setItem('
 }
 // Number keys pick a highlighted destination (1 = first route).
 document.addEventListener('keydown',e=>{if(demo||!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||ferry||cardReveal||setup||rules||!['route','pier'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
-document.addEventListener('keydown',e=>{if(rolling||ferry){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(demo){exitDemo();}else if(rules){rules=false;render();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!demo&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
+document.addEventListener('keydown',e=>{if(rolling||ferry){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(demo){exitDemo();}else if(rules){rules=false;render();}else if(roster&&setup){closeRoster();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!demo&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
 // QA hook for browser checks only (open the game with #qa).
 if(location.hash==='#qa')window.__qa={get game(){return game;},get demo(){return demo;},get busy(){return {rolling:!!rolling,ferry:!!ferry,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id='abacaxi',seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
 render();
