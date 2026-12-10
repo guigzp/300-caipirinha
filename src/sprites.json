@@ -27,6 +27,176 @@
    }
   }
  ],
+ "alicianrone": [
+  {
+   "id": "default",
+   "name": "Default",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/default/alicianrone_00_00.png",
+    "attack": "src/img/characters/alicianrone/default/alicianrone_00_01.png",
+    "hit": "src/img/characters/alicianrone/default/alicianrone_00_02.png",
+    "evaded": "src/img/characters/alicianrone/default/alicianrone_00_03.png",
+    "ko": "src/img/characters/alicianrone/default/alicianrone_00_04.png",
+    "rolled": "src/img/characters/alicianrone/default/alicianrone_00_05.png"
+   }
+  },
+  {
+   "id": "recolor_01",
+   "name": "Recolor 1",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_01/alicianrone_01_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_01/alicianrone_01_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_01/alicianrone_01_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_01/alicianrone_01_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_01/alicianrone_01_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_01/alicianrone_01_05.png"
+   }
+  },
+  {
+   "id": "recolor_02",
+   "name": "Recolor 2",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_02/alicianrone_02_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_02/alicianrone_02_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_02/alicianrone_02_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_02/alicianrone_02_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_02/alicianrone_02_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_02/alicianrone_02_05.png"
+   }
+  },
+  {
+   "id": "recolor_03",
+   "name": "Recolor 3",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_03/alicianrone_03_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_03/alicianrone_03_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_03/alicianrone_03_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_03/alicianrone_03_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_03/alicianrone_03_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_03/alicianrone_03_05.png"
+   }
+  },
+  {
+   "id": "recolor_04",
+   "name": "Recolor 4",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_04/alicianrone_04_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_04/alicianrone_04_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_04/alicianrone_04_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_04/alicianrone_04_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_04/alicianrone_04_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_04/alicianrone_04_05.png"
+   }
+  },
+  {
+   "id": "recolor_05",
+   "name": "Recolor 5",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_05/alicianrone_05_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_05/alicianrone_05_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_05/alicianrone_05_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_05/alicianrone_05_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_05/alicianrone_05_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_05/alicianrone_05_05.png"
+   }
+  },
+  {
+   "id": "recolor_06",
+   "name": "Recolor 6",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_06/alicianrone_06_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_06/alicianrone_06_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_06/alicianrone_06_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_06/alicianrone_06_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_06/alicianrone_06_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_06/alicianrone_06_05.png"
+   }
+  },
+  {
+   "id": "recolor_07",
+   "name": "Recolor 7",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_07/alicianrone_07_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_07/alicianrone_07_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_07/alicianrone_07_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_07/alicianrone_07_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_07/alicianrone_07_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_07/alicianrone_07_05.png"
+   }
+  },
+  {
+   "id": "recolor_08",
+   "name": "Recolor 8",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_08/alicianrone_08_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_08/alicianrone_08_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_08/alicianrone_08_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_08/alicianrone_08_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_08/alicianrone_08_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_08/alicianrone_08_05.png"
+   }
+  },
+  {
+   "id": "recolor_09",
+   "name": "Recolor 9",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_09/alicianrone_10_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_09/alicianrone_10_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_09/alicianrone_10_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_09/alicianrone_10_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_09/alicianrone_10_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_09/alicianrone_10_05.png"
+   }
+  },
+  {
+   "id": "recolor_10",
+   "name": "Recolor 10",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_10/alicianrone_11_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_10/alicianrone_11_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_10/alicianrone_11_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_10/alicianrone_11_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_10/alicianrone_11_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_10/alicianrone_11_05.png"
+   }
+  },
+  {
+   "id": "recolor_11",
+   "name": "Recolor 11",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_11/alicianrone_12_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_11/alicianrone_12_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_11/alicianrone_12_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_11/alicianrone_12_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_11/alicianrone_12_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_11/alicianrone_12_05.png"
+   }
+  },
+  {
+   "id": "recolor_12",
+   "name": "Recolor 12",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_12/alicianrone_15_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_12/alicianrone_15_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_12/alicianrone_15_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_12/alicianrone_15_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_12/alicianrone_15_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_12/alicianrone_15_05.png"
+   }
+  },
+  {
+   "id": "recolor_13",
+   "name": "Recolor 13",
+   "poses": {
+    "idle": "src/img/characters/alicianrone/recolor_13/alicianrone_18_00.png",
+    "attack": "src/img/characters/alicianrone/recolor_13/alicianrone_18_01.png",
+    "hit": "src/img/characters/alicianrone/recolor_13/alicianrone_18_02.png",
+    "evaded": "src/img/characters/alicianrone/recolor_13/alicianrone_18_03.png",
+    "ko": "src/img/characters/alicianrone/recolor_13/alicianrone_18_04.png",
+    "rolled": "src/img/characters/alicianrone/recolor_13/alicianrone_18_05.png"
+   }
+  }
+ ],
  "cherry": [
   {
    "id": "default",
