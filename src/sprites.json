@@ -1,0 +1,58 @@
+{
+ "abacate": [
+  {
+   "id": "default",
+   "name": "Default",
+   "poses": {
+    "idle": "src/img/characters/abacate/default/abacate_00_00_00.png",
+    "attack": "src/img/characters/abacate/default/abacate_00_00_01.png",
+    "hit": "src/img/characters/abacate/default/abacate_00_00_02.png",
+    "evaded": "src/img/characters/abacate/default/abacate_00_00_03.png",
+    "ko": "src/img/characters/abacate/default/abacate_00_00_04.png",
+    "rolled": "src/img/characters/abacate/default/abacate_00_00_05.png"
+   }
+  }
+ ],
+ "abacaxi": [
+  {
+   "id": "default",
+   "name": "Default",
+   "poses": {
+    "idle": "src/img/characters/abacaxi/default/abacaxi_00_00_00.png",
+    "attack": "src/img/characters/abacaxi/default/abacaxi_00_00_01.png",
+    "hit": "src/img/characters/abacaxi/default/abacaxi_00_00_02.png",
+    "evaded": "src/img/characters/abacaxi/default/abacaxi_00_00_03.png",
+    "ko": "src/img/characters/abacaxi/default/abacaxi_00_00_04.png",
+    "rolled": "src/img/characters/abacaxi/default/abacaxi_00_00_05.png"
+   }
+  }
+ ],
+ "cherry": [
+  {
+   "id": "default",
+   "name": "Default",
+   "poses": {
+    "idle": "src/img/characters/cherry/default/cherry_00_00_00.png",
+    "attack": "src/img/characters/cherry/default/cherry_00_00_01.png",
+    "hit": "src/img/characters/cherry/default/cherry_00_00_02.png",
+    "evaded": "src/img/characters/cherry/default/cherry_00_00_03.png",
+    "ko": "src/img/characters/cherry/default/cherry_00_00_04.png",
+    "rolled": "src/img/characters/cherry/default/cherry_00_00_05.png"
+   }
+  }
+ ],
+ "cranberry": [
+  {
+   "id": "default",
+   "name": "Default",
+   "poses": {
+    "idle": "src/img/characters/cranberry/default/cranberry_00_00_00.png",
+    "attack": "src/img/characters/cranberry/default/cranberry_00_00_01.png",
+    "hit": "src/img/characters/cranberry/default/cranberry_00_00_02.png",
+    "evaded": "src/img/characters/cranberry/default/cranberry_00_00_03.png",
+    "ko": "src/img/characters/cranberry/default/cranberry_00_00_04.png",
+    "rolled": "src/img/characters/cranberry/default/cranberry_00_00_05.png"
+   }
+  }
+ ]
+}

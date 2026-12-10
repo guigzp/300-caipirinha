@@ -36,10 +36,13 @@ test('every roster entry is complete and valid', () => {
   }
 });
 
-test('every sprite a character uses exists, and idle is always there', () => {
+test('every skin of every character has its sprites on disk, and idle is always there', () => {
   for (const c of CHARACTERS) {
-    assert.ok(c.sprites.idle, `${c.id}: idle pose`);
-    for (const [pose, src] of Object.entries(c.sprites)) assert.ok(existsSync(new URL('../' + src, import.meta.url)), `${c.id}: missing ${pose} sprite ${src}`);
+    assert.ok(c.skins.length, `${c.id}: no sprite folder src/img/characters/${c.id}/default (run npm run sprites)`);
+    for (const k of c.skins) {
+      assert.ok(k.sprites.idle, `${c.id}/${k.id}: idle pose`);
+      for (const [pose, src] of Object.entries(k.sprites)) assert.ok(existsSync(new URL('../' + src, import.meta.url)), `${c.id}/${k.id}: missing ${pose} sprite ${src}`);
+    }
   }
 });
 

@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
 import { figure, portrait, spriteFor, POSES } from '../src/art.js';
-import { spriteSet } from '../src/data.js';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import SPRITES from '../src/sprites.json' with { type: 'json' };
+import { CHARACTERS, withSkin } from '../src/data.js';
+import { scanSprites } from '../scripts/sprites.mjs';
+import { cleanLobby, cycleLobby, pickLobby } from '../src/lobby.js';
 import { createGame } from '../src/engine.js';
 import { combatOverlay } from '../src/combat.js';
 
@@ -18,7 +24,6 @@ test('action sprites: each pose uses its own picture, falling back to idle',()=>
  assert.equal(href(portrait(hero)),'i.png');
  assert.equal(spriteFor(hero,'evaded'),'i.png');
  assert.match(figure(hero,{pose:'rolled'}),/pose-rolled/);
- assert.deepEqual(spriteSet('cherry',['idle','ko']),{idle:'src/img/characters/cherry/cherry_idle.png',ko:'src/img/characters/cherry/cherry_ko.png'});
 });
 
 test('sprites face left by default; flip mirrors them to face right',()=>{
@@ -46,4 +51,36 @@ test('battle fighters show attack on the striker and hit, evaded or KO on the ta
  b.hp=0;assert.deepEqual(poses(),['attack','ko']);
  const rolling={rolls:[{label:'Defense',actor:b.name}],index:0,stage:'tumbling',next:s};b.hp=3;s.battle.exchanges=[];
  assert.deepEqual([...combatOverlay(s,()=>false,rolling).matchAll(/<image href="([a-z]+)\.png"/g)].map(m=>m[1]),['idle','rolled']);
+});
+
+test('src/sprites.json matches the character folders (run npm run sprites if this fails)',()=>{
+ assert.deepEqual(scanSprites(),SPRITES);
+ for(const c of CHARACTERS){assert.equal(c.skins[0].id,'default',`${c.id}: default skin first`);assert.equal(c.sprites,c.skins[0].sprites);}
+});
+
+test('folder rule: default/recolor/alternative skins, poses by _00…_05, other folders skipped',()=>{
+ const root=mkdtempSync(join(tmpdir(),'sprites-')),dir=join(root,'src/img/characters/fig');
+ const skin=(name,codes,prefix='fig_00_00')=>{mkdirSync(join(dir,name),{recursive:true});for(const n of codes)writeFileSync(join(dir,name,`${prefix}_${n}.png`),'');};
+ try{
+  skin('default',['00','01','02','03','04','05']);skin('recolor_02',['00','04']);skin('recolor_10',['00']);skin('alternative_01',['00']);skin('alternative_01_recolor_01',['00'],'fig_01_01');skin('extras',['hyper']);
+  const [fig]=Object.values(scanSprites(root));
+  assert.deepEqual(fig.map(k=>k.name),['Default','Recolor 2','Recolor 10','Alternative 1','Alternative 1 · Recolor 1']);
+  assert.deepEqual(fig[0].poses,Object.fromEntries(['idle','attack','hit','evaded','ko','rolled'].map((p,i)=>[p,`src/img/characters/fig/default/fig_00_00_0${i}.png`])));
+  assert.deepEqual(Object.keys(fig[1].poses),['idle','ko']);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('skins: picked in the lobby after the character, reset on a new character, worn in the match',()=>{
+ const two=[{id:'default',name:'Default',sprites:{idle:'a.png'}},{id:'recolor_01',name:'Recolor 1',sprites:{idle:'b.png'}}];
+ const c=CHARACTERS[0],saved=c.skins;c.skins=two;
+ try{
+  let l=cleanLobby({character:c.id,skin:'nope'});assert.equal(l.skin,'default');
+  l=cycleLobby(l,'skin',1);assert.equal(l.skin,'recolor_01');l=cycleLobby(l,'skin',1);assert.equal(l.skin,'default');
+  l=cycleLobby(l,'skin',-1);assert.equal(cleanLobby(l).skin,'recolor_01');
+  assert.equal(pickLobby(l,'you',c.id).skin,'recolor_01','re-picking the same character keeps the skin');
+  assert.equal(pickLobby(l,'you',CHARACTERS[1].id).skin,'default');
+  assert.equal(withSkin(c,'recolor_01').sprites.idle,'b.png');assert.equal(withSkin(c,'nope'),c);
+  const s=createGame(c.id,3,undefined,undefined,{skin:'recolor_01'});
+  assert.equal(s.players[0].sprites.idle,'b.png');assert.equal(s.players[0].skin,'recolor_01');assert.ok(!('skins' in s.players[0]));
+ }finally{c.skins=saved;}
 });

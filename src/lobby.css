@@ -51,6 +51,10 @@
 .lb-stats.is-empty{align-items:center}.lb-stats.is-empty small{font:700 12px "DM Sans",sans-serif;color:var(--ink-soft)}
 .lb-slot .lb-cycler{padding:8px 8px 10px}.lb-slot .lb-cycler-value b{font:800 18px "Outfit",sans-serif}
 .lb-slot.is-random .lb-cycler-value b{color:var(--ink-soft)}
+.lb-skin{margin:-8px 10px 10px;border-radius:12px;background:color-mix(in srgb,var(--player),transparent 78%)}
+.lb-slot .lb-skin .lb-cycler{padding:3px 4px}.lb-skin .lb-arrow{width:26px;height:26px}
+.lb-skin .lb-cycler-value{display:flex;flex-direction:column;line-height:1.15}.lb-skin .lb-cycler-value small{font:800 12px "Outfit",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-skin .lb-skin-n{font:700 10px "DM Sans",sans-serif!important;color:var(--ink-soft)}
 
 /* below the band */
 .lb-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;width:min(1086px,calc(100% - 40px));margin-top:18px}

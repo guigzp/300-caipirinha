@@ -2,7 +2,7 @@
 // slots on a band across the middle, your abilities, deck and the three field events below. The island,
 // every bot and every event can be left on Random. Pure state helpers plus one template function.
 import { CHARACTERS,MAP_IDS,EVENT_IDS,RANDOM,lobbySlots } from './engine.js';
-import { PANEL,MAPS,FIELD_EVENTS,project } from './data.js';
+import { PANEL,MAPS,FIELD_EVENTS,project,withSkin } from './data.js';
 import { buildMap } from './maps.js';
 import { icon,figure,spriteFor } from './art.js';
 import { deckStrip } from './deck-builder.js';
@@ -12,10 +12,10 @@ const KEY='caipirinha-lobby';
 const signed=n=>n>0?'+'+n:String(n);
 const char=id=>CHARACTERS.find(c=>c.id===id);
 
-// Lobby state: {character, map ('random' or a map id), bots:[id|null ×3], events:[id|null ×3], pool:[event ids]}.
+// Lobby state: {character, skin (one of the character's skin ids), map ('random' or a map id), bots:[id|null ×3], events:[id|null ×3], pool:[event ids]}.
 // null = Random. pool (v0.96): the events a Random event slot may draw.
-export function cleanLobby(l={}){const character=char(l.character)?l.character:CHARACTERS[0].id;
- return {character,map:l.map===RANDOM||MAP_IDS.includes(l.map)?l.map:RANDOM,
+export function cleanLobby(l={}){const character=char(l.character)?l.character:CHARACTERS[0].id,skins=char(character).skins||[];
+ return {character,skin:skins.some(k=>k.id===l.skin)?l.skin:skins[0]?.id??'default',map:l.map===RANDOM||MAP_IDS.includes(l.map)?l.map:RANDOM,
   bots:lobbySlots(l.bots,CHARACTERS.map(c=>c.id).filter(id=>id!==character),3),events:lobbySlots(l.events,EVENT_IDS,3),
   pool:cleanPool(l.pool)};}
 // The Random pool keeps at least POOL_MIN events, so the Random slots always have enough to draw.
@@ -36,9 +36,10 @@ export function saveLobby(storage,l){storage.setItem(KEY,JSON.stringify(l));}
 // slot: 'map', 'you', 'bot0'..'bot2' or 'event0'..'event2'. Returns a new lobby.
 export function cycleLobby(l,slot,dir=1){l=cleanLobby(l);const next=(options,current,taken=[])=>{const open=options.filter(o=>o===current||!taken.includes(o));return open[(open.indexOf(current)+dir+open.length)%open.length];};
  if(slot==='map')return {...l,map:next([RANDOM,...MAP_IDS],l.map)};
+ if(slot==='skin')return {...l,skin:next((char(l.character).skins||[]).map(k=>k.id),l.skin)};
  if(slot==='you'){const character=next(CHARACTERS.map(c=>c.id),l.character);
-  // A bot already playing your new pick takes your old character instead.
-  return {...l,character,bots:l.bots.map(b=>b===character?l.character:b)};}
+  // A bot already playing your new pick takes your old character instead. A new character starts in its default skin.
+  return {...l,character,skin:char(character).skins?.[0]?.id,bots:l.bots.map(b=>b===character?l.character:b)};}
  const m=/^(bot|event)([0-2])$/.exec(slot);if(!m)return l;const i=+m[2],key=m[1]+'s',list=l[key];
  const options=m[1]==='bot'?[null,...CHARACTERS.map(c=>c.id).filter(id=>id!==l.character)]:[null,...EVENT_IDS];
  const taken=list.filter((x,j)=>j!==i&&x);
@@ -56,7 +57,7 @@ export function rosterList({query='',sort='name',trait=null}={}){const q=query.t
 // Put a character (or null = Random, bots only) straight into a slot. Taking one another slot holds swaps the two;
 // a bot can't take your character.
 export function pickLobby(l,slot,id){l=cleanLobby(l);
- if(slot==='you'){if(!char(id))return l;return {...l,character:id,bots:l.bots.map(b=>b===id?l.character:b)};}
+ if(slot==='you'){if(!char(id))return l;if(id===l.character)return l;return {...l,character:id,skin:char(id).skins?.[0]?.id,bots:l.bots.map(b=>b===id?l.character:b)};}
  const m=/^bot([0-2])$/.exec(slot);if(!m||(id!==null&&!char(id))||id===l.character)return l;const i=+m[1],old=l.bots[i];
  return {...l,bots:l.bots.map((b,j)=>j===i?id:id&&b===id?old:b)};}
 // Who holds each character right now, as a short badge: {id:'P1'|'P3'…}.
@@ -74,8 +75,11 @@ const mystery=`<div class="lb-mystery" aria-hidden="true"><span>?</span></div>`;
 
 const browse=()=>`<span class="lb-browse" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All ${CHARACTERS.length}</span>`;
 const artButton=(slot,label,body)=>`<button class="lb-art" data-action="roster-open" data-slot="${slot}" aria-label="Choose ${label} from all ${CHARACTERS.length} characters">${body}${browse()}</button>`;
-function youSlot(c){return `<article class="lb-slot is-you" style="--player:${c.color}"><header><span class="lb-badge">P1</span><b>You</b></header>
- ${artButton('you','your character',`<span class="lb-ring"></span>${figure(c)}`)}${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}</article>`;}
+// Your skin: once the character is chosen, its recolors and alternatives cycle under its name.
+function skinCycler(c,l){const skins=c.skins||[];if(skins.length<2)return '';const i=Math.max(0,skins.findIndex(k=>k.id===l.skin));
+ return `<div class="lb-skin">${cycler('skin','skin',`<small>${skins[i].name}</small><small class="lb-skin-n">${i+1}/${skins.length}</small>`)}</div>`;}
+function youSlot(c,l){const worn=withSkin(c,l.skin);return `<article class="lb-slot is-you" style="--player:${c.color}"><header><span class="lb-badge">P1</span><b>You</b></header>
+ ${artButton('you','your character',`<span class="lb-ring"></span>${figure(worn)}`)}${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}${skinCycler(c,l)}</article>`;}
 function botSlot(id,i){const c=char(id);return `<article class="lb-slot ${c?'':'is-random'}" style="--player:${c?.color||'#c9d6cf'}"><header><span class="lb-badge">P${i+2}</span><b>Bot ${i+1}</b></header>
  ${artButton('bot'+i,`bot ${i+1}`,c?`<span class="lb-ring"></span>${figure(c)}`:mystery)}${c?stats(c):'<div class="lb-stats is-empty"><small>Any character left</small></div>'}${cycler('bot'+i,`bot ${i+1}`,`<b>${c?c.name:'Random'}</b>`)}</article>`;}
 
@@ -117,7 +121,7 @@ export function lobbyModal(l,deck=STARTER_DECK){const c=char(l.character)||CHARA
  return `<div class="modal-backdrop setup-backdrop lobby-backdrop"><section class="lobby" role="dialog" aria-modal="true" aria-labelledby="lobby-title" style="--player:${c.color}">
  <header class="lb-bar"><button class="lb-home" data-action="title" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button><h2 id="lobby-title">Lobby</h2><span class="lb-sub">1 player · 3 bots</span></header>
  <div class="lb-top"><span class="lb-label">Island</span>${cycler('map','island',map)}</div>
- <div class="lb-band" role="group" aria-label="Players">${youSlot(c)}${l.bots.map(botSlot).join('')}</div>
+ <div class="lb-band" role="group" aria-label="Players">${youSlot(c,l)}${l.bots.map(botSlot).join('')}</div>
  <div class="lb-bottom">
   <div class="lb-panel lb-you"><div class="cs-ability is-passive"><div class="cs-ab-head"><em>${c.name.toUpperCase()} · PASSIVE</em><span class="cs-tag">Always on</span></div><b>${c.passive}</b><p>${c.description}</p></div>
    <div class="cs-ability is-special"><div class="cs-ab-head"><em>SPECIAL MOVE</em><span class="cs-tag">Card · 0★</span><span class="cs-tag">Pick up at your home</span></div><b>${c.move}</b><p>${c.moveText}</p></div>${deckStrip(deck)}</div>

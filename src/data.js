@@ -1,21 +1,24 @@
 import ROSTER from './characters.json' with { type: 'json' };
 import { SIGNATURES, PASSIVES } from './abilities.js';
-// Action sprites live in src/img/characters/<folder>/<folder>_<pose>.png. spriteSet maps the poses a
-// character has to those files (see spriteFor in art.js: a missing pose falls back to idle).
-const POSES=['idle','rolled','hit','evaded','attack','ko'];
-export const spriteSet=(folder,poses=POSES)=>Object.fromEntries(poses.map(p=>[p,`src/img/characters/${folder}/${folder}_${p}.png`]));
+import SPRITES from './sprites.json' with { type: 'json' };
+// Sprites: src/img/characters/<folder>/<skin>/…_NN.png, listed in src/sprites.json by scripts/sprites.mjs
+// (npm run sprites). Every character has a "default" skin; the other skin folders (recolors,
+// alternatives) are picked in the lobby. A skin's poses map to files; a missing pose falls back to idle.
+export const skinsFor=folder=>SPRITES[folder]||[];
 // The roster is data: src/characters.json. Each entry names its sprite folder, its stats, and a passive and
 // a signature from abilities.js with their parameters ("name", "icon" and "text" are display only;
 // everything else is a parameter). makeCharacter turns an entry into the flat shape the game and UI use.
 const ability=(registry,{id,name,icon,text,...params},c)=>{const def=registry[id];if(!def)throw Error(`${c.id}: unknown ability "${id}"`);
   const p={...def.params,...params};return {id,params:p,name,icon,text:text??def.text(p,c)};};
 export function makeCharacter(e){
-  const passive=ability(PASSIVES,e.passive,e),signature=ability(SIGNATURES,e.signature,e);
-  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),sprites:spriteSet(e.sprites||e.id,e.poses),color:e.color,...e.stats,
+  const passive=ability(PASSIVES,e.passive,e),signature=ability(SIGNATURES,e.signature,e),skins=skinsFor(e.sprites||e.id).map(({id,name,poses})=>({id,name,sprites:poses}));
+  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),skins,sprites:skins[0]?.sprites||{},color:e.color,...e.stats,
     passive:passive.name,description:passive.text,move:signature.name,moveIcon:signature.icon,moveText:signature.text,
     abilities:{passive:{id:passive.id,params:passive.params},signature:{id:signature.id,params:signature.params}}};
 }
 export const CHARACTERS = ROSTER.map(makeCharacter);
+// The character wearing one of its skins (unknown ids keep the default).
+export function withSkin(c,skinId){const k=c?.skins?.find(s=>s.id===skinId);return k?{...c,sprites:k.sprites,skin:k.id}:c;}
 // Card colours follow the pastel palette: sea glass for boosts, coral for battle cards,
 // sand for traps, sun gold for the Golden Shell and lilac for the special card.
 const BOOST='#a9ddd3',BATTLE='#f6ae9b',TRAP='#f1d9b4',HYPER='#f2d27e',SPECIAL='#d9c4ee';
