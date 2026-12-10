@@ -109,3 +109,17 @@ test('the roster sheet renders every character, the Random tile for bots, and wh
  assert.ok(bot.includes('aria-label="Random"'));assert.ok(/data-character="abacaxi"[^>]*disabled/.test(bot));
  assert.ok(rosterModal(l,{slot:'you',query:'zzz'}).includes('Nobody matches'));
 });
+
+test('each picked bot has a skin picker; it resets when the bot changes and locks on single-skin characters',async()=>{
+ const { cleanLobby, cycleLobby, pickLobby, lobbyModal } = await import('../src/lobby.js');
+ let l=cleanLobby({character:'abacaxi',bots:['alicianrone','cherry',null]});
+ assert.deepEqual(l.botSkins,['default','default',null]);
+ l=cycleLobby(l,'skin0');assert.equal(l.botSkins[0],'recolor_01');
+ assert.deepEqual(cycleLobby(l,'skin1').botSkins,l.botSkins,'cherry has one skin');
+ assert.equal(cycleLobby(l,'skin2').botSkins[2],null,'a Random bot has no skin to pick');
+ assert.equal(pickLobby(l,'bot0','abacate').botSkins[0],'default');
+ const s=createGame('abacaxi',5,'lime',undefined,l);
+ assert.equal(s.players[1].skin,'recolor_01');
+ const html=lobbyModal(l);
+ assert.match(html,/data-slot="skin1"[^>]*disabled/);assert.doesNotMatch(html,/data-slot="skin0"[^>]*disabled/);
+});

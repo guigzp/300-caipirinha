@@ -12,12 +12,17 @@ const KEY='caipirinha-lobby';
 const signed=n=>n>0?'+'+n:String(n);
 const char=id=>CHARACTERS.find(c=>c.id===id);
 
-// Lobby state: {character, skin (one of the character's skin ids), map ('random' or a map id), bots:[id|null ×3], events:[id|null ×3], pool:[event ids]}.
+// Lobby state: {character, skin (one of the character's skin ids), botSkins:[skin id|null ×3], map ('random' or a map id), bots:[id|null ×3], events:[id|null ×3], pool:[event ids]}.
 // null = Random. pool (v0.96): the events a Random event slot may draw.
 export function cleanLobby(l={}){const character=char(l.character)?l.character:CHARACTERS[0].id,skins=char(character).skins||[];
- return {character,skin:skins.some(k=>k.id===l.skin)?l.skin:skins[0]?.id??'default',map:l.map===RANDOM||MAP_IDS.includes(l.map)?l.map:RANDOM,
+ const out={character,skin:skins.some(k=>k.id===l.skin)?l.skin:skins[0]?.id??'default',map:l.map===RANDOM||MAP_IDS.includes(l.map)?l.map:RANDOM,
   bots:lobbySlots(l.bots,CHARACTERS.map(c=>c.id).filter(id=>id!==character),3),events:lobbySlots(l.events,EVENT_IDS,3),
-  pool:cleanPool(l.pool)};}
+  pool:cleanPool(l.pool)};
+ // A picked bot wears one of its own skins (default when unset or unknown); a Random bot has none.
+ return {...out,botSkins:out.bots.map((b,i)=>{const skins=char(b)?.skins||[];const k=l.botSkins?.[i];return b?(skins.some(s=>s.id===k)?k:skins[0]?.id??null):null;})};}
+// A bot slot whose character changed starts over in that character's default skin.
+const reskin=(old,l)=>cleanLobby({...l,botSkins:l.bots.map((b,i)=>b===old.bots[i]?l.botSkins[i]:null)});
+const skinIds=id=>(char(id)?.skins||[]).map(k=>k.id);
 // The Random pool keeps at least POOL_MIN events, so the Random slots always have enough to draw.
 export const POOL_MIN=3;
 function cleanPool(pool){const p=Array.isArray(pool)?EVENT_IDS.filter(id=>pool.includes(id)):[];return p.length>=POOL_MIN?p:[...EVENT_IDS];}
@@ -33,10 +38,12 @@ export function loadLobby(storage){let saved={};try{saved=JSON.parse(storage.get
 export function saveLobby(storage,l){storage.setItem(KEY,JSON.stringify(l));}
 
 // Step one slot to its next (dir 1) or previous (dir -1) option, skipping what another slot already holds.
-// slot: 'map', 'you', 'bot0'..'bot2' or 'event0'..'event2'. Returns a new lobby.
-export function cycleLobby(l,slot,dir=1){l=cleanLobby(l);const next=(options,current,taken=[])=>{const open=options.filter(o=>o===current||!taken.includes(o));return open[(open.indexOf(current)+dir+open.length)%open.length];};
+// slot: 'map', 'you', 'skin', 'bot0'..'bot2', 'skin0'..'skin2' or 'event0'..'event2'. Returns a new lobby.
+export function cycleLobby(l,slot,dir=1){l=cleanLobby(l);return reskin(l,cycleRaw(l,slot,dir));}
+function cycleRaw(l,slot,dir){const next=(options,current,taken=[])=>{const open=options.filter(o=>o===current||!taken.includes(o));return open[(open.indexOf(current)+dir+open.length)%open.length];};
  if(slot==='map')return {...l,map:next([RANDOM,...MAP_IDS],l.map)};
- if(slot==='skin')return {...l,skin:next((char(l.character).skins||[]).map(k=>k.id),l.skin)};
+ if(slot==='skin')return {...l,skin:next(skinIds(l.character),l.skin)};
+ const s=/^skin([0-2])$/.exec(slot);if(s){const i=+s[1],ids=skinIds(l.bots[i]);return ids.length?{...l,botSkins:l.botSkins.map((k,j)=>j===i?next(ids,k):k)}:l;}
  if(slot==='you'){const character=next(CHARACTERS.map(c=>c.id),l.character);
   // A bot already playing your new pick takes your old character instead. A new character starts in its default skin.
   return {...l,character,skin:char(character).skins?.[0]?.id,bots:l.bots.map(b=>b===character?l.character:b)};}
@@ -56,7 +63,8 @@ export function rosterList({query='',sort='name',trait=null}={}){const q=query.t
  return list.sort(sort==='name'||!ROSTER_SORTS.some(([k])=>k===sort)?byName:(a,b)=>b[sort]-a[sort]||byName(a,b));}
 // Put a character (or null = Random, bots only) straight into a slot. Taking one another slot holds swaps the two;
 // a bot can't take your character.
-export function pickLobby(l,slot,id){l=cleanLobby(l);
+export function pickLobby(l,slot,id){l=cleanLobby(l);return reskin(l,pickRaw(l,slot,id));}
+function pickRaw(l,slot,id){
  if(slot==='you'){if(!char(id))return l;if(id===l.character)return l;return {...l,character:id,skin:char(id).skins?.[0]?.id,bots:l.bots.map(b=>b===id?l.character:b)};}
  const m=/^bot([0-2])$/.exec(slot);if(!m||(id!==null&&!char(id))||id===l.character)return l;const i=+m[1],old=l.bots[i];
  return {...l,bots:l.bots.map((b,j)=>j===i?id:id&&b===id?old:b)};}
@@ -68,20 +76,21 @@ const slotName=slot=>slot==='you'?'you':'Bot '+(+slot.slice(3)+1);
 function mapPreview(id){const {cells}=buildMap(id),pts=cells.map(c=>project(c.gx,c.gy)),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs)-70,y0=Math.min(...ys)-45,w=Math.max(...xs)-x0+70,h=Math.max(...ys)-y0+45;
  return `<svg class="lb-map-art" viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true">${cells.map((c,i)=>`<path transform="translate(${pts[i].x} ${pts[i].y})" d="M-58 0L0-33L58 0L0 33Z" fill="${c.type==='home'?'#fff3d6':PANEL[c.type].color}" stroke="#123c3a" stroke-width="6"/>`).join('')}</svg>`;}
 
-const arrow=(slot,dir,label)=>`<button class="lb-arrow ${dir<0?'is-prev':'is-next'}" data-action="lobby" data-slot="${slot}" data-dir="${dir}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir<0?'M15 5 8 12l7 7':'M9 5l7 7-7 7'}"/></svg></button>`;
-const cycler=(slot,label,body)=>`<div class="lb-cycler">${arrow(slot,-1,'Previous '+label)}<div class="lb-cycler-value" aria-live="polite">${body}</div>${arrow(slot,1,'Next '+label)}</div>`;
+const arrow=(slot,dir,label,off=false)=>`<button class="lb-arrow ${dir<0?'is-prev':'is-next'}" data-action="lobby" data-slot="${slot}" data-dir="${dir}" aria-label="${label}"${off?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir<0?'M15 5 8 12l7 7':'M9 5l7 7-7 7'}"/></svg></button>`;
+const cycler=(slot,label,body,off=false)=>`<div class="lb-cycler">${arrow(slot,-1,'Previous '+label,off)}<div class="lb-cycler-value" aria-live="polite">${body}</div>${arrow(slot,1,'Next '+label,off)}</div>`;
 const stats=c=>`<div class="lb-stats">${[['HP',c.hp,0],['ATK',signed(c.atk),c.atk],['DEF',signed(c.def),c.def],['EVD',signed(c.evd),c.evd]].map(([k,v,raw])=>`<span class="${raw>0?'is-up':raw<0?'is-down':''}"><small>${k}</small><b>${v}</b></span>`).join('')}</div>`;
 const mystery=`<div class="lb-mystery" aria-hidden="true"><span>?</span></div>`;
 
 const browse=()=>`<span class="lb-browse" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All ${CHARACTERS.length}</span>`;
 const artButton=(slot,label,body)=>`<button class="lb-art" data-action="roster-open" data-slot="${slot}" aria-label="Choose ${label} from all ${CHARACTERS.length} characters">${body}${browse()}</button>`;
-// Your skin: once the character is chosen, its recolors and alternatives cycle under its name.
-function skinCycler(c,l){const skins=c.skins||[];if(skins.length<2)return '';const i=Math.max(0,skins.findIndex(k=>k.id===l.skin));
- return `<div class="lb-skin">${cycler('skin','skin',`<small>${skins[i].name}</small><small class="lb-skin-n">${i+1}/${skins.length}</small>`)}</div>`;}
+// Skins: under each picked character's name its recolors and alternatives cycle. The picker always shows;
+// with a single skin (or a Random bot) it reads Default and its arrows are disabled.
+function skinCycler(slot,c,skinId,label){const skins=c?.skins||[],i=Math.max(0,skins.findIndex(k=>k.id===skinId)),off=skins.length<2;
+ return `<div class="lb-skin ${off?'is-locked':''}">${cycler(slot,label,`<small>${skins[i]?.name??'Default'}</small><small class="lb-skin-n">${skins.length?`${i+1}/${skins.length}`:'1/1'}</small>`,off)}</div>`;}
 function youSlot(c,l){const worn=withSkin(c,l.skin);return `<article class="lb-slot is-you" style="--player:${SEAT_COLORS[0]}"><header><span class="lb-badge">P1</span><b>You</b></header>
- ${artButton('you','your character',`<span class="lb-ring"></span>${figure(worn)}`)}${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}${skinCycler(c,l)}</article>`;}
-function botSlot(id,i){const c=char(id);return `<article class="lb-slot ${c?'':'is-random'}" style="--player:${SEAT_COLORS[i+1]}"><header><span class="lb-badge">P${i+2}</span><b>Bot ${i+1}</b></header>
- ${artButton('bot'+i,`bot ${i+1}`,c?`<span class="lb-ring"></span>${figure(c)}`:mystery)}${c?stats(c):'<div class="lb-stats is-empty"><small>Any character left</small></div>'}${cycler('bot'+i,`bot ${i+1}`,`<b>${c?c.name:'Random'}</b>`)}</article>`;}
+ ${artButton('you','your character',`<span class="lb-ring"></span>${figure(worn)}`)}${stats(c)}${cycler('you','character',`<b>${c.name}</b>`)}${skinCycler('skin',c,l.skin,'skin')}</article>`;}
+function botSlot(id,i,l){const c=char(id),worn=withSkin(c,l.botSkins[i]);return `<article class="lb-slot ${c?'':'is-random'}" style="--player:${SEAT_COLORS[i+1]}"><header><span class="lb-badge">P${i+2}</span><b>Bot ${i+1}</b></header>
+ ${artButton('bot'+i,`bot ${i+1}`,c?`<span class="lb-ring"></span>${figure(worn)}`:mystery)}${c?stats(c):'<div class="lb-stats is-empty"><small>Any character left</small></div>'}${cycler('bot'+i,`bot ${i+1}`,`<b>${c?c.name:'Random'}</b>`)}${skinCycler('skin'+i,c,l.botSkins[i],`bot ${i+1} skin`)}</article>`;}
 
 // The roster sheet. r: {slot, query, sort, trait, peek}. Tiles pick on click; hovering or focusing one
 // shows it in the side panel. Faces are lazy <img>s so a 100+ roster only loads what scrolls into view.
@@ -123,7 +132,7 @@ export function lobbyModal(l,deck=STARTER_DECK){const c=char(l.character)||CHARA
  return `<div class="modal-backdrop setup-backdrop lobby-backdrop"><section class="lobby" role="dialog" aria-modal="true" aria-labelledby="lobby-title" style="--player:${SEAT_COLORS[0]}">
  <header class="lb-bar"><button class="lb-home" data-action="title" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button><h2 id="lobby-title">Lobby</h2><span class="lb-sub">1 player · 3 bots</span></header>
  <div class="lb-top"><span class="lb-label">Island</span>${cycler('map','island',map)}</div>
- <div class="lb-band" role="group" aria-label="Players">${youSlot(c,l)}${l.bots.map(botSlot).join('')}</div>
+ <div class="lb-band" role="group" aria-label="Players">${youSlot(c,l)}${l.bots.map((b,i)=>botSlot(b,i,l)).join('')}</div>
  <div class="lb-bottom">
   <div class="lb-panel lb-you"><div class="cs-ability is-passive"><div class="cs-ab-head"><em>${c.name.toUpperCase()} · PASSIVE</em><span class="cs-tag">Always on</span></div><b>${c.passive}</b><p>${c.description}</p></div>
    <div class="cs-ability is-special"><div class="cs-ab-head"><em>SPECIAL MOVE</em><span class="cs-tag">Card · 0★</span><span class="cs-tag">Pick up at your home</span></div><b>${c.move}</b><p>${c.moveText}</p></div>${deckStrip(deck)}</div>

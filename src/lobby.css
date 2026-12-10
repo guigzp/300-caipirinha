@@ -54,6 +54,7 @@
 .lb-skin{margin:-8px 10px 10px;border-radius:12px;background:color-mix(in srgb,var(--player),transparent 78%)}
 .lb-slot .lb-skin .lb-cycler{padding:3px 4px}.lb-skin .lb-arrow{width:26px;height:26px}
 .lb-skin .lb-cycler-value{display:flex;flex-direction:column;line-height:1.15}.lb-skin .lb-cycler-value small{font:800 12px "Outfit",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-skin .lb-arrow:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 .lb-skin .lb-skin-n{font:700 10px "DM Sans",sans-serif!important;color:var(--ink-soft)}
 
 /* below the band */
