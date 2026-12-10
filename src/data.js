@@ -1,14 +1,12 @@
-export const CHARACTERS = [
-  { id:'bia', name:'Bia', color:'#d3ec83', skin:'#bd7b53', hair:'#352927', hp:5, atk:0, def:0, evd:0, rec:5, passive:'On the house', description:'Gain 1 extra star on bonus panels.', accessory:'flower', move:'Round on Me', moveIcon:'coconut', moveText:'Everyone alive heals 1 HP. Bia gains 1 star for each rival who healed.' },
-  { id:'zeca', name:'Zeca', color:'#f5b781', skin:'#8c513b', hair:'#282c29', hp:7, atk:1, def:1, evd:-2, rec:6, passive:'Slow & steady', description:'7 HP and sturdy defense. Recovery starts at 6.', accessory:'hat', move:'Beach Tent', moveIcon:'tent', moveText:'Pitch a beach tent on this panel. The next rival to reach it must stop there.' },
-  { id:'luma', name:'Luma', color:'#9ddbd8', skin:'#dcaa7d', hair:'#543d64', hp:4, atk:-1, def:0, evd:2, rec:5, passive:'Sea breeze', description:'Heal 1 extra HP when stopping at home.', accessory:'glasses', move:'Perfect Wave', moveIcon:'boat', moveText:'Catch a wave to a random ferry pier, then roll as normal.' },
-  { id:'duda', name:'Duda', color:'#f3a8b7', skin:'#ab6d4b', hair:'#4a282e', hp:4, atk:2, def:-1, evd:0, rec:5, passive:'Big energy', description:'Gain 3 extra stars after a battle KO.', accessory:'bandana', move:'Ruckus', moveIcon:'party', moveText:'Steal 2 stars from every rival within 1 panel.' },
-  { id:'tito', name:'Tito', color:'#c3b2e5', skin:'#e3b38a', hair:'#253937', hp:5, atk:0, def:-1, evd:1, rec:4, passive:'Second wind', description:'Recovery starts at 4 instead of 5.', accessory:'cap', move:'Night Swipe', moveIcon:'cards', moveText:'Sneak a random card from the rival holding the most cards.' },
-  { id:'abacate', name:'Abacate', color:'#b9d0ea', skin:'#f6e1d3', hair:'#b4b5ba', hp:5, atk:1, def:0, evd:-1, rec:5, passive:'Good fats', description:'Gain 2 stars when stopping at home.', move:'Avocado Toss', moveIcon:'drop', moveText:'Every rival within 2 panels loses 1 HP (never below 1).' },
-];
 // Action sprites live in src/img/characters/<id>/<id>_<pose>.png; give a character
 // sprites:spriteSet('<id>') to use them (see spriteFor in art.js for the fallbacks).
 export const spriteSet=(id,poses=['idle','rolled','hit','evaded','attack','ko'])=>Object.fromEntries(poses.map(p=>[p,`src/img/characters/${id}/${id}_${p}.png`]));
+export const CHARACTERS = [
+  { id:'abacaxi', name:'Abacaxi', sprites:spriteSet('abacaxi'), color:'#d3ec83', hp:5, atk:0, def:0, evd:0, rec:5, passive:'On the house', description:'Gain 1 extra star on bonus panels.', move:'Round on Me', moveIcon:'coconut', moveText:'Everyone alive heals 1 HP. Abacaxi gains 1 star for each rival who healed.' },
+  { id:'cherry', name:'Cherry', sprites:spriteSet('cherry'), color:'#f5b781', hp:7, atk:1, def:1, evd:-2, rec:6, passive:'Slow & steady', description:'7 HP and sturdy defense. Recovery starts at 6.', move:'Beach Tent', moveIcon:'tent', moveText:'Pitch a beach tent on this panel. The next rival to reach it must stop there.' },
+  { id:'cranberry', name:'Cranberry', sprites:spriteSet('cranberry'), color:'#9ddbd8', hp:4, atk:-1, def:0, evd:2, rec:5, passive:'Sea breeze', description:'Heal 1 extra HP when stopping at home.', move:'Perfect Wave', moveIcon:'boat', moveText:'Catch a wave to a random ferry pier, then roll as normal.' },
+  { id:'abacate', name:'Abacate', sprites:spriteSet('abacate'), color:'#b9d0ea', hp:5, atk:1, def:0, evd:-1, rec:5, passive:'Good fats', description:'Gain 2 stars when stopping at home.', move:'Avocado Toss', moveIcon:'drop', moveText:'Every rival within 2 panels loses 1 HP (never below 1).' },
+];
 // Card colours follow the pastel palette: sea glass for boosts, coral for battle cards,
 // sand for traps, sun gold for the Golden Shell and lilac for the special card.
 const BOOST='#a9ddd3',BATTLE='#f6ae9b',TRAP='#f1d9b4',HYPER='#f2d27e',SPECIAL='#d9c4ee';

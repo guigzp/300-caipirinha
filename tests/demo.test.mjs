@@ -15,7 +15,7 @@ function run(limit){const s=demoGame(),seen=[];let actions=0;
 
 test('the demo is the same match every time',()=>{
  const a=demoGame(),b=demoGame();assert.deepEqual(a.players.map(p=>p.id),b.players.map(p=>p.id));assert.equal(a.map,b.map);
- assert.equal(a.players[0].id,'bia');});
+ assert.equal(a.players[0].id,'abacaxi');});
 
 test('the seeded demo shows every core caption early, in chapter 2',()=>{
  const {s,seen}=run(60);

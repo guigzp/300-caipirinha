@@ -32,11 +32,9 @@
 /* ---------- player cards: sand plates, player colour only as a soft wash + badge ---------- */
 #app.fullscreen-game .player-chip{color:var(--ink);border:2px solid var(--sand-lo);background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 40%,var(--sand-hi)) 0%,var(--sand-hi) 55%,var(--sand) 100%);box-shadow:inset 0 -4px 0 var(--sand-lo),0 8px 22px #2d4a4f2e;backdrop-filter:none}
 #app.fullscreen-game .player-chip.active{border-color:var(--coral-lo);background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 50%,var(--sand-hi)) 0%,var(--sand-hi) 55%,var(--sand) 100%);box-shadow:inset 0 -4px 0 var(--sand-lo),0 0 0 4px var(--coral),0 10px 26px #2d4a4f40}
-#app.fullscreen-game .theme-bia{--pattern:radial-gradient(circle at 8px 8px,#2d4a4f12 2.5px,transparent 3px) 0 0/16px 16px}
-#app.fullscreen-game .theme-zeca{--pattern:repeating-linear-gradient(135deg,#2d4a4f0d 0 8px,transparent 8px 18px)}
-#app.fullscreen-game .theme-luma{--pattern:radial-gradient(circle at 50% 100%,transparent 9px,#2d4a4f12 10px 11.5px,transparent 12.5px) 0 0/24px 12px}
-#app.fullscreen-game .theme-duda{--pattern:linear-gradient(135deg,#2d4a4f0d 25%,transparent 25%) -10px 0/20px 20px,linear-gradient(225deg,#2d4a4f0d 25%,transparent 25%) -10px 0/20px 20px}
-#app.fullscreen-game .theme-tito{--pattern:radial-gradient(circle at 20% 30%,#2d4a4f14 1px,transparent 2px) 0 0/34px 30px,radial-gradient(circle at 70% 70%,#2d4a4f12 1px,transparent 2px) 0 0/26px 22px}
+#app.fullscreen-game .theme-abacaxi{--pattern:radial-gradient(circle at 8px 8px,#2d4a4f12 2.5px,transparent 3px) 0 0/16px 16px}
+#app.fullscreen-game .theme-cherry{--pattern:repeating-linear-gradient(135deg,#2d4a4f0d 0 8px,transparent 8px 18px)}
+#app.fullscreen-game .theme-cranberry{--pattern:radial-gradient(circle at 50% 100%,transparent 9px,#2d4a4f12 10px 11.5px,transparent 12.5px) 0 0/24px 12px}
 #app.fullscreen-game .chip-motif{color:var(--ink);opacity:.07}
 #app.fullscreen-game .chip-avatar{border-color:var(--sand-hi);box-shadow:0 0 0 3px var(--player),0 4px 10px #2d4a4f33}
 #app.fullscreen-game .chip-name b{color:var(--ink)}

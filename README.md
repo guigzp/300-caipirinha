@@ -1,6 +1,6 @@
 # 300% Caipirinha
 
-A browser board game with an original Brazilian beach setting, five illustrated characters with signature moves, beach orders (Pedidos) instead of a fixed goal ladder, a shifting tide, and 31 original cards with deck building. One human plays against three local bots. No account, backend, or paid services required.
+A browser board game with an original Brazilian beach setting, four sprite-drawn fruit characters with signature moves, beach orders (Pedidos) instead of a fixed goal ladder, a shifting tide, and 31 original cards with deck building. One human plays against three local bots. No account, backend, or paid services required.
 
 ## Run
 
@@ -16,7 +16,7 @@ Open **http://127.0.0.1:3000**. `npm test` runs the game-engine tests. There is 
 ## What's new in v0.3 (Pedidos)
 
 - **Pedidos (orders).** Everyone starts with a random order. Finish it, then stop at any home to deliver it and pick your next order from two choices. Deliver five to win. Orders: *Cofrinho cheio* (hold N stars), *Briga de praia* (earn N battle wins), *Ida e volta* (ride the ferry), *Rei do bloco* (pass through or stop on Bloco panels), *Turistando* (land on N different panel kinds), *Mão aberta* (play N cards). Targets grow with your level; progress counts from the moment you take the order (stars count your total).
-- **Signature moves.** Once charged, each character can use a move before rolling; it recharges over 3 chapters and does not use the card slot. Bia buys a round (everyone heals 1, Bia +1 star per healed rival). Zeca pitches a tent (the next rival to reach it must stop). Luma catches a wave to a random ferry pier. Duda steals 2 stars from every rival within 1 panel. Tito sneaks a random card from the rival holding the most.
+- **Signature moves.** Once charged, each character can use a move before rolling; it recharges over 3 chapters and does not use the card slot. Abacaxi buys a round (everyone heals 1, Abacaxi +1 star per healed rival). Cherry pitches a tent (the next rival to reach it must stop). Cranberry catches a wave to a random ferry pier.
 - **Tide.** Every three chapters the tide changes: high tide floods the entrance of one detour (Trilha do Morro, Feirinha, Píer Velho, in turn), then everything opens again. The table bar shows the tide and when it turns; flooded entrances show water on the board.
 - **Board cards.** *Barraquinha* turns your panel into a Coconut stall for the rest of the match. *Troca-troca* swaps you with the nearest rival. *Ressaca* is a trap: the next player to land loses 3 × their level in stars.
 - **Catch-up.** A KO'd player gets a consolation card. Players below the leader's level get +2 stars each chapter.
@@ -122,7 +122,7 @@ Short synthesized sound effects accompany dice rattles/landings, footsteps, card
 ## MVP scope and deliberate simplifications
 
 - One 31-panel directed island board, with three detours, three ferry panels, and four homes.
-- Five characters: Bia, Zeca, Luma, Duda, Tito. You pick your three bots in the Lobby, or leave them Random (v0.83).
+- Four characters: Abacaxi, Cherry, Cranberry, Abacate, each drawn from per-pose sprites in src/img/characters. You pick your three bots in the Lobby, or leave them Random (v0.83).
 - Deck building (v0.63): each player brings a 10-card deck (max 3 copies, fewer for a few strong cards). The four decks plus one Golden Shell per player form the shared 44-card center deck. Everyone starts with no cards; each draw takes the next card off the top of the shared deck.
 - 31 cards: boosts, battle cards and traps, plus the Golden Shell hyper card that trades itself for your special card.
 - Special card (v0.79): each character's signature move is a card in the hand, not a button. You pick it up only by stopping at your own home: the first one is free if you hold fewer than 3 cards, and each later one costs one other card from your hand (you choose which, or keep your hand). Since v0.80 there is no limit on how many you hold, and a Golden Shell trades itself for one without using the turn's card slot. Playing it uses the turn's one card slot, before you roll, at 0 stars and no cooldown. Played or discarded, it is gone; it never enters the shared deck.

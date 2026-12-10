@@ -30,10 +30,10 @@ test('every card has art and every character has a figure', () => {
 
 test('menu screens render for every character', () => {
   for (const c of CHARACTERS) assert.match(lobbyModal(cleanLobby({ character: c.id })), new RegExp(`as ${c.name}`));
-  const picked = lobbyModal(cleanLobby({ character: 'bia', map: 'reef', bots: ['tito'], events: ['chest'] }));
-  for (const text of ['Crab Reef', 'Tito', 'Pirate Chest', 'Random']) assert.ok(picked.includes(text), text);
+  const picked = lobbyModal(cleanLobby({ character: 'abacaxi', map: 'reef', bots: ['cherry'], events: ['chest'] }));
+  for (const text of ['Crab Reef', 'Cherry', 'Pirate Chest', 'Random']) assert.ok(picked.includes(text), text);
   assert.ok(!picked.includes('data-action="cancel-setup"'), 'no way back to an old match');
   assert.match(rulesModal(), /rules-modal/);
-  const game = createGame('bia', 3); game.phase = 'won'; game.winner = 0;
+  const game = createGame('abacaxi', 3); game.phase = 'won'; game.winner = 0;
   assert.match(victoryModal(game), /takes the table/);
 });

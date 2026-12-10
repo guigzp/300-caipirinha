@@ -7,7 +7,7 @@ import { STARTER_DECK } from './data.js';
 import { icon } from './art.js';
 
 // A fixed island, cast and seed, so the demo plays the same way every time.
-export const DEMO={character:'bia',seed:1038,map:'lime',bots:['zeca','duda','luma'],events:[null,null,null]};
+export const DEMO={character:'abacaxi',seed:500,map:'lime',bots:['cherry','abacate','cranberry'],events:[null,null,null]};
 export function demoGame(){return createGame(DEMO.character,DEMO.seed,DEMO.map,STARTER_DECK,{bots:DEMO.bots,events:DEMO.events});}
 
 // Every decision, including the ones the engine leaves to the human seat (player 0).
@@ -28,7 +28,7 @@ const chip=s=>`[data-chip="${s.turn}"]`;
 // Core beats teach the loop; once all of them have shown, the demo offers to start a real match.
 // focus: a selector the app outlines while the caption is up.
 export const BEATS=[
- {id:'welcome',core:true,icon:'palm',title:'Four players, one island',text:()=>'Everyone races around the board. You are Bia, the P1 card marked YOU. Sit back: this match plays itself.',focus:()=>'[data-chip="0"]',when:()=>true},
+ {id:'welcome',core:true,icon:'palm',title:'Four players, one island',text:()=>'Everyone races around the board. You are Abacaxi, the P1 card marked YOU. Sit back: this match plays itself.',focus:()=>'[data-chip="0"]',when:()=>true},
  {id:'roll',core:true,icon:'dice',title:'Roll and move',text:()=>'On your turn, play one card if you like, then roll the die and walk 1 to 6 panels.',focus:()=>'.world-board',when:s=>s.turn===0&&s.phase==='ready'&&who(s).hp>0},
  {id:'route',icon:'palm',title:'Pick a path',text:s=>`At a fork, ${who(s).name} chooses which way to go. Glowing panels show where each path ends.`,focus:()=>'.world-board',when:s=>s.phase==='route'},
  {id:'stars',core:true,icon:'star',title:'Stars',text:s=>`${who(s).name} stopped on a Bonus panel: a die roll × level in stars. Blue Drop panels take stars away.`,focus:chip,when:s=>landed(s)==='bonus'},

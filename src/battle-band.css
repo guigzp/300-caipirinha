@@ -129,3 +129,7 @@
  .bb-fighters:has(.bb-center) .bb-vs{visibility:visible}
 }
 @media(max-height:620px) and (min-width:701px){.bb-center{top:96px}.bb-center .bb-bubbles{gap:8px}.bb-center .bb-bubble{padding:7px 18px}.bb-center .bb-bubble b{font-size:19px}.bb-fighters{height:300px}}
+/* Battle fighters breathe like the walkers on the board (fig-idle lives in v3.css); a KO'd fighter lies still. */
+.bb-fighter:not(.is-ko) .bb-figure .fig-body{animation:fig-idle 1.08s ease-in-out infinite}
+.bb-fighter.side-right:not(.is-ko) .bb-figure .fig-body{animation-delay:-.54s}
+@media(prefers-reduced-motion:reduce){.bb-figure .fig-body{animation:none!important}}

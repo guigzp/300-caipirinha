@@ -7,7 +7,7 @@ export function seededRandom(seed=Date.now()) { let n=seed>>>0; return ()=>{ n+=
 // id or null for Random. Randoms are drawn from what is left, on their own seeded streams, so the match's
 // main random stream is the same whatever the lobby picked.
 export const RANDOM='random';
-export function createGame(character='bia', seed=Date.now(), map=currentMap()||'lime', deck=STARTER_DECK, lobby={}) {
+export function createGame(character='abacaxi', seed=Date.now(), map=currentMap()||'lime', deck=STARTER_DECK, lobby={}) {
   if(!MAP_IDS.includes(map)&&!MAPS[map])map=MAP_IDS[Math.floor(seededRandom((seed^0x3a9)>>>0)()*MAP_IDS.length)];
   useMap(map);
   const cast=pickCast(seed,character,lobby.bots);
@@ -174,12 +174,10 @@ function play(s,p,i,battle=false){
 }
 // Signature moves fire from the special card, before rolling, as the turn's standby card.
 function signature(s,p){
-  if(p.id==='bia'){let healed=0;for(const q of s.players)if(q.hp>0&&q.hp<q.maxHp){q.hp++;if(q!==p)healed++;}p.stars+=healed;log(s,`${p.name} buys a round: everyone heals 1 HP, +${healed} stars for Bia.`);}
-  if(p.id==='zeca'){s.tents[p.pos]={owner:p.player};log(s,`${p.name} pitches a beach tent on panel ${p.pos+1}.`);}
-  if(p.id==='luma'){const from=p.pos,exits=BOARD.filter(t=>t.type==='warp'&&t.id!==from);p.pos=exits[Math.floor(s.rng()*exits.length)].id;s.ferry={player:p.player,from,to:p.pos};log(s,`${p.name} catches a wave to pier ${p.pos+1}.`);}
-  if(p.id==='duda'){let total=0;for(const q of s.players){if(q===p||distance(p.pos,q.pos)>2)continue;const take=Math.min(2,q.stars);q.stars-=take;total+=take;}p.stars+=total;log(s,`${p.name} starts a ruckus and pockets ${total} stars.`);}
+  if(p.id==='abacaxi'){let healed=0;for(const q of s.players)if(q.hp>0&&q.hp<q.maxHp){q.hp++;if(q!==p)healed++;}p.stars+=healed;log(s,`${p.name} buys a round: everyone heals 1 HP, +${healed} stars for ${p.name}.`);}
+  if(p.id==='cherry'){s.tents[p.pos]={owner:p.player};log(s,`${p.name} pitches a beach tent on panel ${p.pos+1}.`);}
+  if(p.id==='cranberry'){const from=p.pos,exits=BOARD.filter(t=>t.type==='warp'&&t.id!==from);p.pos=exits[Math.floor(s.rng()*exits.length)].id;s.ferry={player:p.player,from,to:p.pos};log(s,`${p.name} catches a wave to pier ${p.pos+1}.`);}
   if(p.id==='abacate'){let hit=0;for(const q of s.players){if(q===p||q.hp<=1||distance(p.pos,q.pos)>2)continue;q.hp--;hit++;}log(s,`${p.name} tosses avocados: ${hit} ${hit===1?'rival loses':'rivals lose'} 1 HP.`);}
-  if(p.id==='tito'){const rivals=s.players.filter(q=>q!==p&&q.hand.length);const most=Math.max(0,...rivals.map(q=>q.hand.length));const q=rivals.find(r=>r.hand.length===most);if(q){const card=q.hand.splice(Math.floor(s.rng()*q.hand.length),1)[0];p.hand.push(card);if(p.player===0)s.draws.push({player:0,card});log(s,`${p.name} sneaks a card from ${q.name}.`);}else log(s,`${p.name} looks around, but nobody has a card.`);}
 }
 function move(s){const edges=edgesFrom(s,current(s).pos);if(edges.length>1)s.phase='route';else stepTo(s,edges[0]);}
 function stepTo(s,to){const p=current(s);p.pos=to;const how=stepEffect(s,to);if(how==='slide'){s.slides=(s.slides||0)+1;log(s,`${p.name} slides over the seaweed.`);}else s.remaining--;
@@ -191,7 +189,7 @@ function stepTo(s,to){const p=current(s);p.pos=to;const how=stepEffect(s,to);if(
 function afterHome(s){const p=current(s);s.challengers=s.players.filter(q=>q.player!==p.player&&q.hp>0&&q.pos===p.pos).map(q=>q.player);if(s.challengers.length)s.phase='challenge';else continueMove(s);}
 function continueMove(s){if(s.remaining>0)s.phase='moving';else land(s);}
 // A KO costs half your stars and nothing else: no consolation card.
-function ko(s,p,killer){p.hp=0;p.recovery=p.rec;const lost=Math.floor(p.stars/2);p.stars-=lost;if(killer){killer.stars+=lost;if(killer.player!==undefined){killer.wins+=p.player===undefined?1:2;if(killer.id==='duda')killer.stars+=3;}}log(s,`${p.name} is KO’d${killer?' by '+killer.name:''} and loses ${lost} stars.`);}
+function ko(s,p,killer){p.hp=0;p.recovery=p.rec;const lost=Math.floor(p.stars/2);p.stars-=lost;if(killer){killer.stars+=lost;if(killer.player!==undefined){killer.wins+=p.player===undefined?1:2;}}log(s,`${p.name} is KO’d${killer?' by '+killer.name:''} and loses ${lost} stars.`);}
 // A trap the tide left (Washed Ashore) never came from the deck, so it simply vanishes.
 function discardTrap(s,trap){if(!trap.tide)s.discard.push(trap.card||'casca');}
 function triggerTrap(s,p){const trap=s.traps[p.pos];if(!trap)return false;delete s.traps[p.pos];const card=trap.card||'casca';discardTrap(s,trap);
@@ -217,7 +215,7 @@ function sail(s,p,to){const from=p.pos;p.pos=to;s.piers=null;p.tally.ferries++;s
 function sprint(s,p,d){const n=s.sprinted,x2=eventOn(s,'bloco');s.remaining=d*(x2?2:1);log(s,`${p.name} hits a Sprint panel${n>1?` (chain ${n})`:''} and dashes ${s.remaining} more!`);feedback(s,n>1?`Sprint x${n}!`:'Sprint!',`${p.name} moves ${s.remaining} more`,'feather');s.phase='moving';}
 function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const type=tileType(s,p.pos),x2=eventOn(s,'bloco');
   // Bonus and Drop pay the die × your level. The breakdown goes on the roll and in the log so the total isn't a surprise.
-  if(type==='bonus'){const d=die(s,'Bonus'),party=s.event==='bloco',bia=p.id==='bia';const gain=d*p.norma*(party?2:1)+(bia?1:0);const how=`${d} × level ${p.norma}${party?' × 2 Street Party':''}${bia?' + 1 Bia':''}`;s.lastRoll.note=how!==String(d)&&(p.norma>1||party||bia)?`= ${gain} (${how})`:'';p.stars+=gain;log(s,`${p.name} collects ${gain} stars (${how}).`);feedback(s,party?'Star shower!':'Payday!',`${p.name}: +${gain} stars (${how})`);}
+  if(type==='bonus'){const d=die(s,'Bonus'),party=s.event==='bloco',abacaxi=p.id==='abacaxi';const gain=d*p.norma*(party?2:1)+(abacaxi?1:0);const how=`${d} × level ${p.norma}${party?' × 2 Street Party':''}${abacaxi?` + 1 ${p.name}`:''}`;s.lastRoll.note=how!==String(d)&&(p.norma>1||party||abacaxi)?`= ${gain} (${how})`:'';p.stars+=gain;log(s,`${p.name} collects ${gain} stars (${how}).`);feedback(s,party?'Star shower!':'Payday!',`${p.name}: +${gain} stars (${how})`);}
   if(type==='drop'){const d=die(s,'Drop'),want=d*p.norma*(x2?2:1),loss=Math.min(p.stars,want);s.lastRoll.note=p.norma>1||x2?`= ${want} (${d} × level ${p.norma}${x2?' × 2 Street Party':''})`:'';p.stars-=loss;log(s,`${p.name} drops ${loss} stars (${d} × level ${p.norma}${x2?' × 2':''}${loss<want?', all they had':''}).`);}
   if(type==='draw'){draw(s,p);if(x2)draw(s,p);log(s,`${p.name} draws ${x2?'two cards (Street Party)':'a card'}.`);}
   if(type==='party'){s.phase='party';return;}
@@ -227,7 +225,7 @@ function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const
   // With Pick my roll on (s.pickRoll, set by the app), a human runner waits in the 'sprint' phase to choose the die.
   if(type==='sprint'){const n=s.sprinted||0;if(n<SPRINT_LIMIT){s.sprinted=n+1;if(s.pickRoll&&(s.humans??[0]).includes(p.player)){s.phase='sprint';return;}sprint(s,p,die(s,'Sprint'));return;}log(s,`${p.name} is out of breath after ${SPRINT_LIMIT} sprints this turn.`);}
   if(type==='warp'){s.piers=BOARD.filter(t=>t.type==='warp'&&t.id!==p.pos).map(t=>t.id);s.phase='pier';return;}
-  if(type==='home'){p.hp=Math.min(p.maxHp,p.hp+(p.id==='luma'?2:1));if(p.id==='abacate')p.stars+=2;if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${p.id==='luma'?2:1} HP${p.id==='abacate'?', +2 stars':''}.`);homeSpecial(s,p);return;}
+  if(type==='home'){p.hp=Math.min(p.maxHp,p.hp+(p.id==='cranberry'?2:1));if(p.id==='abacate')p.stars+=2;if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${p.id==='cranberry'?2:1} HP${p.id==='abacate'?', +2 stars':''}.`);homeSpecial(s,p);return;}
   if(type==='boss'){const u=s.boss;log(s,`${u.name} rises from the surf${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   if(type==='encounter'){const u=randomWild(s);log(s,`A wild ${u.name.toLowerCase()} appears${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   finish(s);
@@ -243,7 +241,7 @@ function attack(s){const b=s.battle;b.attack=Math.max(1,die(s,'Attack')+stat(s,b
 export function bestDefense(s,p,atk){let defense=0,evade=0;for(let d=1;d<=6;d++){defense+=Math.max(1,atk-Math.max(1,d+stat(s,p,'def')));evade+=Math.max(1,d+stat(s,p,'evd'))>atk?0:atk;}return evade<defense?'evade':'defend';}
 // Attack, defense and evasion totals never drop below 1, whatever the modifiers.
 function damage(s,mode){const b=s.battle,p=b.defender,d=die(s,mode==='evade'?'Evasion':'Defense'),total=Math.max(1,d+stat(s,p,mode==='evade'?'evd':'def'));const hit=mode==='evade'?(total>b.attack?0:b.attack):Math.max(1,b.attack-total);const hpBefore=p.hp;p.hp=Math.max(0,p.hp-hit);b.exchanges.push({...b.strike,mode,defenseRoll:d,defenseModifier:stat(s,p,mode==='evade'?'evd':'def'),defenseTotal:total,damage:hit,hpBefore,hpAfter:p.hp});const msg=`${p.name} ${mode==='evade'?'evades':'defends'} (${d}${stat(s,p,mode==='evade'?'evd':'def')>=0?'+':''}${stat(s,p,mode==='evade'?'evd':'def')}) and takes ${hit} damage.`;b.history.push(msg);log(s,msg);
-  if(p.hp===0){if(p.player===undefined){const kind=p.boss?'boss':'wild',w=p.boss?BOSS.wins:1;s.defeated??={wild:0,boss:0};const pot=p.stars+(++s.defeated[kind],bounty(s,kind))*(eventOn(s,'bloco')?2:1);b.attacker.stars+=pot;p.stars=0;b.attacker.wins+=w;if(b.attacker.id==='duda')b.attacker.stars+=3;if(p.boss){log(s,`${b.attacker.name} defeats ${p.name}: +${w} wins, +${pot} stars!`);feedback(s,'Boss defeated!',`${b.attacker.name}: +${w} wins · +${pot} stars`,'trophy');}else log(s,`${b.attacker.name} beats the ${p.name.toLowerCase()}: +1 win, +${pot} stars!`);}else ko(s,p,b.attacker);s.phase='battle-end';return;}
+  if(p.hp===0){if(p.player===undefined){const kind=p.boss?'boss':'wild',w=p.boss?BOSS.wins:1;s.defeated??={wild:0,boss:0};const pot=p.stars+(++s.defeated[kind],bounty(s,kind))*(eventOn(s,'bloco')?2:1);b.attacker.stars+=pot;p.stars=0;b.attacker.wins+=w;if(p.boss){log(s,`${b.attacker.name} defeats ${p.name}: +${w} wins, +${pot} stars!`);feedback(s,'Boss defeated!',`${b.attacker.name}: +${w} wins · +${pot} stars`,'trophy');}else log(s,`${b.attacker.name} beats the ${p.name.toLowerCase()}: +1 win, +${pot} stars!`);}else ko(s,p,b.attacker);s.phase='battle-end';return;}
   if(b.round===0){b.round=1;[b.attacker,b.defender]=[b.defender,b.attacker];s.phase='attack';}else s.phase='battle-end';
 }
 // ---- Mini-games (v0.93) ----
@@ -358,12 +356,10 @@ function chooseRoute(s,p){const edges=edgesFrom(s,p.pos);if(qualified(p))return 
   return edges[Math.floor(s.rng()*edges.length)];}
 function botMove(s,p){
   switch(p.id){
-    case 'bia':return s.players.filter(q=>q.hp>0&&q.hp<q.maxHp).length>=2||p.hp<=p.maxHp-2;
-    case 'zeca':return !s.tents[p.pos]&&s.players.some(q=>q!==p&&forwardDistance(s,q.pos,id=>id===p.pos)<=9);
-    case 'luma':return qualified(p)?homeDistance(p.pos,s)>8:s.rng()<.25;
-    case 'duda':return s.players.reduce((n,q)=>n+(q!==p&&distance(p.pos,q.pos)<=1?Math.min(2,q.stars):0),0)>=3;
+    case 'abacaxi':return s.players.filter(q=>q.hp>0&&q.hp<q.maxHp).length>=2||p.hp<=p.maxHp-2;
+    case 'cherry':return !s.tents[p.pos]&&s.players.some(q=>q!==p&&forwardDistance(s,q.pos,id=>id===p.pos)<=9);
+    case 'cranberry':return qualified(p)?homeDistance(p.pos,s)>8:s.rng()<.25;
     case 'abacate':return s.players.filter(q=>q!==p&&q.hp>1&&distance(p.pos,q.pos)<=2).length>=1;
-    case 'tito':return p.hand.length<3&&s.players.some(q=>q!==p&&q.hand.length>=2);
   }
   return false;
 }

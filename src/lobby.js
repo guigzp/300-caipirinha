@@ -14,7 +14,7 @@ const char=id=>CHARACTERS.find(c=>c.id===id);
 
 // Lobby state: {character, map ('random' or a map id), bots:[id|null ×3], events:[id|null ×3], pool:[event ids]}.
 // null = Random. pool (v0.96): the events a Random event slot may draw.
-export function cleanLobby(l={}){const character=char(l.character)?l.character:'bia';
+export function cleanLobby(l={}){const character=char(l.character)?l.character:CHARACTERS[0].id;
  return {character,map:l.map===RANDOM||MAP_IDS.includes(l.map)?l.map:RANDOM,
   bots:lobbySlots(l.bots,CHARACTERS.map(c=>c.id).filter(id=>id!==character),3),events:lobbySlots(l.events,EVENT_IDS,3),
   pool:cleanPool(l.pool)};}

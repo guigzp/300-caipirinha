@@ -34,13 +34,14 @@ export function combatOverlay(game,canPlay,animation=null,presentation={}){
   // damage badge shows, attack for the one who landed it; otherwise idle.
   const rollingNow=currentRoll&&currentRoll.actor===p.name&&animation.stage!=='between';
   const pose=p.hp===0?'ko':rollingNow?(currentRoll.label==='Attack'?'attack':'rolled'):last?.defender===p.id?(last.damage?'hit':'evaded'):last?.attacker===p.id?'attack':'idle';
-  const art=p.player===undefined?wildPortrait(p.id):figure(p,{pose});
   const cue=mode?`<div class="bb-cue cue-${mode} ${resolving?'is-resolving':''}" role="status">${mode==='defend'?'DEFEND':'EVADE'}</div>`:'';
   const damaged=last?.defender===p.id;
   const freshRoll=animation?.stage==='landed'&&currentRoll?.actor===p.name;
   const active=game.phase==='defense'?b.defender.id===p.id:game.phase==='attack'?b.attacker.id===p.id:game.phase==='battle-card'?p.player===0:false;
   const buffs=preview?.buffs?.[p.player]??b.buffs[p.player]??{};
   const side=p===b.first?'left':'right';
+  // Sprites face left, so the fighter on the left side turns round to face its opponent.
+  const art=p.player===undefined?wildPortrait(p.id):figure(p,{pose,flip:side==='left'});
   const stats=[['atk','ATK'],['def','DEF'],['evd','EVD']].map(([k,l])=>`<span class="${(buffs[k]||0)+(p.guard?.[k]||0)>0?'is-boosted':''}"><small>${l}</small><b>${signed(p[k]+(buffs[k]||0)+(p.guard?.[k]||0))}</b></span>`).join('');
   const hit=damaged?`<span class="bb-hit ${presentation.newDamage?'is-new':''} ${last.damage===0?'is-miss':''}">${last.damage?'−'+last.damage:'MISS'}</span>`:'';
   const rolls=`${attack?rollReadout('sword',attack.attackRoll,attack.attackModifier,attack.attackTotal,freshRoll&&currentRoll.label==='Attack'):''}${defense?rollReadout(defense.mode==='evade'?'feather':'shield',defense.defenseRoll,defense.defenseModifier,defense.defenseTotal,freshRoll&&['Defense','Evasion'].includes(currentRoll.label)):''}`;

@@ -9,7 +9,7 @@ import { buildMap } from '../src/maps.js';
 import { minigameResult } from '../src/minigame.js';
 
 // turn: who landed. The bots' scores are drawn as the game starts.
-function game(id,{seed=5,turn=0}={}){const s=createGame('bia',seed,'fixture');s.turn=turn;s.phase='landing';s.rolls=[];s.draws=[];startMinigame(s,id);return s;}
+function game(id,{seed=5,turn=0}={}){const s=createGame('abacaxi',seed,'fixture');s.turn=turn;s.phase='landing';s.rolls=[];s.draws=[];startMinigame(s,id);return s;}
 const score=(s,n,player=0)=>dispatch(s,{type:'minigame',move:'score',player,score:n});
 const total=s=>s.players.reduce((n,p)=>n+p.stars,0);
 
@@ -38,7 +38,7 @@ test('everyone plays: bots score at once, and the game waits for the human seat'
 });
 
 test('landing on a Mini-game panel starts one, with no dice',()=>{
- const s=createGame('bia',11,'fixture');const p=s.players[0];
+ const s=createGame('abacaxi',11,'fixture');const p=s.players[0];
  s.panels[5]='minigame';p.pos=4;s.phase='moving';s.remaining=1;s.sprinted=5;
  dispatch(s,{type:'step'});
  assert.equal(s.phase,'minigame');assert.ok(MINIGAME_IDS.includes(s.minigame.id));assert.equal(s.rolls.length,0);
@@ -63,7 +63,7 @@ test('scores are clamped and junk is ignored',()=>{
 });
 
 test('with no human seat (the demo) the game resolves itself, and botAction can stand in for a human',()=>{
- const s=createGame('bia',3,'fixture');s.humans=[];s.turn=1;s.rolls=[];s.draws=[];startMinigame(s,'slide');assert.ok(s.minigame.over);
+ const s=createGame('abacaxi',3,'fixture');s.humans=[];s.turn=1;s.rolls=[];s.draws=[];startMinigame(s,'slide');assert.ok(s.minigame.over);
  const t=game('squeeze');dispatch(t,botAction(t));assert.ok(t.minigame.over);dispatch(t,botAction(t));assert.equal(t.minigame,null);
 });
 

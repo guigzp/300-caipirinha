@@ -7,13 +7,13 @@ import { FIELD_EVENTS, EVENT_IDS, EVENT_SLOTS } from '../src/data.js';
 import { movementRoutes } from '../src/routes.js';
 
 // Start chapter `chapter` with exactly these events in the slots (beat = chapter, so they fire now).
-function chapterWith(ids,{seed=1,chapter=4,setup}={}){const s=createGame('bia',seed);s.fieldSlots=ids.map(id=>({id,every:chapter}));s.chapter=chapter-1;s.turn=3;s.phase='end';setup?.(s);dispatch(s,{type:'next'});return s;}
+function chapterWith(ids,{seed=1,chapter=4,setup}={}){const s=createGame('abacaxi',seed);s.fieldSlots=ids.map(id=>({id,every:chapter}));s.chapter=chapter-1;s.turn=3;s.phase='end';setup?.(s);dispatch(s,{type:'next'});return s;}
 const landing=(s,from)=>{s.turn=0;s.players[0].pos=from;s.phase='moving';s.remaining=1;dispatch(s,{type:'step'});};
 
 test('no card is an event any more',()=>{for(const c of Object.values(CARDS))assert.notEqual(c.type,'event');});
 
 test('each match draws three different events on different beats, seeded',()=>{
- const a=createGame('bia',9),b=createGame('bia',9);assert.deepEqual(a.fieldSlots,b.fieldSlots);assert.equal(a.fieldSlots.length,EVENT_SLOTS);
+ const a=createGame('abacaxi',9),b=createGame('abacaxi',9);assert.deepEqual(a.fieldSlots,b.fieldSlots);assert.equal(a.fieldSlots.length,EVENT_SLOTS);
  assert.equal(new Set(a.fieldSlots.map(x=>x.id)).size,EVENT_SLOTS);assert.equal(new Set(a.fieldSlots.map(x=>x.every)).size,EVENT_SLOTS);
  for(const x of a.fieldSlots)assert.ok(EVENT_IDS.includes(x.id)&&FIELD_EVENTS[x.id]);
  a.fieldSlots=[{id:'fog',every:5}];assert.deepEqual(eventsAt(a,10),['fog']);assert.deepEqual(eventsAt(a,11),[]);assert.deepEqual(nextEvent(a),{chapter:5,ids:['fog']});
@@ -28,7 +28,7 @@ test('an event starts on its beat, lasts its chapters, then the beach is calm',(
 test('two events on one chapter run together',()=>{const s=chapterWith(['bloco','breeze']);assert.ok(eventOn(s,'bloco')&&eventOn(s,'breeze'));assert.equal(s.feedback.title,'Street Party! + Tailwind');});
 
 test('Street Party doubles Bonus, Drop and Draw panels',()=>{
- const s=chapterWith(['bloco']),p=s.players[0];s.rng=()=>.5;p.norma=2;p.stars=0;landing(s,0);assert.equal(p.stars,17);// die 4 × level 2 × 2 + 1 Bia
+ const s=chapterWith(['bloco']),p=s.players[0];s.rng=()=>.5;p.norma=2;p.stars=0;landing(s,0);assert.equal(p.stars,17);// die 4 × level 2 × 2 + 1 Abacaxi
  p.stars=100;landing(s,22);assert.equal(p.stars,84);
  const n=p.hand.length;landing(s,10);assert.equal(p.hand.length,n+2);
 });
@@ -99,7 +99,7 @@ test('shells draw a card, the pirate chest pays stars or a Golden Shell, and car
 test('Mystery Bottle sets off a different event',()=>{const s=chapterWith(['mystery']);assert.equal(s.events.length,1);assert.notEqual(s.events[0].id,'mystery');});
 
 test('bots finish matches with every event in play',()=>{
- for(const seed of [1,2,3,4,5,6]){const s=createGame('bia',seed);s.fieldSlots=EVENT_IDS.map((id,i)=>({id,every:2+i%5}));
+ for(const seed of [1,2,3,4,5,6]){const s=createGame('abacaxi',seed);s.fieldSlots=EVENT_IDS.map((id,i)=>({id,every:2+i%5}));
   for(let n=0;n<40000&&s.phase!=='won';n++){const a=s.phase==='battle-end'?{type:'battle-close'}:(await0(s));if(!a)break;dispatch(s,a);}
   assert.ok(s.chapter>5,`seed ${seed} stalled at chapter ${s.chapter} in ${s.phase}`);}
 });

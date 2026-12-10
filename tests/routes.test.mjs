@@ -13,7 +13,7 @@ test('route destinations use every remaining step, including later forks',()=>{
 
 test('projected paths follow real movement through home and rival prompts',()=>{
  for(const from of [2,7,15])for(let steps=1;steps<=9;steps++)for(const choice of movementRoutes(from,steps)){
-  const s=createGame('bia',42);s.players[0].pos=from;s.phase='route';s.remaining=steps;
+  const s=createGame('abacaxi',42);s.players[0].pos=from;s.phase='route';s.remaining=steps;
   for(let i=0;i<choice.path.length;i++){
    if(s.phase==='home')dispatch(s,{type:'home',stop:false});
    if(s.phase==='challenge')dispatch(s,{type:'challenge'});
@@ -35,7 +35,7 @@ test('ferry previews show the landing pier before the pier choice',()=>{
 });
 
 test('an automatic planned fork step requires the same player, position, and remaining move',()=>{
- const s=createGame('bia',42);s.players[0].pos=2;s.remaining=9;
+ const s=createGame('abacaxi',42);s.players[0].pos=2;s.remaining=9;
  const choice=movementRoutes(2,9).find(c=>c.destination===23),plan={from:2,path:choice.path};
  assert.equal(nextPlannedStep(s,plan),32);
  s.remaining=8;assert.equal(nextPlannedStep(s,plan),null);

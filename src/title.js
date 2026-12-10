@@ -5,7 +5,7 @@ import { CHARACTERS } from './engine.js';
 import { PACES } from './pacing.js';
 import { icon,figure } from './art.js';
 
-export const VERSION='v0.100';
+export const VERSION='v0.101';
 export const TITLE_VIEWS=['menu','settings','credits'];
 
 const back=`<button class="ts-back" data-action="title-menu" aria-label="Back to the title menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>`;
@@ -38,7 +38,8 @@ function settings(s){return `<div class="ts-card ts-panel" role="group" aria-lab
 function credits(){return `<div class="ts-card ts-panel" role="group" aria-labelledby="ts-credits-title"><header>${back}<h2 id="ts-credits-title">Credits</h2></header>
  <dl class="ts-credits">
   <div><dt>Game</dt><dd>An independent dice-and-cards board game, inspired by the party board games we love. Not an official port of anything.</dd></div>
-  <div><dt>Characters, island, cards and icons</dt><dd>Original art, drawn in SVG for this game.</dd></div>
+  <div><dt>Characters</dt><dd>Original sprite art made for this game.</dd></div>
+  <div><dt>Island, cards and icons</dt><dd>Original art, drawn in SVG for this game.</dd></div>
   <div><dt>Music and sound</dt><dd>Original, synthesized live in your browser. No samples.</dd></div>
   <div><dt>Panel pictures</dt><dd>Fluent Emoji by Microsoft, MIT License.</dd></div>
   <div><dt>Fonts</dt><dd>Outfit and DM Sans, SIL Open Font License.</dd></div>

@@ -7,7 +7,7 @@ test('three playable maps are offered, each with its own name',()=>{
 });
 
 for(const id of MAP_IDS)test(`${MAPS[id].name}: connected, four homes, ferries, sprints and a working tide`,()=>{
- const s=createGame('bia',7,id);assert.equal(s.map,id);
+ const s=createGame('abacaxi',7,id);assert.equal(s.map,id);
  assert.equal(HOMES.length,4);assert.ok(HOMES.every(h=>BOARD[h].type==='home'));
  assert.ok(BOARD.filter(t=>t.type==='warp').length>=2);assert.ok(BOARD.some(t=>t.type==='sprint'));
  assert.ok(Object.keys(DETOURS).length>=2);
@@ -16,7 +16,7 @@ for(const id of MAP_IDS)test(`${MAPS[id].name}: connected, four homes, ferries, 
 });
 
 for(const id of MAP_IDS)test(`${MAPS[id].name}: bot games finish`,()=>{
- for(let seed=1;seed<=6;seed++){const s=createGame('bia',seed,id);let t=0;
+ for(let seed=1;seed<=6;seed++){const s=createGame('abacaxi',seed,id);let t=0;
   while(s.phase!=='won'&&t++<60000){let a=botAction(s);if(s.phase==='battle-card')a={type:'battle-card'};if(s.phase==='defense')a={type:'defend',mode:'defend'};if(s.phase==='battle-end')finishBattle(s);else dispatch(s,a);}
   assert.equal(s.phase,'won',`seed ${seed} stuck at ${s.phase}`);assert.ok(s.chapter<90);}
 });
