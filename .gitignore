@@ -1,0 +1,11 @@
+node_modules/
+artifacts/
+test-results/
+
+# Old manual backups (history now lives in git)
+backup-v*/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/

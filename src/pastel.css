@@ -1,0 +1,176 @@
+/* v0.59: pastel beach UI. Three colours, each with a light and a shaded step:
+   sea glass (panels), coral (actions, your turn), sand (cards, plates). Ink is for text only.
+   Loaded last; #app raises specificity over the older layers without !important. */
+:root{
+ --sea-hi:#c9ece4;--sea:#a9ddd3;--sea-lo:#7fc3b6;--sea-deep:#5ea89b;
+ --coral-hi:#fcd0c3;--coral:#f6ae9b;--coral-lo:#e48c76;--coral-deep:#c96a55;
+ --sand-hi:#f8e8cf;--sand:#f1d9b4;--sand-lo:#dfc08f;--sand-deep:#c4a26d;
+ --ink:#2d4a4f;--ink-soft:#56716f;
+ --lime:var(--coral);--panel:var(--sea);--line:var(--sea-lo);--muted:var(--ink-soft)
+}
+/* the sea itself: softer, milkier water */
+#app.fullscreen-game{background:radial-gradient(ellipse 75% 85% at 50% 55%,#d4f5ec 0%,#9fdcd4 34%,#6cbcc2 72%,#5aa2b4 100%)}
+
+/* ---------- top bar ---------- */
+#app.fullscreen-game .brand,#app.fullscreen-game .topbar nav{background:var(--sand);border:2px solid var(--sand-lo);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo),0 6px 18px #2d4a4f26}
+#app.fullscreen-game .brand b{color:var(--coral-deep)}
+#app.fullscreen-game .brand strong,#app.fullscreen-game .brand>.icon{color:var(--ink)}
+#app.fullscreen-game .topbar .quiet{color:var(--ink);background:none}
+#app.fullscreen-game .topbar .quiet:hover{color:var(--coral-deep)}
+#app.fullscreen-game .topbar .quiet>.icon{color:var(--ink-soft)}
+#app.fullscreen-game .topbar .outline{background:var(--coral);border:0;color:var(--ink);font-weight:800;box-shadow:inset 0 -3px 0 var(--coral-lo)}
+#app.fullscreen-game .topbar .outline:hover{background:var(--coral-hi)}
+
+/* ---------- chapter + status chips ---------- */
+#app.fullscreen-game .bar-chapter,#app.fullscreen-game .status-chip{background:var(--sand);border:2px solid var(--sand-lo);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo),0 6px 18px #2d4a4f22;backdrop-filter:none}
+#app.fullscreen-game .bar-chapter span,#app.fullscreen-game .status-chip small{color:var(--ink-soft)}
+#app.fullscreen-game .bar-chapter b{color:var(--ink)}
+#app.fullscreen-game .status-chip>.icon{color:var(--coral-deep)}
+#app.fullscreen-game .tide-chip.is-high{background:var(--sea);border-color:var(--sea-lo);box-shadow:inset 0 -3px 0 var(--sea-lo)}
+#app.fullscreen-game .tide-chip.is-high>.icon{color:var(--ink)}
+
+/* ---------- player cards: sand plates, player colour only as a soft wash + badge ---------- */
+#app.fullscreen-game .player-chip{color:var(--ink);border:2px solid var(--sand-lo);background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 40%,var(--sand-hi)) 0%,var(--sand-hi) 55%,var(--sand) 100%);box-shadow:inset 0 -4px 0 var(--sand-lo),0 8px 22px #2d4a4f2e;backdrop-filter:none}
+#app.fullscreen-game .player-chip.active{border-color:var(--coral-lo);background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 50%,var(--sand-hi)) 0%,var(--sand-hi) 55%,var(--sand) 100%);box-shadow:inset 0 -4px 0 var(--sand-lo),0 0 0 4px var(--coral),0 10px 26px #2d4a4f40}
+#app.fullscreen-game .theme-bia{--pattern:radial-gradient(circle at 8px 8px,#2d4a4f12 2.5px,transparent 3px) 0 0/16px 16px}
+#app.fullscreen-game .theme-zeca{--pattern:repeating-linear-gradient(135deg,#2d4a4f0d 0 8px,transparent 8px 18px)}
+#app.fullscreen-game .theme-luma{--pattern:radial-gradient(circle at 50% 100%,transparent 9px,#2d4a4f12 10px 11.5px,transparent 12.5px) 0 0/24px 12px}
+#app.fullscreen-game .theme-duda{--pattern:linear-gradient(135deg,#2d4a4f0d 25%,transparent 25%) -10px 0/20px 20px,linear-gradient(225deg,#2d4a4f0d 25%,transparent 25%) -10px 0/20px 20px}
+#app.fullscreen-game .theme-tito{--pattern:radial-gradient(circle at 20% 30%,#2d4a4f14 1px,transparent 2px) 0 0/34px 30px,radial-gradient(circle at 70% 70%,#2d4a4f12 1px,transparent 2px) 0 0/26px 22px}
+#app.fullscreen-game .chip-motif{color:var(--ink);opacity:.07}
+#app.fullscreen-game .chip-avatar{border-color:var(--sand-hi);box-shadow:0 0 0 3px var(--player),0 4px 10px #2d4a4f33}
+#app.fullscreen-game .chip-name b{color:var(--ink)}
+#app.fullscreen-game .chip-name small{background:var(--coral);color:var(--ink)}
+#app.fullscreen-game .chip-name small.ko{background:var(--coral-lo);color:var(--ink)}
+#app.fullscreen-game .chip-stats{color:var(--ink)}
+#app.fullscreen-game .chip-stats .icon{color:var(--ink-soft)}
+#app.fullscreen-game .chip-special.is-ready{color:var(--coral-deep);filter:none}
+#app.fullscreen-game .chip-num{color:var(--ink);box-shadow:0 0 0 2.5px var(--sand-hi),0 3px 8px #2d4a4f33}
+#app.fullscreen-game .chip-order{background:#ffffff73;box-shadow:inset 0 0 0 1.5px #2d4a4f14}
+#app.fullscreen-game .chip-lv b{background:var(--sea);color:var(--ink);box-shadow:inset 0 -2px 0 var(--sea-lo)}
+#app.fullscreen-game .chip-lv small,#app.fullscreen-game .chip-order .order-line,#app.fullscreen-game .chip-order .order-line .icon{color:var(--ink)}
+#app.fullscreen-game .chip-order .order-meter{background:#2d4a4f1a}
+#app.fullscreen-game .chip-order .order-meter i{background:var(--sea-lo)}
+#app.fullscreen-game .chip-order.goal-wins .order-meter i{background:var(--coral-lo)}
+#app.fullscreen-game .chip-order.ready .order-line{color:var(--coral-deep)}
+#app.fullscreen-game .chip-order.ready .order-meter i{background:var(--coral)}
+#app.fullscreen-game .chip-avatar .turn-indicator{background:var(--coral);box-shadow:0 0 0 2px var(--sand-hi)}
+
+/* ---------- table talk (log) ---------- */
+#app.fullscreen-game .activity{background:var(--sand-hi);border:2px solid var(--sand-lo);color:var(--ink);box-shadow:inset 0 -4px 0 var(--sand-lo),0 8px 22px #2d4a4f2e;backdrop-filter:none}
+#app.fullscreen-game .activity .section-label{color:var(--ink-soft)}
+#app.fullscreen-game .activity .section-label .icon{color:var(--coral-deep)}
+#app.fullscreen-game .log p{color:var(--ink-soft);border-color:#2d4a4f1a}
+#app.fullscreen-game .log p.latest{color:var(--ink);font-weight:600}
+#app.fullscreen-game .log p span,#app.fullscreen-game .log p small{color:var(--coral-deep)}
+
+/* ---------- hand cards: sand faces, header in the card's palette colour ---------- */
+#app.fullscreen-game .game-card{border:2px solid var(--sand-lo);background:var(--sand-hi);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo),0 8px 20px #2d4a4f33}
+#app.fullscreen-game .game-card .card-top{border-bottom:0;background:var(--card);color:var(--ink)}
+#app.fullscreen-game .game-card .card-top b{background:#ffffffa6;border:0;color:var(--ink)}
+#app.fullscreen-game .game-card .card-art{border:0;box-shadow:inset 0 -3px 0 #2d4a4f1f}
+#app.fullscreen-game .game-card .card-body h3{color:var(--ink)}
+#app.fullscreen-game .game-card .card-body p{color:var(--ink-soft)}
+#app.fullscreen-game .game-card .card-cta{border-top:2px dashed #2d4a4f22;color:var(--ink-soft)}
+#app.fullscreen-game .game-card.playable{box-shadow:inset 0 -3px 0 var(--sand-lo),0 0 0 3px var(--coral),0 10px 24px #2d4a4f40}
+#app.fullscreen-game .game-card.playable .card-cta{border-top:0;background:var(--coral);color:var(--ink)}
+#app.fullscreen-game .game-card.playable:hover{background:var(--sand-hi)}
+#app.fullscreen-game .game-card:not(.playable){filter:saturate(.6)}
+#app.fullscreen-game .game-card:focus-visible{outline-color:var(--coral-lo)}
+
+/* ---------- dialogs and menus ---------- */
+#app .modal-backdrop:not(.choice-backdrop){background:#2d4a4f59}
+#app .rules-modal,#app .victory-modal,#app .card-discard-dialog{background:linear-gradient(180deg,var(--sea-hi),var(--sea));color:var(--ink);border:3px solid var(--sea-lo);box-shadow:0 6px 0 var(--sea-lo),0 28px 60px #0b3a4a55;backdrop-filter:none}
+#app .rules-modal h2,#app .rules-modal h3,#app .victory-modal h2,#app .card-discard-dialog>h2{color:var(--ink);text-shadow:none}
+#app .rules-modal p,#app .victory-modal p,#app .card-discard-dialog>p,#app .rules-modal .rules-note{color:var(--ink-soft)}
+#app .rules-modal .eyebrow,#app .victory-modal .eyebrow,#app .card-discard-dialog>.eyebrow{color:var(--coral-deep)}
+#app .rules-modal b{color:var(--ink)}
+#app .rules-modal .icon{color:var(--coral-deep)}
+#app .rules-modal .rule-grid>div,#app .rules-modal .panel-rules>div{background:#ffffff59;border-color:#2d4a4f1a}
+#app .modal-close{background:var(--sand);color:var(--ink);border:0;box-shadow:inset 0 -3px 0 var(--sand-lo)}
+#app .primary{background:var(--coral);color:var(--ink);border:0;box-shadow:inset 0 -4px 0 var(--coral-lo),0 6px 14px #2d4a4f33;text-shadow:none}
+#app .primary:not(:disabled):hover{background:var(--coral-hi)}
+#app .primary small{color:var(--ink-soft)}
+
+/* lobby: ability boxes (v0.83; layout in lobby.css) */
+
+/* ---------- tooltips ---------- */
+body .game-tip{background:var(--sand-hi);border:2px solid var(--sand-lo);color:var(--ink);box-shadow:0 10px 26px #2d4a4f40}
+body .game-tip::after{background:var(--sand-hi);border-right:2px solid var(--sand-lo);border-bottom:2px solid var(--sand-lo)}
+#app .modal-backdrop.choice-backdrop{background:#2d4a4f26}
+#app .cs-ability{color:var(--ink)}
+#app .cs-ability p{color:var(--ink-soft)}
+#app .cs-ability b,#app .cs-ability strong,#app .cs-ability h4{color:var(--ink)}
+#app .cs-tag{background:#ffffff99;color:var(--ink)}
+#app .cs-ability.is-passive{background:#ffffff66;border:2px solid #2d4a4f1a}
+#app .cs-ability.is-passive em{color:var(--ink-soft)}
+#app .cs-ability.is-special{background:var(--sand-hi);border:2px solid var(--sand-lo);box-shadow:inset 0 -3px 0 var(--sand-lo)}
+#app .cs-ability.is-special em{color:var(--coral-deep)}
+#app .cs-ability.is-special .cs-tag{background:var(--coral-hi);color:var(--ink)}
+#app .panel-rules{border-top-color:#2d4a4f26}
+#app .panel-rules .icon{color:var(--coral-deep)}
+#app .panel-rules span{color:var(--ink-soft)}
+/* phone fixes: the P# badge no longer covers the name, and the menu fits */
+@media(max-width:700px){#app.fullscreen-game .chip-name{padding-left:20px}#app.fullscreen-game .topbar nav{gap:4px;padding:3px 5px;min-width:0}#app.fullscreen-game .topbar .outline{padding:5px 6px}}
+
+/* ---------- toasts, roll tags, banners ---------- */
+body .board-feedback{background:var(--sand-hi);border:2px solid var(--sand-lo);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo),0 8px 20px #2d4a4f33}
+body .board-feedback .icon{color:var(--coral-deep)}
+body .board-feedback small,body .board-feedback span{color:var(--ink-soft)}
+body .roll-tag{background:var(--sand-hi);color:var(--ink);border:2px solid var(--sand-lo);box-shadow:0 6px 16px #2d4a4f33}
+body .roll-tag-kind,body .roll-tag-kind.kind-feather,body .roll-tag-kind.kind-heart{background:var(--sea);color:var(--ink)}
+body .roll-tag-kind.kind-sword{background:var(--coral)}
+body .roll-tag-kind.kind-shield{background:var(--sand-lo)}
+body .banner-strip{background:var(--sand-hi);color:var(--ink);border:0;border-left:8px solid var(--player);box-shadow:inset 0 -4px 0 var(--sand-lo),0 12px 34px #2d4a4f40}
+body .banner-strip small{color:var(--coral-deep)}
+body .levelup-card{background:var(--sand-hi);color:var(--ink);border:4px solid var(--coral);box-shadow:inset 0 -5px 0 var(--sand-lo),0 0 0 8px #ffffff66,0 20px 50px #2d4a4f55}
+body .levelup-card small{color:var(--ink-soft)}
+body .levelup-card b{background:none;color:var(--coral-deep)}
+body .winner-stats{color:var(--ink)}
+body .award{background:#ffffff66;border-color:#2d4a4f1a;color:var(--ink)}
+body .award b{color:var(--coral-deep)}
+
+/* ---------- battle band ---------- */
+body .bb-layer.modal-backdrop{background:#2d4a4f8c}
+body .bb-layer .battle-modal.bb-band{border-top:5px solid var(--coral);border-bottom:5px solid var(--coral);background:linear-gradient(180deg,var(--sand-hi) 0%,var(--sand) 60%,var(--sand-lo) 100%);color:var(--ink);box-shadow:0 18px 60px #2d4a4f80}
+body .bb-watching{background:var(--sea);color:var(--ink)}
+body .bb-cue{background:var(--sea-deep)}
+body .bb-cue.cue-evade{background:var(--sea-lo);color:var(--ink)}
+body .bb-ko,body .bb-hit{color:var(--coral-deep)}
+body .bb-ko{border-color:var(--coral-deep);background:var(--sand-hi)}
+body .bb-hit.is-miss{color:var(--sea-deep)}
+body .bb-readout small,body .bb-hp small,body .bb-stats small{color:var(--coral-deep)}
+body .bb-readout.readout-def small,body .bb-readout.readout-evd small{color:var(--sea-deep)}
+body .bb-readout>b{-webkit-text-stroke-color:var(--ink)}
+body .bb-name,body .bb-hp b,body .bb-stats b,body .bb-vs b{color:var(--ink)}
+body .bb-hp,body .bb-info{background:var(--sand-hi)}
+body .bb-name em{background:var(--coral)}
+body .bb-stats span.is-boosted{background:var(--coral-hi)}
+body .bb-stats span.is-boosted b{color:var(--coral-deep)}
+body .bb-vs i{background:var(--coral-lo)}
+body .bb-bubble{border:2px solid var(--sand-lo);background:var(--sand-hi);color:var(--ink);box-shadow:inset 0 -4px 0 var(--sand-lo),0 5px 12px #2d4a4f33}
+body .bb-bubble[data-mode="defend"]{background:var(--sea);border-color:var(--sea-lo);color:var(--ink)}
+body .bb-bubble[data-mode="defend"]::before{border-top-color:var(--sea)}
+body .bb-bubble[data-mode="card"]{background:var(--coral);border-color:var(--coral-lo)}
+body .bb-bubble[data-mode="card"]::before{border-top-color:var(--coral)}
+body .bb-bubble:hover{background:var(--coral-hi);color:var(--ink)}
+body .bb-bubble:hover::before{border-top-color:var(--coral-hi)}
+body .bb-card-overlay{background:#2d4a4f73;backdrop-filter:none}
+body .bb-card-overlay-inner{background:linear-gradient(180deg,var(--sea-hi),var(--sea));border:3px solid var(--sea-lo);color:var(--ink)}
+body .bb-card-overlay-inner p{color:var(--ink-soft)}
+body .bb-card-grid .spotlight-card-footer{background:var(--coral);color:var(--ink)}
+body .bb-card-close{border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink)}
+body .spotlight-card{background:var(--sand-hi);color:var(--ink);border-color:var(--sand-lo)}
+body .spotlight-card-art{background:var(--card);color:var(--ink)}
+body .spotlight-card-footer{background:var(--sand);color:var(--ink-soft)}
+body .roll-tag>b{color:var(--ink)}
+/* v0.75: the boss (Kingfin). A coral-deep accent on its chip, banner, battle plate and panels. */
+#app.fullscreen-game .boss-chip{background:var(--coral-hi);border-color:var(--coral-lo);box-shadow:inset 0 -3px 0 var(--coral-lo),0 6px 18px #c96a5533}
+#app.fullscreen-game .boss-chip>.icon{color:var(--coral-deep)}
+body .board-feedback.boss-feedback{background:var(--coral-hi);border-color:var(--coral-lo);box-shadow:inset 0 -3px 0 var(--coral-lo),0 8px 20px #c96a5544}
+body .bb-name em.bb-boss-tag{background:var(--coral-deep);color:#fff}
+.bb-fighter.is-boss .bb-figure>svg.crab-portrait{transform:scale(1.18);transform-origin:50% 100%}
+.world-tile[data-kind="boss"] .panel-badge{animation:boss-bob 2.4s ease-in-out infinite}
+@keyframes boss-bob{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.world-tile[data-kind="boss"] .panel-badge{animation:none}}
+#app.fullscreen-game .boss-chip.is-away{background:var(--sand);border-color:var(--sand-lo);box-shadow:inset 0 -3px 0 var(--sand-lo),0 6px 18px #2d4a4f22}

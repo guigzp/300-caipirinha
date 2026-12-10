@@ -1,0 +1,110 @@
+const KEY='caipirinha.audio';
+const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:.45));
+
+export class SoundEffects{
+ constructor({context=null,persist=true}={}){
+  this.context=context;this.persist=persist;this.voices=new Set();this.volume=.45;this.muted=false;
+  if(persist)try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){this.volume=clamp(saved.volume);this.muted=!!saved.muted;}}catch{}
+  if(context)this.connect();
+ }
+ connect(){
+  const ctx=this.context;
+  this.master=ctx.createGain();this.output=ctx.createDynamicsCompressor();
+  this.output.threshold.value=-18;this.output.knee.value=18;this.output.ratio.value=6;this.output.attack.value=.003;this.output.release.value=.12;
+  this.master.gain.value=this.muted?0:this.volume*.55;this.master.connect(this.output);this.output.connect(ctx.destination);
+  this.noiseBuffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+  const data=this.noiseBuffer.getChannelData(0);let seed=731,last=0;
+  for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;last=last*.35+((seed/4294967296)*2-1)*.65;data[i]=last;}
+ }
+ unlock(){
+  if(this.muted||this.volume===0)return;
+  try{
+   if(!this.context){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Context)return;this.context=new Context({latencyHint:'interactive'});this.connect();}
+   if(this.context.state==='suspended'&&!this.context.startRendering)this.context.resume().catch(()=>{});
+  }catch{}
+ }
+ save(){if(this.persist)try{localStorage.setItem(KEY,JSON.stringify({volume:this.volume,muted:this.muted}));}catch{}}
+ updateGain(){
+  if(this.master){const t=this.context.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setTargetAtTime(this.muted?0:this.volume*.55,t,.012);}
+  if(this.muted||this.volume===0)this.stop();this.save();
+ }
+ toggle(){if(this.muted||this.volume===0){this.muted=false;if(!this.volume)this.volume=.45;this.unlock();}else this.muted=true;this.updateGain();}
+ stop(){for(const source of this.voices)try{source.stop();}catch{}this.voices.clear();}
+ visibility(hidden){
+  if(hidden){this.stop();if(this.context?.state==='running'&&!this.context.startRendering)this.context.suspend().catch(()=>{});}
+  else if(this.context&&!this.muted)this.unlock();
+ }
+ voice(source,gain,at,duration,level){
+  if(this.voices.size>=40){source.disconnect();gain.disconnect();return;}
+  const ctx=this.context;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,level),at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);gain.gain.setValueAtTime(0,at+duration+.005);
+  source.connect(gain);gain.connect(this.master);this.voices.add(source);
+  source.onended=()=>{this.voices.delete(source);source.disconnect();gain.disconnect();};
+  source.start(at);source.stop(at+duration+.015);
+ }
+ tone(frequency,at,duration=.12,level=.16,type='sine',end=frequency){
+  const ctx=this.context,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(frequency,at);osc.frequency.exponentialRampToValueAtTime(Math.max(30,end),at+duration);this.voice(osc,gain,at,duration,level);
+ }
+ noise(at,duration=.04,level=.16,frequency=1800){
+  const ctx=this.context,source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=this.noiseBuffer;filter.type='lowpass';filter.frequency.value=frequency;
+  source.connect(filter);filter.connect(gain);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+.003);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  if(this.voices.size>=40){source.disconnect();filter.disconnect();gain.disconnect();return;}
+  gain.connect(this.master);this.voices.add(source);source.onended=()=>{this.voices.delete(source);source.disconnect();filter.disconnect();gain.disconnect();};source.start(at);source.stop(at+duration+.01);
+ }
+ play(name,{duration=.76,delay=0,damage=1}={}){
+  if(this.muted||this.volume===0||!this.context||globalThis.document?.hidden)return false;
+  if(this.context.state!=='running'&&!this.context.startRendering)return false;
+  const t=this.context.currentTime+.006+delay;
+  const notes=(frequencies,spacing=.065,length=.16,level=.12)=>frequencies.forEach((f,i)=>this.tone(f,t+i*spacing,length,level,'triangle'));
+  switch(name){
+   case 'select':this.tone(520,t,.045,.07,'sine',700);break;
+   case 'start':notes([392,494,587,784],.07,.24,.12);break;
+   case 'roll':for(const [i,f] of [215,285,190,250,180,220,160].entries()){const at=t+[0,.07,.15,.25,.37,.5,.64][i]*(duration/.76);this.noise(at,.025,.13,1500);this.tone(f,at,.035,.12,'sine',f*.65);}break;
+   case 'land':this.noise(t,.045,.19,1000);this.tone(150,t,.08,.2,'sine',65);break;
+   case 'step':this.tone(260,t,.045,.095,'sine',150);this.noise(t,.018,.055,1200);break;
+   case 'card':this.noise(t,.075,.12,3000);this.tone(650,t+.03,.1,.08,'triangle',950);break;
+   case 'gain':notes([784,1175],.055,.13,.12);break;
+   case 'lose':this.tone(440,t,.2,.12,'triangle',170);break;
+   case 'heal':notes([440,554,659],.06,.2,.11);break;
+   case 'battle':this.tone(165,t,.14,.19,'triangle',110);this.tone(220,t+.1,.17,.13,'triangle',145);break;
+   case 'hit':this.noise(t,.1,.19,Math.min(2600,1100+damage*180));this.tone(145,t,.16,.22,'sine',55);break;
+   case 'evade':this.noise(t,.12,.07,3600);this.tone(520,t,.14,.09,'sine',1250);break;
+   case 'ko':notes([330,277,220,165],.085,.2,.13);break;
+   case 'norma':notes([523,659,784,1047],.075,.28,.13);break;
+   case 'warp':this.tone(260,t,.23,.11,'sine',1250);this.tone(1175,t+.17,.2,.08,'sine',590);break;
+   case 'turn':notes([659,880],.075,.12,.085);break;
+   case 'event':notes([587,784,988],.07,.23,.11);break;
+   case 'whoosh':this.noise(t,.22,.07,2400);this.tone(300,t,.2,.05,'sine',900);break;
+   case 'coin':this.tone(1568,t,.05,.06,'triangle',1760);this.tone(2093,t+.04,.07,.05,'triangle');break;
+   case 'fanfare':notes([523,659,784,1047],.09,.22,.12);notes([784,988,1175,1568],.09,.3,.08);this.noise(t+.36,.25,.05,5000);break;
+   case 'win':notes([523,659,784,1047,988,1175,1047],.12,.3,.13);break;
+   default:return false;
+  }
+  return true;
+ }
+ action(before,after,action){
+  const played=!before.usedCard&&after.usedCard||after.battle?.used.some(id=>!before.battle?.used.includes(id));
+  if(played)this.play('card');
+  else if(action.type==='discard'&&after.players[after.turn].hand.length<before.players[before.turn].hand.length)this.play('card');
+ }
+ transition(before,after,action){
+  if(after.phase==='won'&&before.phase!=='won'){this.play('win');return;}
+  const exchanges=after.battle?.exchanges||[],previous=before.battle?.exchanges?.length||0;
+  if(exchanges.length>previous){const hit=exchanges.at(-1);this.play(hit.damage?'hit':'evade',{damage:hit.damage});}
+  else {const damage=after.players.reduce((max,p,i)=>Math.max(max,before.players[i].hp-p.hp),0);if(damage>0)this.play('hit',{damage});}
+  const knockedOut=after.players.some((p,i)=>p.hp===0&&before.players[i].hp>0)||after.battle&&before.battle&&[after.battle.first,after.battle.second].some((p,i)=>p.hp===0&&[before.battle.first,before.battle.second][i].hp>0);
+  if(knockedOut)this.play('ko',{delay:.13});
+  if(after.players.some((p,i)=>p.norma>before.players[i].norma)){this.play('fanfare');return;}
+  if(after.battle&&!before.battle)this.play('battle');
+  if(action.type!=='card'&&after.players.some((p,i)=>p.hand.length>before.players[i].hand.length))this.play('card');
+  const newFeedback=after.feedback&&after.feedback.id!==before.feedback?.id;
+  if(newFeedback&&after.feedback.kind==='boat')this.play('warp');
+  else if(after.players.some((p,i)=>p.pos!==before.players[i].pos))this.play('step');
+  if(after.players.some((p,i)=>p.hp>before.players[i].hp))this.play('heal');
+  const panelAction=['step','route','home','challenge','party','kiosk','pier','minigame'].includes(action.type);
+  if(panelAction&&!before.battle&&!after.battle&&!knockedOut){const change=after.players[after.turn].stars-before.players[before.turn].stars;if(change)this.play(change>0?'gain':'lose');}
+  if(after.chapter!==before.chapter&&after.started?.length)this.play('event');
+  else if(after.turn===0&&before.turn!==0)this.play('turn');
+ }
+}
+
+export const sound=new SoundEffects();

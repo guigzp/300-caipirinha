@@ -1,0 +1,362 @@
+/* v0.3 "Pedidos" layout: one table bar across the top, controls in a single bottom-left tray,
+   order cards, signature moves, tide, panel silhouettes, compact bot fights, lighter card reveal. */
+
+/* ---- Table bar ---- */
+.fullscreen-game .table-bar{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:11;display:flex;align-items:stretch;gap:8px;pointer-events:auto;max-width:calc(100vw - 32px)}
+.bar-chapter{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 12px;border-radius:12px;background:#173b36e8;border:1px solid #a3ba9366;color:#cfe0bd;box-shadow:0 5px 24px #0d35402b;backdrop-filter:blur(10px)}
+.bar-chapter span{font-size:8px;letter-spacing:1.5px}.bar-chapter b{font:600 22px/1 "Outfit",sans-serif;color:#f1f6d8}
+.player-chips{display:flex;gap:8px;min-width:0}
+.player-chip{display:flex;align-items:center;gap:8px;width:214px;min-width:0;padding:6px 10px 6px 6px;border-radius:12px;background:linear-gradient(125deg,#173d39f2,#1a4039e6);border:1px solid #afc7ac55;color:#eef3d6;box-shadow:0 5px 22px #0c34432b;backdrop-filter:blur(12px);position:relative;transition:border-color .2s,background .2s}
+.player-chip.active{border-color:var(--player);background:linear-gradient(120deg,#3c5a3bf5,#20483de8);box-shadow:inset 0 -3px var(--player),0 5px 22px #0c344344}
+.player-chip.is-you .chip-name small{background:var(--player);color:#1b3b33}
+.player-chip.knocked{opacity:.75}.player-chip.knocked .chip-avatar{filter:grayscale(.7)}
+.chip-avatar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--player);overflow:hidden;position:relative;display:grid;place-items:end center}.chip-avatar .portrait{width:36px;height:40px;margin-bottom:-4px}
+.chip-avatar .turn-indicator{position:absolute;right:0;top:0;width:9px;height:9px;border-radius:50%;background:#f5ff9c;box-shadow:0 0 0 2px #1b3f39}
+.chip-main{flex:1;min-width:0}
+.chip-name{display:flex;align-items:center;gap:5px}.chip-name b{font:600 15px/1.1 "Outfit",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-name small{font-size:8px;font-weight:700;letter-spacing:.6px;padding:1px 5px;border-radius:5px;background:#e8f2b9;color:#24453b}.chip-name small.ko{background:#e88f86;color:#3a1715}
+.chip-stats{display:flex;gap:7px;margin-top:3px;font-size:12px;font-weight:600}.chip-stats span{display:flex;align-items:center;gap:2px}.chip-stats .icon{width:12px;height:12px;color:#cfe0a6}
+.chip-order{flex:none;width:58px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.order-line{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;justify-content:flex-end}.order-line .icon{width:13px;height:13px;color:#cfe0a6}
+.order-meter{height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden}.order-meter i{display:block;height:100%;background:var(--player)}
+.chip-order.ready .order-line{color:#f5ff9c}.chip-order.ready .order-meter i{background:#f5ff9c;width:100%!important;animation:ready-pulse 1.4s ease-in-out infinite}
+@keyframes ready-pulse{50%{opacity:.45}}
+.bar-status{display:flex;flex-direction:column;gap:4px;width:190px}
+.status-chip{flex:1;display:flex;align-items:center;gap:7px;padding:3px 9px;border-radius:10px;background:#153c39e8;border:1px solid #bdd1aa55;box-shadow:0 5px 22px #0c34432b;backdrop-filter:blur(10px);min-width:0}
+.status-chip>.icon{flex:none;width:17px;height:17px;color:var(--event,#cfe0a6)}.status-chip>span{display:flex;flex-direction:column;min-width:0}
+.status-chip b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status-chip small{font-size:9px;color:#bcd0bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tide-chip.is-high{border-color:#80d7ed99}.tide-chip.is-high>.icon{color:#80d7ed}
+/* Keep the island clear of the table bar. */
+@media(min-width:701px){.fullscreen-game .scenic-board.board-wrap{top:0;height:auto;bottom:0}}
+/* Old corner widgets are gone. */
+
+/* ---- Bottom-left tray: tiles legend + sound, side by side ---- */
+.fullscreen-game .world-legend{bottom:62px;top:auto}
+.fullscreen-game .activity{top:150px}
+.fullscreen-game .hand-area{width:min(720px,calc(100vw - 560px))}
+
+/* ---- Order + signature controls ---- */
+.order-summary{display:flex;align-items:center;gap:9px;margin-top:10px;padding:8px 10px;border-radius:10px;background:#0f2f2c88;text-align:left}
+.order-summary>.icon{flex:none;width:20px;height:20px;color:#cfe0a6}.order-summary>div{flex:1;min-width:0}.order-summary .eyebrow{font-size:8px;letter-spacing:1.2px;color:#9fbc9f}
+.order-summary b{display:block;font-size:12px}.order-summary small{display:block;font-size:10px;color:#c8d8c0;line-height:1.35}
+.order-summary>strong{font:600 16px "Outfit",sans-serif;color:#f1f6d8}.order-summary.ready{box-shadow:inset 0 0 0 1px #f5ff9c}.order-summary.ready>strong .icon{width:18px;height:18px;color:#f5ff9c}
+.choice-buttons:has(.order-option){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.order-option{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:14px;border-radius:14px;background:#fff8e3;color:#21413a;border:2px solid #e8dcae;cursor:pointer;transition:transform .15s,border-color .15s}
+.order-option:hover,.order-option:focus-visible{transform:translateY(-2px);border-color:#9ccf5a;outline:none}
+.order-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#d5eb86}.order-icon .icon{width:22px;height:22px}
+.order-option b{font:600 18px/1.2 "Outfit",sans-serif}.order-option>span:not(.order-icon){font-size:13px;line-height:1.4}.order-option small{font-size:10px;letter-spacing:.4px;color:#5f7a6c;text-transform:uppercase}
+
+.goal-table span{display:inline-flex;align-items:center;gap:4px}.goal-table .icon{width:13px;height:13px}
+
+/* ---- Board: silhouettes, detours, tide, tents ---- */
+
+
+@keyframes flood-flow{to{stroke-dashoffset:-56}}
+.tent-marker{pointer-events:auto;cursor:help;filter:drop-shadow(0 2px 2px #0003)}
+.undertow-marker rect{fill:#d7ecfa!important;stroke:#3f8fb5!important}
+@media(prefers-reduced-motion:reduce){.chip-order.ready .order-meter i{animation:none}}
+
+/* ---- Skippable bot fights (shown full size, centred) ---- */
+
+/* ---- Illustrated cards ---- */
+.card-illustration{display:block;width:100%;height:100%}
+.spotlight-card-art{padding:0!important;overflow:hidden;border-radius:10px}.spotlight-card-art .card-illustration{height:auto;aspect-ratio:3/2}
+.fullscreen-game .game-card .card-art{width:64px;height:43px;flex:none;border-radius:6px;overflow:hidden;padding:0;background:none}
+.fullscreen-game .game-card .card-art .card-illustration{width:64px;height:43px}
+
+/* ---- Responsive ---- */
+@media(max-width:1300px) and (min-width:701px){.player-chip{width:184px}.chip-order{width:48px}.bar-status{width:150px}.status-chip small{display:none}}
+@media(max-width:1100px) and (min-width:701px){.fullscreen-game .table-bar{top:72px}.player-chip{width:auto;flex:1;padding-right:8px}.chip-order{width:40px}.bar-status{display:none}.fullscreen-game .hand-area{width:calc(100vw - 440px)}}
+@media(max-height:650px) and (min-width:701px){.fullscreen-game .table-bar{top:66px}.chip-avatar{width:28px;height:28px}.chip-avatar .portrait{width:28px;height:32px}.player-chip{padding:4px 8px 4px 4px}.chip-name b{font-size:13px}.chip-stats{font-size:11px;margin-top:1px}}
+@media(max-width:700px){
+ .fullscreen-game .table-bar{top:60px;left:8px;right:8px;transform:none;max-width:none;flex-direction:column;gap:5px}
+ .fullscreen-game .table-bar{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px}.fullscreen-game .player-chips{grid-column:1/-1;grid-row:1}
+ .bar-chapter{grid-row:2;flex-direction:row;gap:5px;padding:3px 8px;border-radius:9px}.bar-chapter span{font-size:0}.bar-chapter span::after{content:"CH";font-size:8px;letter-spacing:1px}.bar-chapter b{font-size:15px}.player-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .player-chip{width:auto;flex-direction:column;align-items:stretch;gap:3px;padding:5px;border-radius:9px}
+ .chip-avatar{position:absolute;right:4px;top:4px;width:20px;height:20px}.chip-avatar .portrait{width:20px;height:23px}
+ .chip-name b{font-size:12px}.chip-name small{display:none}.chip-name small.ko{display:inline;font-size:7px;padding:0 3px}
+ .chip-stats{gap:4px;font-size:10px}.chip-stats .icon{width:9px;height:9px}
+ .chip-order{width:auto}.order-line{justify-content:flex-start;font-size:10px}.order-line .icon{width:11px;height:11px}
+ .bar-status{width:auto;flex-direction:row}.status-chip{padding:3px 7px}.status-chip small{display:none}.status-chip b{font-size:10px}.status-chip>.icon{width:14px;height:14px}
+ .fullscreen-game .world-legend{top:228px;bottom:auto}
+ .fullscreen-game .activity{top:190px}
+ .fullscreen-game .hand-area{width:auto}
+ .choice-buttons:has(.order-option){grid-template-columns:1fr}
+ .order-option{padding:10px}.order-option b{font-size:16px}
+.order-summary small{display:none}.order-summary .eyebrow{display:none}
+}
+/* Spectator dice never block the Skip buttons. */
+body:has(.spectator-layer) .roll-overlay{pointer-events:none;cursor:default}
+
+/* ===== v0.4 board revamp: chunky raised game panels on an island diorama ===== */
+.world-tile .tile-shadow{fill:#0f3b3a;opacity:.35}
+.world-tile .tile-top{transition:filter .15s}
+.world-tile:hover .tile-top,.world-tile:focus-visible .tile-top{filter:brightness(1.12) saturate(1.1)}
+.world-tile.inspected-tile .tile-top{stroke:#fff!important;stroke-width:4.5}
+.world-tile.occupied-tile .tile-top{filter:brightness(1.06)}
+.world-tile.route-option .tile-top{animation:panel-pulse .8s ease-in-out infinite alternate!important;stroke:#fffbd0!important;stroke-width:5}
+.world-tile.route-option .tile-side{filter:brightness(1.2)}
+@keyframes panel-pulse{to{filter:brightness(1.25) saturate(1.2)}}
+.panel-glyph{pointer-events:none}
+
+.standing-pawn .pawn-body{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 5px 3px #0b2e3366)}
+
+.pawn-pointer{animation:pointer-bob 1s ease-in-out infinite}
+.fx-pop text{font:900 24px "Outfit","DM Sans",sans-serif;paint-order:stroke;stroke:#3d2a1e;stroke-width:6px;stroke-linejoin:round;animation:fx-rise 1.6s ease-out both}
+.fx-pop.gain.fx-star text{fill:#ffe45c}.fx-pop.loss.fx-star text{fill:#ffb2a6}.fx-pop.gain.fx-heart text{fill:#8cf0a0}.fx-pop.loss.fx-heart text{fill:#ff6b5e}
+@keyframes fx-rise{0%{opacity:0;transform:translateY(14px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}30%{transform:translateY(-4px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+.water-waves{opacity:.9}
+
+@media(prefers-reduced-motion:reduce){.fx-pop{display:none}.pawn-pointer{animation:none!important}}
+
+/* ===== v0.5 angled board: lime-slice panels and calçadão walkways ===== */
+
+.world-tile .tile-shadow{fill:#0f3b3a;opacity:.3}
+
+.world-tile.inspected-tile .tile-top{stroke:#fff!important;stroke-width:4}
+.destination-glow{fill:#fffbd033!important;stroke:#fff36b!important;stroke-width:4!important}
+
+.route-destination:focus,.route-destination:focus-visible,.world-tile:focus:not(:focus-visible){outline:none}
+
+/* ===== v0.6 readable panels: picture badges, label pills, picture legend ===== */
+.panel-badge image{filter:drop-shadow(0 2px 1px #0004)}
+.world-tile:hover .panel-badge circle,.world-tile.inspected-tile .panel-badge circle{stroke:#fff36b;stroke-width:3.5}
+.fullscreen-game .world-legend{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;width:400px}
+.fullscreen-game .world-legend.is-open{display:grid}
+.world-legend .legend-panel{display:grid!important;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left}
+.legend-picto{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:#fffdf4;padding:3px;box-shadow:0 0 0 2.5px var(--panel)}
+.world-legend .legend-panel b{font-size:12px}.world-legend .legend-panel small{font-size:9.5px;line-height:1.3;opacity:.8}
+.panel-inspector .inspector-picto{width:40px;height:40px;flex:none}
+@media(max-width:700px){.fullscreen-game .world-legend{width:calc(100vw - 20px)}}
+[data-board-layer="labels"]{pointer-events:none}
+/* ---- v0.7 isometric tile board ---- */
+.iso-board .world-tile .tile-shadow{fill:#052b45;opacity:.35}
+.iso-board .world-tile:hover .tile-top,.iso-board .world-tile:focus-visible .tile-top{filter:brightness(1.12) saturate(1.1)}
+.iso-board .world-tile.inspected-tile .tile-top{stroke:#fff!important;stroke-width:6}
+.iso-board .panel-badge image{filter:drop-shadow(0 3px 2px #0005)}
+.seam-arrow path{fill:none;stroke:#fffdf4;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #0006)}
+.seam-arrow.fork-arrow path{stroke:#fff36b}
+.seam-gate circle{fill:#2d87a6;stroke:#e8fbff;stroke-width:1.6}.seam-gate path{stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.flood-water{fill:#5cd3e6;opacity:.55}
+.flood-ripples{fill:none;stroke:#effcff;stroke-width:3;stroke-linecap:round;opacity:.9}
+.iso-board .destination-glow{fill:#fff36b1f!important;stroke:#fff36b!important;stroke-width:4!important;stroke-linejoin:round}
+.bokeh{animation:bokeh-drift 9s ease-in-out infinite alternate}
+.bokeh:nth-of-type(2n){animation-duration:13s}
+@keyframes bokeh-drift{to{transform:translateY(-18px)}}
+.iso-board .water-waves{animation:caustic-drift 12s linear infinite}
+@keyframes caustic-drift{to{transform:translateX(140px)}}
+@media(prefers-reduced-motion:reduce){.bokeh,.iso-board .water-waves{animation:none}}
+/* ---- v0.8 pictures printed flat on the tile face ---- */
+.tile-decal image{filter:drop-shadow(0 2px 0 #0003)}
+.tile-decal text{font:900 15px "Outfit","DM Sans",sans-serif;fill:#fffdf4;letter-spacing:.6px;paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
+/* ---- v0.9 text-only tile faces ---- */
+.tile-decal text{font:900 19px "Outfit","DM Sans",sans-serif;letter-spacing:.8px;stroke-width:5px}
+.tile-decal text.is-home{font-size:21px}
+/* ---- v0.10 walking figures ---- */
+.standing-pawn .pawn-body{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 4px 3px #0b2e3355)}
+.standing-pawn.current-token .pawn-body{animation:none}
+.walker.face-left{transform:scaleX(-1)}
+.figure .leg-f,.figure .leg-b{transform-box:view-box;transform-origin:50px 102px}
+.figure .arm-f,.figure .arm-b{transform-box:view-box;transform-origin:50px 74px}
+.figure .fig-body{transform-box:view-box;transform-origin:50px 146px}
+.figure .fig-head{transform-box:view-box}
+.walker:not(.is-walking) .fig-body{animation:fig-idle 1.08s ease-in-out infinite}
+.walker.is-walking .leg-f{animation:stride-a var(--walk) linear 1}
+.walker.is-walking .leg-b{animation:stride-b var(--walk) linear 1}
+.walker.is-walking .arm-f{animation:stride-b var(--walk) linear 1}
+.walker.is-walking .arm-b{animation:stride-a var(--walk) linear 1}
+.walker.is-walking .fig-body{animation:fig-bob var(--walk) linear 1}
+@keyframes stride-a{0%,100%{rotate:0deg}25%{rotate:28deg}75%{rotate:-28deg}}
+@keyframes stride-b{0%,100%{rotate:0deg}25%{rotate:-28deg}75%{rotate:28deg}}
+@keyframes fig-bob{0%,50%,100%{translate:0 0}25%,75%{translate:0 -5px}}
+@keyframes fig-idle{0%,100%{scale:1 1}50%{scale:1.08 1.03}}
+
+@media(prefers-reduced-motion:reduce){.walker .fig-body,.walker .leg-f,.walker .leg-b,.walker .arm-f,.walker .arm-b{animation:none!important}}
+/* ---- v0.11 route choice: grey out every panel you can't pick ---- */
+.iso-board .world-tile{transition:filter .25s,opacity .25s}
+.iso-board .world-tile.not-option{filter:grayscale(1) brightness(.62) contrast(.85);opacity:.8;cursor:not-allowed}
+.iso-board.is-choosing [data-board-layer="labels"]{opacity:.45}
+/* ---- v0.12 ferry: jangada crossing ---- */
+.standing-pawn .pawn-body{filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 4px 3px #0b2e3355)}
+.ferry-route .ferry-pier-ring{fill:#80e8f42b;stroke:#ebffd0;stroke-width:3;stroke-linejoin:round}
+.ferry-route rect{fill:#164958;stroke:#b4f3e8;stroke-width:1.5}.ferry-route text{font:900 10px "Outfit",sans-serif;fill:#eaffee;letter-spacing:.6px}
+.ferry-wake{fill:none;stroke:#effcff;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.75}
+.ferry-wake.sailing{animation:wake-draw var(--ferry-dur) cubic-bezier(.45,0,.55,1) forwards}
+.ferry-wake.arriving{stroke-dashoffset:0;animation:wake-fade var(--ferry-dur) ease-out forwards}
+@keyframes wake-draw{to{stroke-dashoffset:0}}@keyframes wake-fade{to{opacity:0}}
+.boat-ripple{fill:#e8fdff;opacity:.35}
+.ferry-boat .boat-art{animation:boat-bob .9s ease-in-out infinite alternate;will-change:transform}
+@keyframes boat-bob{from{translate:0 0;rotate:-1.5deg}to{translate:0 -3px;rotate:1.5deg}}
+.ferry-boat.boarding{animation:boat-in var(--boat-dur) cubic-bezier(.2,.8,.3,1) both}
+@keyframes boat-in{from{opacity:0;translate:0 26px;scale:.7}to{opacity:1;translate:0 0;scale:1}}
+.ferry-boat.departing .boat-rider{animation:rider-in var(--boat-dur) ease-out both}
+@keyframes rider-in{0%{translate:var(--hx) var(--hy);opacity:.4}50%{translate:calc(var(--hx)/2) calc(var(--hy)/2 - 34px);opacity:1}100%{translate:0 0}}
+.ferry-boat.arriving{animation:boat-out var(--boat-dur) ease-in both}
+@keyframes boat-out{0%,35%{opacity:1;translate:0 0}100%{opacity:0;translate:0 20px;scale:.8}}
+.standing-pawn.ferry-hop .pawn-body{animation:pawn-hop var(--ferry-duration) cubic-bezier(.3,.7,.4,1) both;will-change:transform}
+@keyframes pawn-hop{0%{translate:var(--hx) var(--hy)}45%{translate:calc(var(--hx)/2) calc(var(--hy)/2 - 40px)}75%{translate:0 -4px}100%{translate:0 0}}
+@media(prefers-reduced-motion:reduce){.ferry-boat,.ferry-boat *,.ferry-wake,.standing-pawn.ferry-hop .pawn-body{animation:none!important}.ferry-wake{stroke-dashoffset:0}}
+.pawn-slide.is-sliding{animation:pawn-slide var(--slide) linear both;will-change:translate}
+@keyframes pawn-slide{from{translate:var(--sx) var(--sy)}to{translate:0 0}}
+.ferry-boat.sailing{offset-rotate:0deg;offset-anchor:0 0;animation:boat-sail var(--boat-dur) cubic-bezier(.45,0,.55,1) both;will-change:offset-distance}
+@keyframes boat-sail{from{offset-distance:0%}to{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){.pawn-slide.is-sliding{animation:none}.ferry-boat.sailing{offset-distance:100%}}
+
+/* ---- v0.17 game-feel and performance pass ---- */
+/* The sea texture no longer scrolls: animating a full-screen SVG pattern forced a repaint of the whole board every frame. */
+.iso-board .water-waves{animation:none}
+.bokeh{animation-duration:16s}
+/* While choosing a route, grey panels don't react to hover at all. */
+.iso-board .world-tile.not-option:hover .tile-top,.iso-board .world-tile.not-option:focus-visible .tile-top{filter:none}
+/* A little thump on every panel a pawn steps onto. */
+.world-tile.just-landed>g{animation:tile-thump .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tile-thump{0%{translate:0 0}35%{translate:0 4px}100%{translate:0 0}}
+/* Steps left, floating above the moving pawn. */
+.steps-left rect{fill:#3d2a1e;stroke:#fff36b;stroke-width:2.5}
+.steps-left text{font:900 15px "Outfit",sans-serif;fill:#fff36b}
+.steps-left{animation:steps-pop .25s ease-out}
+@keyframes steps-pop{from{scale:.6;opacity:0}to{scale:1;opacity:1}}
+@media(prefers-reduced-motion:reduce){.world-tile.just-landed>g,.steps-left,.bokeh{animation:none}}
+/* ---- v0.19 juice: banners, level-up, star bursts, awards ---- */
+.fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.fx-banner{position:absolute;inset:0;display:grid;place-items:center}
+.banner-strip{display:flex;align-items:center;gap:16px;padding:10px 40px 10px 14px;min-width:340px;background:linear-gradient(90deg,#163f3ff2,#1d4d48f2);border-top:4px solid var(--player);border-bottom:4px solid var(--player);border-radius:16px;box-shadow:0 12px 40px #0a2c3a88;color:#f3f7de;animation:banner-sweep 1.25s cubic-bezier(.2,.9,.3,1) both}
+.banner-strip small{display:block;font:800 11px "Outfit",sans-serif;letter-spacing:2px;color:var(--player)}
+.banner-strip b{display:block;font:900 30px "Outfit",sans-serif;line-height:1.05}
+.banner-face{width:64px;height:70px;border-radius:14px;background:var(--player);overflow:hidden;display:grid;place-items:end center;flex:none}
+.banner-face .portrait{width:64px;height:70px}
+@keyframes banner-sweep{0%{transform:translateX(-60vw) skewX(-8deg);opacity:0}22%{transform:translateX(0) skewX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(60vw) skewX(8deg);opacity:0}}
+.fx-levelup{position:absolute;inset:0;display:grid;place-items:center}
+.levelup-card{display:grid;justify-items:center;gap:2px;padding:18px 40px 16px;background:radial-gradient(circle at 50% 30%,#fffbe9,#fff1b8);color:#163f3f;border:5px solid var(--player);border-radius:26px;box-shadow:0 0 0 8px #fff8,0 20px 60px #0a2c3aaa;animation:levelup-pop 2.3s cubic-bezier(.2,1.5,.4,1) both}
+.levelup-card small{font:800 12px "Outfit",sans-serif;letter-spacing:3px;color:#4c7a5e}
+.levelup-card b{font:900 54px/1 "Outfit",sans-serif;background:linear-gradient(#f5a623,#e2574c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.levelup-card span{font:800 18px "Outfit",sans-serif}
+@keyframes levelup-pop{0%{transform:scale(.2) rotate(8deg);opacity:0}15%{transform:scale(1.08) rotate(0);opacity:1}25%{transform:scale(1)}82%{transform:scale(1);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
+.confetti{position:absolute;inset:0}
+.confetti i{position:absolute;top:52%;width:10px;height:14px;background:var(--c);border-radius:2px;animation:confetti var(--d) cubic-bezier(.15,.7,.4,1) both}
+.confetti i:nth-child(3n){width:8px;height:8px;border-radius:50%}
+@keyframes confetti{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 70vh)) rotate(var(--r));opacity:0}}
+.fx-star{position:absolute;left:0;top:0;margin:-12px 0 0 -12px;width:24px;height:24px;display:grid;place-items:center;font-size:22px;color:#ffd23f;text-shadow:0 0 6px #fff7,0 2px 0 #b9811a;will-change:transform}
+.fx-star.is-loss{color:#9fb9f2;text-shadow:0 2px 0 #3e5e9e}
+.player-chip.chip-bump{animation:chip-bump .5s cubic-bezier(.3,1.8,.5,1)}
+.player-chip.chip-drop{animation:chip-drop .45s ease-out}
+@keyframes chip-bump{40%{transform:scale(1.07);box-shadow:0 0 0 3px #ffd23f,0 5px 25px #ffd23f66}}
+@keyframes chip-drop{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 18px;text-align:left}
+.award{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff2a;animation:award-in .45s cubic-bezier(.2,1.4,.4,1) var(--delay) both}
+.award-faces{grid-row:1/3;display:flex}.award-faces span{width:38px;height:40px;border-radius:10px;background:var(--player);overflow:hidden;display:grid;place-items:end center}.award-faces span+span{margin-left:-14px}
+.award-faces .portrait{width:38px;height:42px}
+.award b{font:900 15px "Outfit",sans-serif;color:#fff36b}.award small{font-size:11px;opacity:.85}
+@keyframes award-in{from{transform:translateY(16px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){.banner-strip{min-width:0;padding:8px 22px 8px 10px}.banner-strip b{font-size:22px}.banner-face,.banner-face .portrait{width:48px;height:52px}.levelup-card b{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.fx-overlay *{animation:none!important}}
+.fx-banner.turn-banner{place-items:start center;padding-top:168px}
+@media(max-width:700px){.fx-banner.turn-banner{padding-top:262px}}
+/* ---- v0.21 explicit battle cards ---- */
+
+
+
+.played-card{display:inline-grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin:6px auto 0;padding:5px 10px 5px 6px;border-radius:12px;background:#fffbe9;border:2px solid var(--card);color:#173d39;box-shadow:0 4px 10px #0002;animation:played-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.played-card .icon{width:18px;height:18px;padding:3px;border-radius:7px;background:var(--card);box-sizing:content-box}
+.played-card small{display:block;font:800 8px "Outfit",sans-serif;letter-spacing:1px;opacity:.65}.played-card b{font:800 12px "Outfit",sans-serif}
+.played-card em{font:900 13px "Outfit",sans-serif;font-style:normal;color:#b9811a}
+@keyframes played-pop{from{transform:scale(.5) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.played-card{animation:none}}
+/* compact card grid so the fighters and the skip button stay in view */
+
+
+/* Defending: a slim strip of cards above Defend / Evade */
+
+
+
+/* v0.23 battle window: keep everything inside, less clutter */
+
+/* v0.23 special move card */
+/* v0.41: level + goal (Stars or Battles) */
+.goal-stars{--goal:#ffd45c}.goal-wins{--goal:#ff8a7a}
+.chip-order{width:76px}
+.chip-lv{display:flex;align-items:baseline;justify-content:space-between;gap:4px;line-height:1}
+.chip-lv b{font:800 12px 'Outfit',sans-serif;padding:2px 5px;border-radius:6px;background:#d5eb86;color:#173d39}
+.chip-lv small{font:800 8px 'Outfit',sans-serif;letter-spacing:.6px;color:var(--goal,#cfe0a6)}
+.chip-order .order-line .icon{color:var(--goal,#cfe0a6)}
+.chip-order .order-meter i{background:var(--goal,var(--player))}
+.order-summary>.icon{color:var(--goal,#cfe0a6)}.order-summary .eyebrow{color:var(--goal,#9fbc9f)}
+.order-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 14px 14px;border-radius:16px;border:2px solid color-mix(in srgb,var(--goal),transparent 40%);background:color-mix(in srgb,var(--goal),transparent 88%);color:#f1f0d7;cursor:pointer;transition:transform .14s,background .14s}
+.order-option:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--goal),transparent 78%)}
+.order-option .order-icon .icon{width:30px;height:30px;color:var(--goal)}
+.order-option b{font:800 13px 'Outfit',sans-serif;letter-spacing:1.5px;color:var(--goal)}
+.order-option strong{font:800 30px 'Outfit',sans-serif;line-height:1}
+.order-option>span:not(.order-icon){font-size:12px;color:#c7d8bc;text-align:center}
+.order-option small{font-size:11px;color:#9fbc9f}
+@media(max-width:700px){.chip-order{width:auto}.chip-lv small{display:none}}
+
+/* v0.42: special readiness on every chip (replaces the side turn panel) */
+.chip-special{display:inline-flex;align-items:center;gap:1px;opacity:.45}.chip-special .icon{width:13px!important;height:13px!important}.chip-special small{font-size:9px}.chip-special.is-ready{opacity:1;color:#f5ff9c;filter:drop-shadow(0 0 4px #f5ff9c88)}
+/* v0.42: corner HUD. One player card per screen corner; chapter, event and tide stay in a slim strip at the top centre. */
+@media(min-width:701px){
+ .fullscreen-game .table-bar{left:0;right:0;transform:none;max-width:none;justify-content:center;pointer-events:none;top:84px}
+ .fullscreen-game .table-bar>*{pointer-events:auto}
+ .fullscreen-game .player-chips{display:contents}
+ .fullscreen-game .player-chip{position:fixed;z-index:11;width:238px;flex:none}
+ .fullscreen-game .player-chip[data-chip="1"]{top:84px;left:16px}
+ .fullscreen-game .player-chip[data-chip="2"]{top:84px;right:16px}
+ .fullscreen-game .player-chip[data-chip="3"]{bottom:16px;right:16px}
+ .fullscreen-game .player-chip[data-chip="0"]{bottom:16px;left:16px}
+ .fullscreen-game .bar-chapter{flex-direction:row;gap:8px;padding:4px 12px}
+ .fullscreen-game .bar-chapter b{font-size:18px}
+ .fullscreen-game .bar-status{flex-direction:row;width:auto;gap:8px}
+ .fullscreen-game .status-chip{max-width:200px}
+ .fullscreen-game .activity{top:170px}
+ .fullscreen-game .world-legend{bottom:140px}
+}
+@media(min-width:701px) and (max-width:1100px){.fullscreen-game .table-bar{top:76px}.fullscreen-game .player-chip[data-chip="1"],.fullscreen-game .player-chip[data-chip="2"]{top:128px}.fullscreen-game .player-chip{width:210px}.fullscreen-game .bar-status{display:flex}.fullscreen-game .activity{top:214px}}
+/* v0.43: the sea fills the whole screen; the board itself stays below the top HUD. */
+@media(min-width:701px){.fullscreen-game .scenic-board .world-board{top:118px;height:calc(100% - 118px);overflow:visible}}
+/* v0.43: big corner player cards, one look per character */
+.chip-motif{display:none}.chip-hp small{display:none}
+@media(min-width:701px){
+ .fullscreen-game .player-chip{width:300px;display:grid;grid-template-columns:68px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:9px;padding:12px 14px 12px 12px;border-radius:18px;overflow:hidden;align-items:center;
+  --tint:color-mix(in srgb,var(--player) 46%,#12352f);background:var(--pattern,none),linear-gradient(140deg,var(--tint) 0%,#143a35f2 62%,#10302cf2 100%);border:1.5px solid color-mix(in srgb,var(--player) 55%,transparent);box-shadow:0 8px 28px #0a2b3240}
+ .fullscreen-game .player-chip.active{border-color:var(--player);box-shadow:0 0 0 2px var(--player),0 0 26px color-mix(in srgb,var(--player) 55%,transparent),0 8px 28px #0a2b3240;background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 48%,#12352f) 0%,#16403af2 62%,#10302cf2 100%)}
+ .fullscreen-game .chip-avatar{width:68px;height:68px;grid-row:1;grid-column:1;border:3px solid #fff8e0;box-shadow:0 4px 12px #0a2b3255}
+ .fullscreen-game .chip-avatar .portrait{width:68px;height:76px;margin-bottom:-8px}
+ .fullscreen-game .chip-avatar .turn-indicator{width:14px;height:14px;right:2px;top:2px}
+ .fullscreen-game .chip-main{grid-row:1;grid-column:2;position:relative;z-index:1}
+ .fullscreen-game .chip-name b{font-size:21px;font-weight:700;color:#fffbea}
+ .fullscreen-game .chip-name small{font-size:10px;padding:2px 7px}
+ .fullscreen-game .chip-stats{gap:12px;margin-top:6px;font-size:16px;font-weight:700}
+ .fullscreen-game .chip-stats .icon{width:16px;height:16px;color:var(--player)}
+ .fullscreen-game .chip-hp small{display:inline;font-size:11px;opacity:.6;font-weight:600}
+ .fullscreen-game .chip-special .icon{width:17px!important;height:17px!important}.fullscreen-game .chip-special small{font-size:11px}
+ .fullscreen-game .chip-order{grid-row:2;grid-column:1/-1;width:auto;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 7px;column-gap:10px;row-gap:5px;align-items:center;padding:8px 10px;border-radius:12px;background:#0b26238c;position:relative;z-index:1}
+ .fullscreen-game .chip-lv{display:contents}
+ .fullscreen-game .chip-lv b{grid-row:1;grid-column:1;font:800 13px/1 "Outfit",sans-serif;padding:4px 8px;border-radius:7px;background:var(--player);color:#17322c;letter-spacing:.5px}
+ .fullscreen-game .chip-lv small{grid-row:1;grid-column:2;font-size:11px!important;font-weight:800;letter-spacing:1.2px;color:var(--goal,#cfe0a6);display:block!important}
+ .fullscreen-game .order-line{grid-row:1;grid-column:3;font-size:15px;gap:5px}
+ .fullscreen-game .order-line .icon{width:16px;height:16px;color:var(--goal,#cfe0a6)}
+ .fullscreen-game .order-meter{grid-row:2;grid-column:1/-1;height:7px;border-radius:4px}
+ .fullscreen-game .order-meter i{background:var(--goal,var(--player))}
+ .fullscreen-game .chip-motif{display:block;position:absolute;right:-14px;top:-16px;width:92px;height:92px;opacity:.13;transform:rotate(-14deg);color:var(--player);pointer-events:none}
+ .fullscreen-game .chip-motif .icon{width:100%;height:100%;stroke-width:1.4}
+ .fullscreen-game .player-chip[data-chip="1"],.fullscreen-game .player-chip[data-chip="2"]{top:80px}
+ /* each character's own card pattern */
+ .fullscreen-game .theme-bia{--pattern:radial-gradient(circle at 8px 8px,#d3ec8326 2.5px,transparent 3px) 0 0/16px 16px}
+ .fullscreen-game .theme-zeca{--pattern:repeating-linear-gradient(135deg,#f5b7811c 0 8px,transparent 8px 18px)}
+ .fullscreen-game .theme-luma{--pattern:radial-gradient(circle at 50% 100%,transparent 9px,#9ddbd824 10px 11.5px,transparent 12.5px) 0 0/24px 12px}
+ .fullscreen-game .theme-duda{--pattern:linear-gradient(135deg,#f3a8b722 25%,transparent 25%) -10px 0/20px 20px,linear-gradient(225deg,#f3a8b722 25%,transparent 25%) -10px 0/20px 20px}
+ .fullscreen-game .theme-tito{--pattern:radial-gradient(circle at 20% 30%,#fff6 0.8px,transparent 1.5px) 0 0/34px 30px,radial-gradient(circle at 70% 70%,#c3b2e566 1px,transparent 2px) 0 0/26px 22px}
+}
+@media(min-width:701px) and (max-width:1100px){.fullscreen-game .player-chip{width:270px}.fullscreen-game .player-chip[data-chip="1"],.fullscreen-game .player-chip[data-chip="2"]{top:124px}}
+@media(min-width:701px) and (max-height:700px){.fullscreen-game .player-chip{row-gap:6px;padding:9px 12px 9px 9px;grid-template-columns:54px 1fr}.fullscreen-game .chip-avatar{width:54px;height:54px}.fullscreen-game .chip-avatar .portrait{width:54px;height:60px;margin-bottom:-6px}}
+/* v0.46: game-styled tooltips (replace native title bubbles) */
+.game-tip{position:fixed;left:0;top:0;z-index:1000;max-width:280px;padding:9px 12px;border-radius:11px;background:linear-gradient(150deg,#21493ff7,#163a35f7);border:1.5px solid #d5eb86aa;color:#f1f6dc;font:600 12.5px/1.45 "DM Sans",sans-serif;box-shadow:0 10px 30px #06201f66,0 0 0 4px #d5eb8614;pointer-events:none;opacity:0;transition:opacity .14s ease,margin .14s ease;margin-top:4px}
+.game-tip.is-on{opacity:1;margin-top:0}
+.game-tip::after{content:"";position:absolute;left:var(--arrow,50%);bottom:-7px;width:12px;height:12px;margin-left:-6px;background:#173b36;border-right:1.5px solid #d5eb86aa;border-bottom:1.5px solid #d5eb86aa;transform:rotate(45deg)}
+.game-tip.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+@media(prefers-reduced-motion:reduce){.game-tip{transition:none}}
+.played-card.is-settled{animation:none}
+/* v0.48: player number badge (turn order) */
+.chip-num{position:absolute;left:2px;top:2px;z-index:2;font:900 9px/1 "Outfit",sans-serif;padding:2px 4px;border-radius:5px;background:var(--player);color:#17322c;box-shadow:0 0 0 1.5px #fff8e0}
+@media(min-width:701px){.fullscreen-game .chip-num{left:6px;top:6px;font-size:13px;padding:4px 7px 3px;border-radius:9px;letter-spacing:.5px;box-shadow:0 0 0 2.5px #fff8e0,0 3px 8px #0a2b3266;transform:rotate(-6deg)}}
+/* v0.53: the open log scrolls on its own */
+.fullscreen-game .activity.is-open{display:flex;flex-direction:column}.fullscreen-game .activity .log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;mask-image:linear-gradient(transparent,#000 14%)}

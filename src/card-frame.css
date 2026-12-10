@@ -1,0 +1,89 @@
+/* Real cards: every card you hold or pick is a portrait 5:7 card. The frame takes the card's
+   type colour, a gold star with the cost inside sits on the top-left corner, then a name banner, an art window,
+   a type line with the level, a rules box and a footer that says what a click does.
+   Sizes follow the card's own width (container units), so one face works from the dock to the reveal. */
+#app .game-card.tcg-card,#app .spotlight-card.tcg-card{
+ --frame-lo:color-mix(in srgb,var(--card),#2d4a4f 30%);
+ position:relative;display:flex;flex-direction:column;flex:none;box-sizing:border-box;
+ width:100%;min-width:0;max-width:none;height:auto;min-height:0;aspect-ratio:5/7;margin:0;padding:6px;gap:0;
+ container-type:inline-size;
+ border:2px solid var(--frame-lo);border-radius:14px;overflow:visible;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--card),#fff 35%) 0%,var(--card) 45%,color-mix(in srgb,var(--card),#2d4a4f 12%) 100%);
+ color:var(--ink,#2d4a4f);text-align:left;white-space:normal;font-family:"DM Sans",sans-serif;
+ box-shadow:inset 0 0 0 2px #ffffff70,0 3px 0 var(--frame-lo),0 10px 22px #2d4a4f40;
+ filter:none;transform:none;transition:transform .14s,box-shadow .14s,filter .2s}
+.tcg-card .tc-face{display:flex;flex-direction:column;flex:1;min-height:0;border-radius:8px;background:var(--sand-hi,#f8e8cf);box-shadow:inset 0 0 0 1.5px #2d4a4f30;overflow:hidden}
+.tcg-card .tc-name{display:flex;align-items:center;min-height:max(24px,15cqw);padding:3px 6px 2px max(26px,19cqw)}
+.tcg-card .tc-name h3{margin:0;font:800 clamp(11px,8.2cqw,21px)/1.05 "Outfit",sans-serif;letter-spacing:-.2px;color:var(--ink,#2d4a4f)}
+.tcg-card .tc-cost{position:absolute;z-index:2;left:-9px;top:-10px;display:grid;place-items:center;width:max(34px,24cqw);height:max(34px,24cqw);color:#5b3f0b;line-height:1}
+.tcg-card .tc-star{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 0 #b8862299) drop-shadow(0 3px 5px #2d4a4f40)}
+.tcg-card .tc-star polygon{fill:#f5c84a;stroke:#fffaf0;stroke-width:1.5;stroke-linejoin:round}
+.tcg-card .tc-cost b{position:relative;margin-top:12%;font:900 clamp(12px,8.4cqw,21px)/1 "Outfit",sans-serif;letter-spacing:-.5px}
+.tcg-card .tc-art{display:block;margin:0 5px;border-radius:5px;overflow:hidden;background:var(--card);border:1.5px solid #2d4a4f3a;aspect-ratio:2/1}
+.tcg-card .tc-art .card-illustration{display:block;width:100%;height:100%}
+.tcg-card .tc-type{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 5px 0;padding:2px 6px;border-radius:4px;background:var(--card);box-shadow:inset 0 -2px 0 #2d4a4f1c;font:800 clamp(7px,4.6cqw,10.5px)/1.5 "Outfit",sans-serif;letter-spacing:.8px}
+.tcg-card .tc-type b{padding:0 5px;border-radius:6px;background:#ffffffb0;font-weight:900}
+.tcg-card .tc-text{display:block;flex:1 1 auto;margin:4px 5px 0;padding:5px 6px;border-radius:4px;background:#fffdf6;border:1px solid #2d4a4f1a}
+#app .tcg-card .tc-text p{margin:0;font-size:clamp(9px,6cqw,14px);line-height:1.35;color:var(--ink-soft,#56716f)}
+.tcg-card .tc-foot{display:block;margin:4px 5px 5px;padding:3px 4px;border-radius:5px;text-align:center;font:800 clamp(7px,4.4cqw,10px)/1.4 "Outfit",sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft,#56716f);border:1.5px dashed #2d4a4f2e}
+/* Playable: the frame glows and the footer becomes the button. */
+#app .game-card.tcg-card.playable,#app button.spotlight-card.tcg-card{cursor:pointer;box-shadow:inset 0 0 0 2px #ffffff70,0 3px 0 var(--frame-lo),0 0 0 3px var(--coral,#f6ae9b),0 12px 26px #2d4a4f4d}
+#app .game-card.tcg-card.playable .tc-foot,#app button.spotlight-card.tcg-card .tc-foot{border:0;background:var(--coral,#f6ae9b);color:var(--ink,#2d4a4f);box-shadow:inset 0 -2px 0 var(--coral-lo,#e48c76)}
+#app .game-card.tcg-card.playable:hover,#app button.spotlight-card.tcg-card:hover{transform:translateY(-6px) rotate(-1deg);background:linear-gradient(155deg,color-mix(in srgb,var(--card),#fff 35%) 0%,var(--card) 45%,color-mix(in srgb,var(--card),#2d4a4f 12%) 100%);border-color:var(--frame-lo)}
+#app .game-card.tcg-card:not(.playable){filter:saturate(.55) brightness(.97);cursor:default}
+#app .spotlight-card.tcg-card.is-selected{transform:translateY(-6px);box-shadow:inset 0 0 0 2px #ffffff70,0 3px 0 var(--frame-lo),0 0 0 4px var(--coral-deep,#c96a55),0 14px 28px #2d4a4f55}
+#app .spotlight-card.tcg-card.is-selected .tc-foot{background:var(--coral-deep,#c96a55);color:#fff}
+#app .tcg-card:focus-visible{outline:3px solid var(--coral-deep,#c96a55);outline-offset:4px}
+/* Where each card sits */
+#app .card-reveal-face{width:min(240px,100%)}
+#app .bb-card-grid .spotlight-card.tcg-card{width:200px}
+#app .discard-card-grid{grid-template-columns:repeat(auto-fit,minmax(150px,190px));justify-content:center;padding:10px 8px 8px}
+#app .choice-hand{grid-template-columns:repeat(3,minmax(0,180px));justify-content:center;gap:14px;padding:8px 4px 4px}
+#app.fullscreen-game .choice-hand .game-card.tcg-card{width:100%}
+/* The dock along the bottom is your hand: smaller cards, a little fanned. */
+#app.fullscreen-game .hand:has(.tcg-card){align-items:flex-end;justify-content:center;gap:10px;max-height:none;overflow:visible;padding:8px 4px 4px}
+#app.fullscreen-game .hand .game-card.tcg-card{width:138px;flex:0 0 138px}
+#app.fullscreen-game .hand .tcg-card:nth-child(1):nth-last-child(3){transform:rotate(-4deg) translateY(6px)}
+#app.fullscreen-game .hand .tcg-card:nth-child(3):nth-last-child(1){transform:rotate(4deg) translateY(6px)}
+#app.fullscreen-game .hand .tcg-card.playable:hover{transform:translateY(-10px) rotate(0)}
+@media(max-height:820px) and (min-width:701px){#app.fullscreen-game .hand .game-card.tcg-card{width:116px;flex-basis:116px}#app.fullscreen-game .hand .tc-text{display:none}#app.fullscreen-game .hand .tcg-card{aspect-ratio:5/6}}
+@media(max-width:700px){
+ #app .bb-card-grid .spotlight-card.tcg-card{width:150px}
+ #app .card-reveal-face{width:min(210px,100%)}
+ #app .discard-card-grid{grid-template-columns:repeat(2,minmax(0,160px))}
+ #app .choice-hand{grid-template-columns:repeat(2,minmax(0,160px));gap:12px}
+ #app.fullscreen-game .hand:has(.tcg-card){justify-content:center;overflow-x:auto;padding:8px 6px 2px}
+ #app.fullscreen-game .hand .game-card.tcg-card{width:92px;flex-basis:92px;aspect-ratio:5/6}
+ #app.fullscreen-game .hand .tc-text,#app.fullscreen-game .hand .tc-type{display:none}
+}
+/* Card preview (v0.90): hovering (or holding, on touch) a card from your hand shows it big in the middle. */
+#app .card-preview{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px;pointer-events:none;background:#2d4a4f59;opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+#app .card-preview.is-on{opacity:1;visibility:visible;transition:opacity .16s}
+#app .card-preview .card-preview-face{width:min(340px,86vw,calc((100dvh - 48px)*5/7));cursor:default;transform:scale(.92);transition:transform .18s cubic-bezier(.2,1.3,.4,1);box-shadow:inset 0 0 0 2px #ffffff70,0 4px 0 var(--frame-lo),0 30px 70px #12302f8c}
+#app .card-preview.is-on .card-preview-face{transform:none}
+#app .card-preview .tc-name h3{font-size:clamp(17px,8.4cqw,30px)}
+#app .card-preview .tc-type{font-size:clamp(10px,4.4cqw,14px)}
+#app .card-preview .tc-text{padding:8px 10px}
+#app .card-preview .tc-text p{font-size:clamp(14px,6cqw,20px);line-height:1.4}
+#app .card-preview .tc-foot{font-size:clamp(10px,4cqw,13px)}
+#app .hand .tcg-card,#app .choice-hand .tcg-card,#app .bb-card-grid .tcg-card,#app .discard-card-grid .tcg-card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* A rival's card (v0.91): who played it, then the card. */
+#app .card-preview.is-played{align-content:center;gap:14px;background:#2d4a4f40}
+#app .card-preview.is-played .card-preview-face{width:min(300px,78vw,calc((100dvh - 150px)*5/7))}
+#app .played-by{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--sand-hi,#f8e8cf);border:2px solid var(--player);box-shadow:inset 0 -3px 0 var(--sand-lo,#e6cfa6),0 8px 20px #2d4a4f40;color:var(--ink,#2d4a4f);transform:translateY(-8px);opacity:0;transition:transform .2s,opacity .2s}
+#app .card-preview.is-on .played-by{transform:none;opacity:1}
+#app .played-face{width:42px;height:42px;border-radius:50%;overflow:hidden;background:var(--player);display:grid;place-items:end center}
+#app .played-face .portrait{width:42px;height:48px}
+#app .played-by small{display:block;font:800 10px "Outfit",sans-serif;letter-spacing:1.4px;color:var(--ink-soft,#56716f)}
+#app .played-by b{font:800 20px/1.1 "Outfit",sans-serif}
+/* Board banners sit just under the chapter and event chips at the top (v0.91). */
+#app.fullscreen-game .board-feedback{position:fixed;top:calc(var(--bar-bottom,120px) + 10px);bottom:auto;left:50%;transform:translateX(-50%);z-index:11}
+@media(prefers-reduced-motion:reduce){#app .tcg-card{transition:none}#app .played-by{transition:none}#app .card-preview,#app .card-preview .card-preview-face{transition:none;transform:none}}
+@media(max-height:450px) and (min-width:600px){
+ #app .card-backdrop .discard-card-grid{overflow-x:auto;align-items:flex-start}
+ #app .card-backdrop .discard-card-grid .spotlight-card.tcg-card{width:136px;flex:0 0 136px}
+ #app .bb-card-grid .spotlight-card.tcg-card{width:136px}
+ #app .card-reveal-face{width:150px}
+ #app .choice-hand{grid-template-columns:repeat(3,minmax(0,136px))}
+ #app .choice-dialog:has(.choice-hand){overflow-y:auto}
+}

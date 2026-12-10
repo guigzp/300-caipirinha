@@ -1,0 +1,88 @@
+/* Mini-games (v0.92, everyone plays since v0.93): the mini-game layer (its own root, above the HUD) and its five skill games. */
+.minigame-interface[hidden]{display:none}
+.mg-layer{position:fixed;inset:0;z-index:26;display:grid;place-items:center;padding:16px;background:#103a3973;backdrop-filter:blur(3px);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mg-panel{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:0 18px 18px;border:3px solid var(--sea-lo);border-radius:24px;background:linear-gradient(180deg,var(--sea-hi),var(--sea));box-shadow:0 6px 0 var(--sea-lo),0 28px 60px #0b3a4a55;color:var(--ink);text-align:center;animation:choice-enter .22s ease-out}
+.mg-panel>.eyebrow{display:block;margin:0 -18px 12px;padding:10px 18px;background:var(--sea-lo);border-bottom:3px solid var(--sea-deep);font:800 11px 'Outfit',sans-serif;letter-spacing:2.2px;color:var(--ink)}
+.mg-panel h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font:800 28px/1.1 'Outfit',sans-serif;color:var(--ink)}.mg-panel h2 .icon{width:28px;height:28px}
+.mg-rules{margin:0 auto 12px;max-width:400px;font-size:13.5px;line-height:1.5;color:var(--ink-soft);font-weight:600}
+/* intro: who landed, the prizes and the rivals */
+.mg-who{margin:0 0 6px;font:800 14px 'Outfit',sans-serif;color:var(--ink)}
+.mg-prizes{list-style:none;display:flex;justify-content:center;gap:8px;margin:0 0 12px;padding:0}
+.mg-prizes li{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#f7d86a;box-shadow:inset 0 -3px 0 #0002;font:800 13px 'Outfit',sans-serif}.mg-prizes li.place-2{background:#dfe6ea}
+.mg-face{display:inline-grid;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;background:var(--player);place-items:end center}.mg-face .portrait{width:28px;height:31px}
+.mg-rivals{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;padding:0}
+.mg-rivals li{display:flex;align-items:center;gap:5px;min-width:0;padding:5px 7px;border-radius:12px;background:#ffffff8c;font-size:12px}
+.mg-rivals b{font:800 12px 'Outfit',sans-serif;overflow:hidden;text-overflow:ellipsis}.mg-rivals .mg-live{margin-left:auto;font:800 13px 'Outfit',sans-serif;white-space:nowrap}
+.mg-stage+.mg-rivals{margin-bottom:0}
+.mg-start{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 18px 'Outfit',sans-serif;border:2px solid var(--coral-lo);border-radius:18px;background:linear-gradient(var(--coral-hi),var(--coral));box-shadow:inset 0 -5px 0 var(--coral-lo);color:var(--ink);cursor:pointer}
+.mg-start .icon{width:20px;height:20px}.mg-start:focus-visible{outline:3px solid #edfca8;outline-offset:3px}
+.mg-hud{margin:0 0 10px;padding:6px 12px;border-radius:999px;background:#ffffffa6;font:800 15px 'Outfit',sans-serif;display:inline-block;min-width:60%}
+.mg-stage{display:grid;place-items:center}
+.mg-stage button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* Gone Fishing */
+.fx-sea{position:relative;width:100%;height:240px;border-radius:18px;overflow:hidden;cursor:pointer;background:linear-gradient(#bfe9f5 0 38%,#58b4d4 38% 100%);box-shadow:inset 0 -6px 0 #3d95b6}
+.fx-sea::before{content:"";position:absolute;left:0;right:0;top:36%;height:10px;background:repeating-linear-gradient(90deg,#ffffff99 0 14px,transparent 14px 28px);animation:fx-waves 3s linear infinite}
+.fx-line{position:absolute;left:50%;top:0;height:44%;border-left:2px solid #2d4a4f88}
+.fx-bobber{position:absolute;left:50%;top:38%;width:30px;height:38px;margin:-19px 0 0 -15px;transition:transform .12s}
+.fx-bobber i{display:block;width:30px;height:30px;border-radius:50%;background:linear-gradient(#ff6b57 0 50%,#fff 50%);border:3px solid var(--ink)}
+.fx-alert{position:absolute;left:50%;top:10%;translate:-50% 0;font:900 46px 'Outfit',sans-serif;color:#ff6b57;opacity:0;text-shadow:0 3px 0 #fff}
+.fx-msg{position:absolute;left:0;right:0;bottom:14px;margin:0;font:800 17px 'Outfit',sans-serif;color:#fff;text-shadow:0 2px 0 #2d4a4f66}
+.fx-sea.is-nibble .fx-bobber{animation:fx-nibble .35s ease-in-out}
+.fx-sea.is-bite .fx-bobber{transform:translateY(22px) scale(.85)}.fx-sea.is-bite .fx-alert{opacity:1;animation:fx-pop .2s ease-out}
+.fx-sea.is-caught .fx-bobber{transform:translateY(-40px) rotate(-20deg)}.fx-sea.is-gone .fx-bobber{opacity:.45}
+@keyframes fx-nibble{0%,100%{transform:none}30%{transform:translateY(7px)}60%{transform:translateY(-2px)}}
+@keyframes fx-pop{from{scale:.4}to{scale:1}}
+@keyframes fx-waves{to{background-position:28px 0}}
+
+/* Crab Bonk */
+.cb-sand{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(330px,100%);padding:12px;border-radius:20px;background:var(--sand);box-shadow:inset 0 -5px 0 var(--sand-lo)}
+.cb-hole{position:relative;aspect-ratio:1.15;border:0;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#9c7442 0 45%,var(--sand-lo) 46% 70%,transparent 71%);cursor:pointer;overflow:hidden;padding:0}
+.cb-pop{position:absolute;inset:8% 15% 22%;display:grid;place-items:center;border-radius:50% 50% 40% 40%;translate:0 150%;transition:translate .12s ease-out;pointer-events:none}
+.cb-pop .icon{width:70%;height:70%;stroke-width:2}
+.cb-hole.is-up .cb-pop{translate:0 0}.cb-hole.is-crab .cb-pop{background:#ee7b67;color:#5a1f12}.cb-hole.is-jelly .cb-pop{background:#d9c4ee;color:#5b3d86}
+.cb-hole.is-hit .cb-pop{scale:.7;filter:brightness(1.3)}
+
+/* Shell Match */
+.sm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(360px,100%)}
+.sm-card{position:relative;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:400px}
+.sm-card>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;transition:transform .25s;box-shadow:inset 0 -4px 0 #0002}
+.sm-card .icon{width:58%;height:58%}
+.sm-back{background:linear-gradient(var(--coral-hi),var(--coral));color:var(--coral-deep)}
+.sm-face{background:var(--sand-hi);color:var(--ink);transform:rotateY(180deg)}
+.sm-card.is-open .sm-back{transform:rotateY(180deg)}.sm-card.is-open .sm-face{transform:rotateY(0)}
+.sm-card.is-found .sm-face{background:#bfe8a0}
+
+/* Sandcastle Slide */
+.ss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(270px,100%);padding:8px;border-radius:18px;background:var(--sand-lo)}
+.ss-tile,.ss-gap{aspect-ratio:1;border-radius:12px}
+.ss-tile{border:0;cursor:pointer;font:900 30px 'Outfit',sans-serif;color:var(--ink);background:linear-gradient(hsl(calc(30 + var(--y)*12) 85% calc(78% - var(--x)*4%)),hsl(calc(38 + var(--y)*12) 70% calc(66% - var(--x)*4%)));box-shadow:inset 0 -5px 0 #0002;opacity:.82}
+.ss-tile.can-move{opacity:1;box-shadow:inset 0 -5px 0 #0002,0 0 0 3px #fff8}
+.ss-gap{background:#0000001a}
+.ss-grid.is-solved .ss-tile{opacity:1;background:#bfe8a0}
+
+/* Lime Squeeze */
+.lq-bar{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.lq-glass{position:relative;width:110px;height:180px;border:4px solid #fff;border-top:0;border-radius:6px 6px 22px 22px;background:#ffffff40;overflow:hidden;box-shadow:0 6px 14px #2d4a4f33}
+.lq-juice{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#d5f07a,#9fd34a)}
+.lq-line{position:absolute;left:-4px;right:-4px;height:0;border-top:3px dashed var(--coral-deep)}
+.lq-msg{margin:0;min-height:20px;font:800 15px 'Outfit',sans-serif}
+.lq-pour{width:min(260px,100%);min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #7aa33a;border-radius:18px;background:linear-gradient(#e8f58d,#bfdc4f);box-shadow:inset 0 -5px 0 #8fb43a;font:800 18px 'Outfit',sans-serif;color:var(--ink);cursor:pointer;touch-action:none}
+.lq-pour .icon{width:22px;height:22px}.lq-pour.is-down{translate:0 3px;box-shadow:inset 0 -2px 0 #8fb43a}
+
+/* result window (inside the choice dialog) */
+.fullscreen-game .choice-dialog.phase-minigame{--rib:var(--sea-lo);--rib-lo:var(--sea-deep)}
+.mg-board{list-style:none;display:flex;flex-direction:column;gap:6px;margin:4px 0 16px;padding:0;text-align:left}
+.mg-board li{display:grid;grid-template-columns:22px 28px minmax(54px,auto) 1fr auto 44px;align-items:center;gap:8px;padding:7px 10px;border-radius:14px;background:#ffffff8c;animation:choice-enter .3s ease-out both;animation-delay:var(--d)}
+.mg-board li.place-1{background:#f7d86a}.mg-board li.is-you{outline:3px solid var(--coral-lo)}
+.mg-board em{font:900 18px 'Outfit',sans-serif;font-style:normal;text-align:center}.mg-board b{font:800 14px 'Outfit',sans-serif}
+.mg-bar{height:8px;border-radius:99px;background:#2d4a4f1a;overflow:hidden}.mg-bar i{display:block;height:100%;width:var(--w);background:var(--player);border-radius:99px;animation:mg-grow .9s ease-out both;animation-delay:var(--d)}
+.mg-score{font:800 14px 'Outfit',sans-serif;white-space:nowrap}.mg-score small{font-size:10px;opacity:.7}
+.mg-board strong{font:800 15px 'Outfit',sans-serif;text-align:right}
+@keyframes mg-grow{from{width:0}}
+.spectator-layer{pointer-events:none}
+.how-details .mg-rules{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5;text-align:left;max-width:none}.how-details .mg-rules li{margin:4px 0}
+
+@media(max-width:700px){.mg-board li{grid-template-columns:18px 26px auto 1fr auto 38px;gap:6px;padding:6px 8px}.mg-board .mg-score small{display:none}.mg-rivals li{padding:4px 5px}.mg-rivals .mg-face{display:none}.mg-layer{padding:10px}.mg-panel{padding:0 12px 14px}.mg-panel h2{font-size:24px}.mg-rules{font-size:12.5px}.fx-sea{height:210px}}
+@media(max-height:650px){.mg-panel h2{font-size:22px;margin-bottom:6px}.mg-rules{margin-bottom:8px}.fx-sea{height:170px}.lq-glass{height:130px}.cb-sand,.sm-grid{width:min(280px,100%)}}
+@media(prefers-reduced-motion:reduce){.mg-board li,.mg-bar i{animation:none}.fx-sea::before,.fx-sea.is-nibble .fx-bobber{animation:none}.sm-card>span,.cb-pop{transition:none}}

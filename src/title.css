@@ -1,0 +1,121 @@
+/* v0.84 title screen: a pastel beach scene (sky, sun, sea band, sand) with the logo up top, the five
+   characters along the waterline and the menu card on the sand. Same sea glass, coral and sand as the Lobby. */
+#app .title-backdrop.title-backdrop{position:fixed;inset:0;z-index:30;padding:0;display:block;overflow:auto;background:linear-gradient(180deg,#e3f5ef 0,#fdf5e7 44%,var(--sand-hi) 100%)}
+/* While the rules are open over the title, the title drops below them (rules backdrops sit at z-index 20). */
+#app .title-backdrop[inert]{z-index:19}
+.title-screen{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;color:var(--ink);overflow:clip}
+.title-screen button{font-family:"Outfit",sans-serif;cursor:pointer}
+.title-screen button:focus-visible{outline:3px solid var(--coral-deep);outline-offset:3px}
+
+/* sky */
+.ts-sky{position:absolute;inset:0 0 auto;height:320px;pointer-events:none}
+.ts-sun{position:absolute;left:calc(50% + 230px);top:34px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff6dc 0 52%,var(--coral-hi) 53% 100%);box-shadow:0 0 0 18px #fcd0c355,0 0 0 40px #fcd0c322}
+.ts-cloud{position:absolute;height:26px;border-radius:20px;background:#fffdf6;box-shadow:22px -12px 0 4px #fffdf6,48px 0 0 0 #fffdf6;opacity:.9;animation:ts-drift 26s ease-in-out infinite alternate}
+.ts-cloud.is-a{left:calc(50% - 400px);top:70px;width:70px}
+.ts-cloud.is-b{left:calc(50% + 120px);top:168px;width:52px;transform:scale(.8);animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes ts-drift{to{translate:40px 0}}
+
+/* logo */
+.ts-head{position:relative;display:flex;flex-direction:column;align-items:center;padding:44px 20px 0}
+.ts-logo{display:flex;align-items:center;gap:18px}
+.ts-slice{flex:none;width:118px;height:118px;border-radius:50%;border:9px solid #9fd36b;background:radial-gradient(circle,#f7fbe0 0 12px,transparent 13px),repeating-conic-gradient(#d5eb86 0 32deg,#f7fbe0 32deg 36deg);box-shadow:0 0 0 4px #f7fbe0 inset,0 7px 0 #2d4a4f22;animation:ts-spin 40s linear infinite}
+@keyframes ts-spin{to{rotate:360deg}}
+.ts-logo h1{margin:0;display:flex;flex-direction:column;line-height:.86;text-transform:uppercase;font-family:"Outfit",sans-serif}
+#app .ts-logo h1>span{display:block;border:0;padding:0;margin-left:0}
+.ts-300{font-weight:900;font-size:96px;letter-spacing:1px;color:var(--coral);-webkit-text-stroke:3px var(--coral-deep);paint-order:stroke fill;text-shadow:0 6px 0 var(--coral-deep)}
+.ts-300 i{font-style:normal;font-size:.62em;margin-left:2px;vertical-align:.38em}
+.ts-name{font-weight:900;font-size:40px;letter-spacing:7px;color:var(--ink);margin-top:8px}
+.ts-tagline{margin:14px 0 0;padding:5px 16px;border-radius:999px;background:#fffdf6cc;font:700 15px "Outfit",sans-serif;letter-spacing:.6px;color:var(--ink-soft)}
+
+/* the sea band with everyone standing on the shore */
+.ts-shore{position:relative;align-self:stretch;margin-top:26px;height:150px;
+ background-color:var(--sea);background-image:radial-gradient(circle at 50% 0,transparent 11px,var(--sea-hi) 12px 15px,transparent 16px),radial-gradient(circle at 50% 0,transparent 11px,#ffffff40 12px 15px,transparent 16px);background-size:44px 22px,44px 22px;background-position:0 0,22px 11px;box-shadow:inset 0 5px 0 var(--sea-lo)}
+.ts-shore::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:46px;background:var(--sand-hi);border-top:5px solid #fffdf6;border-radius:50% 50% 0 0/22px 22px 0 0}
+.ts-lineup{position:absolute;z-index:1;left:50%;bottom:10px;translate:-50% 0;display:flex;align-items:flex-end;gap:26px}
+.ts-pal{position:relative;display:grid;place-items:end center;width:78px}
+.ts-pal svg.figure{position:relative;width:78px;height:117px;filter:drop-shadow(0 5px 4px #2d4a4f33);animation:ts-hop 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * -.52s)}
+.ts-pal:nth-child(odd) svg.figure{transform:scaleX(-1)}
+.ts-shadow{position:absolute;bottom:-3px;width:62px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--player),#2d4a4f 30%);opacity:.35}
+@keyframes ts-hop{0%,100%{translate:0 0}50%{translate:0 -6px}}
+
+/* sand with the menu */
+.ts-sand{position:relative;z-index:1;flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;padding:18px 20px 14px;background:var(--sand-hi)}
+.ts-card{width:min(440px,100%);margin-block:auto;padding:18px;border-radius:22px;background:#fffdf6;border:3px solid var(--sand-lo);box-shadow:0 6px 0 var(--sand-lo)}
+.ts-menu{display:flex;flex-direction:column;gap:12px}
+.ts-play,.ts-online{display:flex;align-items:center;gap:14px;width:100%;padding:14px 20px;border-radius:18px;text-align:left}
+.ts-play>.icon,.ts-online>.icon{flex:none;width:34px;height:34px}
+.ts-play span,.ts-online span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ts-play b{font:900 26px/1 "Outfit",sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.ts-online b{font:800 20px/1.1 "Outfit",sans-serif;letter-spacing:1px;text-transform:uppercase}
+.ts-play small,.ts-online small{font:600 13px "DM Sans",sans-serif}
+#app .ts-play.primary{padding-block:18px}
+#app .ts-play.primary:not(:disabled):hover{transform:translateY(-1px)}
+.ts-online{position:relative;border:2px dashed var(--sea-lo);background:#f2faf7;color:var(--ink-soft);opacity:1}
+#app .ts-online:disabled{cursor:not-allowed;opacity:1}
+.ts-online em{margin-left:auto;flex:none;padding:4px 10px;border-radius:999px;background:var(--sea);color:var(--ink);font:900 10px "Outfit",sans-serif;font-style:normal;letter-spacing:1.2px;text-transform:uppercase;rotate:-3deg}
+.ts-minor{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ts-chip{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:14px;border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink);font:800 14px "Outfit",sans-serif;box-shadow:inset 0 -3px 0 var(--sand-lo);transition:transform .12s,background .12s}
+.ts-chip .icon{flex:none;width:19px;height:19px}
+.ts-chip:hover{background:var(--sand-hi);transform:translateY(-1px)}.ts-chip:active{transform:translateY(1px)}
+
+/* settings and credits pages */
+/* The Back button stays in view while a long panel scrolls (phones on their side). */
+.ts-panel>header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:-4px 0 8px;padding-block:6px;background:#fffdf6}
+.ts-panel h2{margin:0;font:900 26px "Outfit",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--coral-deep)}
+.ts-back{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo)}
+.ts-back svg,.lb-home svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ts-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:2px dashed var(--sand)}
+.ts-row-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--sea-hi);color:var(--ink)}
+.ts-row-icon .icon{width:20px;height:20px}
+.ts-row-text{flex:1;display:flex;flex-direction:column;min-width:0}
+.ts-row-text b{font:800 16px "Outfit",sans-serif}.ts-row-text small{font-size:12.5px;color:var(--ink-soft)}
+.ts-switch{flex:none;position:relative;width:66px;height:32px;padding:0;border-radius:999px;border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink-soft);font:900 11px "Outfit",sans-serif;letter-spacing:1px;text-transform:uppercase;transition:background .15s}
+.ts-switch span{position:absolute;inset:0;display:grid;place-items:center;padding-left:24px}
+.ts-switch::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fffdf6;box-shadow:0 2px 0 var(--sand-lo);transition:left .15s}
+.ts-switch[aria-checked="true"]{background:var(--sea);border-color:var(--sea-lo);color:var(--ink)}
+.ts-switch[aria-checked="true"] span{padding:0 24px 0 0}
+.ts-switch[aria-checked="true"]::before{left:37px;box-shadow:0 2px 0 var(--sea-lo)}
+.ts-seg{flex:none;display:flex;padding:3px;border-radius:12px;background:var(--sand);border:2px solid var(--sand-lo)}
+.ts-seg button{padding:5px 10px;border:0;border-radius:9px;background:none;color:var(--ink-soft);font:800 13px "Outfit",sans-serif}
+.ts-seg button[aria-checked="true"]{background:var(--coral);color:var(--ink);box-shadow:inset 0 -2px 0 var(--coral-lo)}
+.ts-note{margin:10px 0 0;font-size:12px;color:var(--ink-soft);text-align:center}
+.ts-credits{margin:0;display:flex;flex-direction:column}
+.ts-credits>div{padding:9px 0;border-top:2px dashed var(--sand)}
+.ts-credits dt{font:900 11px "Outfit",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--coral-deep)}
+.ts-credits dd{margin:2px 0 0;font-size:14px}
+
+.ts-foot{padding-top:16px;display:flex;gap:14px;font:700 11px "Outfit",sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);opacity:.8}
+.ts-foot span:first-child{color:var(--coral-deep)}
+
+/* the Lobby's way back to the title */
+.lb-home{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;margin-right:-4px;border-radius:50%;border:2px solid var(--coral-lo);background:#fffaf0;color:var(--coral-deep);box-shadow:inset 0 -3px 0 var(--coral-hi)}
+.lb-home:hover{background:var(--coral-hi)}
+
+@media(prefers-reduced-motion:reduce){.ts-slice,.ts-cloud,.ts-pal svg.figure{animation:none}}
+@media(max-height:820px) and (min-width:701px){.ts-head{padding-top:22px}.ts-slice{width:96px;height:96px}.ts-300{font-size:78px}.ts-name{font-size:33px}.ts-shore{margin-top:16px;height:126px}.ts-pal svg.figure{width:64px;height:96px}.ts-pal{width:64px}.ts-sun{top:18px;width:96px;height:96px}}
+@media(max-width:700px){
+ .ts-head{padding-top:30px}.ts-logo{gap:12px}
+ .ts-slice{width:72px;height:72px;border-width:6px}
+ .ts-300{font-size:62px;-webkit-text-stroke-width:2px;text-shadow:0 4px 0 var(--coral-deep)}.ts-name{font-size:26px;letter-spacing:4px;margin-top:6px}
+ .ts-tagline{font-size:13px;margin-top:10px}
+ .ts-sun{left:auto;right:-30px;top:-24px;width:110px;height:110px}
+ .ts-cloud.is-a{left:14px;top:18px;width:46px}.ts-cloud.is-b{left:auto;right:30px;top:150px}
+ .ts-shore{margin-top:16px;height:112px}.ts-shore::after{height:34px}
+ .ts-lineup{gap:4px;bottom:8px}.ts-pal{width:58px}.ts-pal svg.figure{width:58px;height:87px}.ts-shadow{width:46px;height:11px}
+ .ts-sand{padding:14px 14px 12px}.ts-card{padding:14px;border-radius:18px}
+ .ts-play b{font-size:22px}.ts-online b{font-size:17px}.ts-play,.ts-online{padding:12px 14px;gap:12px}
+ .ts-online em{position:absolute;top:-10px;right:10px}
+ .ts-minor{gap:8px}.ts-chip{flex-direction:column;gap:4px;padding:9px 4px;font-size:12.5px}
+ .ts-row{flex-wrap:wrap}.ts-seg{width:calc(100% - 48px);margin-left:48px}.ts-seg button{flex:1}
+ .ts-foot{flex-direction:column;align-items:center;gap:4px;text-align:center}
+ .lb-home{width:32px;height:32px}
+}
+/* short landscape screens (phones on their side): shrink the scene so the menu starts above the fold */
+@media(max-height:520px){
+ .ts-head{padding-top:12px}.ts-slice{width:56px;height:56px;border-width:5px}.ts-logo{gap:10px}
+ .ts-300{font-size:48px;-webkit-text-stroke-width:2px;text-shadow:0 3px 0 var(--coral-deep)}.ts-name{font-size:20px;letter-spacing:4px;margin-top:4px}
+ .ts-tagline{display:none}.ts-sun{width:80px;height:80px;top:-10px}
+ .ts-shore{margin-top:10px;height:84px}.ts-shore::after{height:28px}
+ .ts-pal,.ts-pal svg.figure{width:44px}.ts-pal svg.figure{height:66px}.ts-shadow{width:36px;height:9px}.ts-lineup{gap:14px;bottom:6px}
+ .ts-sand{padding-top:10px}
+}

@@ -1,0 +1,82 @@
+/* v0.63 deck building: the "Your deck" strip on character select and the deck builder.
+   Same three pastel colours: sea glass, coral and sand. Card headers use each card's type colour. */
+#app .cs-deck{margin-top:10px;padding:10px 14px;border-radius:14px;background:#ffffff66;border:2px solid #2d4a4f1a;color:var(--ink)}
+#app .cs-deck-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#app .cs-deck-head em{font:900 11px "Outfit",sans-serif;font-style:normal;letter-spacing:1.6px;margin-right:4px;color:var(--ink-soft)}
+.deck-type-pill{font:700 10.5px "Outfit",sans-serif;padding:2px 8px;border-radius:8px;color:var(--ink);text-transform:capitalize}
+.deck-type-pill.is-boost{background:#a9ddd3}.deck-type-pill.is-battle{background:#f6ae9b}.deck-type-pill.is-trap{background:#f1d9b4}.deck-type-pill.is-event{background:#fcd0c3}
+#app .cs-deck-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.cs-deck-chips{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.deck-chip{display:grid;place-items:center;width:28px;height:34px;border-radius:7px;background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 #2d4a4f22}
+.deck-chip .icon{width:15px;height:15px}
+#app .cs-deck-edit{display:flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:12px;background:var(--coral);color:var(--ink);font:800 13px "Outfit",sans-serif;box-shadow:inset 0 -3px 0 var(--coral-lo);cursor:pointer;white-space:nowrap}
+#app .cs-deck-edit:hover{background:var(--coral-hi)}
+#app .cs-deck-edit .icon{width:16px;height:16px}
+
+/* ---------- builder ---------- */
+#app .deck-backdrop{z-index:80}
+#app .deck-modal{width:min(1220px,96vw);height:min(860px,94vh);display:flex;flex-direction:column;padding:20px 22px;border-radius:24px;background:linear-gradient(180deg,var(--sea-hi),var(--sea));border:3px solid var(--sea-lo);box-shadow:0 6px 0 var(--sea-lo),0 30px 70px #2d4a4f55;color:var(--ink)}
+.deck-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+#app .deck-header .eyebrow{color:var(--coral-deep);font:900 11px "Outfit",sans-serif;letter-spacing:1.6px}
+#app .deck-header h2{margin:2px 0 0;font:800 30px "Outfit",sans-serif;color:var(--ink)}
+.deck-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#app .deck-tab{padding:7px 14px;border-radius:11px;border:2px solid transparent;background:#ffffff80;color:var(--ink);font:800 13px "Outfit",sans-serif;cursor:pointer}
+#app .deck-tab.is-on{background:var(--sand-hi);border-color:var(--sand-lo);box-shadow:inset 0 -3px 0 var(--sand-lo)}
+#app .deck-tab.is-boost.is-on{background:#a9ddd3;border-color:#7fc3b6}#app .deck-tab.is-battle.is-on{background:#f6ae9b;border-color:#e48c76}
+#app .deck-tab.is-trap.is-on{background:#f1d9b4;border-color:#dfc08f}#app .deck-tab.is-event.is-on{background:#fcd0c3;border-color:#e48c76}
+.deck-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr 290px;gap:16px}
+.deck-pool{overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;align-content:start;padding:4px 6px 12px 2px}
+.pool-card{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--sand-hi);border:2px solid var(--sand-lo);box-shadow:inset 0 -3px 0 var(--sand-lo),0 6px 14px #2d4a4f22}
+.pool-card.is-picked{border-color:var(--coral-lo);box-shadow:inset 0 -3px 0 var(--sand-lo),0 0 0 3px var(--coral),0 8px 18px #2d4a4f33}
+.pool-top{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:var(--card);font:800 9.5px "Outfit",sans-serif;letter-spacing:.8px}
+.pool-top b{display:flex;align-items:center;gap:3px;padding:1px 7px;border-radius:9px;background:#ffffffa6;font-size:12px}
+.pool-top .icon{width:11px;height:11px}
+.pool-art{padding:8px 10px 0}.pool-art .card-illustration{display:block;width:100%;height:auto;border-radius:9px}
+.pool-card>*{flex:none}.pool-copy{padding:6px 10px 4px;flex:1 0 auto}
+.pool-copy h3{margin:0 0 2px;font:800 15px "Outfit",sans-serif;color:var(--ink)}
+.pool-copy p{margin:0;font-size:11px;line-height:1.35;color:var(--ink-soft)}
+.pool-count{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 9px}
+.pool-count span{font:700 12px "Outfit",sans-serif;color:var(--ink-soft)}.pool-count span b{font-size:17px;color:var(--ink)}
+#app .pool-btn{width:34px;height:30px;border-radius:10px;border:0;background:var(--sea);color:var(--ink);font:900 18px "Outfit",sans-serif;box-shadow:inset 0 -3px 0 var(--sea-lo);cursor:pointer}
+#app .pool-btn[data-action="deck-add"]{background:var(--coral);box-shadow:inset 0 -3px 0 var(--coral-lo)}
+#app .pool-btn:disabled{opacity:.35;cursor:default}
+.deck-side{display:flex;flex-direction:column;gap:10px;min-height:0;padding:14px;border-radius:18px;background:var(--sand-hi);border:2px solid var(--sand-lo);box-shadow:inset 0 -4px 0 var(--sand-lo)}
+.deck-meter{display:flex;align-items:baseline;gap:6px}.deck-meter b{font:900 34px "Outfit",sans-serif;color:var(--coral-deep)}.deck-meter span{font:700 14px "Outfit",sans-serif;color:var(--ink-soft)}
+.deck-bar{height:8px;border-radius:6px;background:#2d4a4f1a;overflow:hidden}.deck-bar i{display:block;height:100%;background:var(--coral);border-radius:6px;transition:width .2s}
+.deck-list{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:60px;display:flex;flex-direction:column;gap:5px}
+.deck-list li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;background:#ffffff90}
+.deck-list-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--card);flex:none}.deck-list-icon .icon{width:15px;height:15px}
+.deck-list-name{flex:1;font:700 13px "Outfit",sans-serif;line-height:1.1}.deck-list-name small{display:block;font:600 10px "DM Sans",sans-serif;color:var(--ink-soft);text-transform:capitalize}
+.deck-list li>b{font:800 13px "Outfit",sans-serif}
+#app .deck-list li>button{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink-soft);cursor:pointer}
+#app .deck-list li>button:hover{background:var(--coral-hi);color:var(--ink)}.deck-list li>button .icon{width:13px;height:13px}
+.deck-list .deck-empty{justify-content:center;color:var(--ink-soft);font-size:12px;background:transparent;border:2px dashed #2d4a4f22}
+.deck-note{margin:0;font-size:11px;line-height:1.4;color:var(--ink-soft)}.deck-note .icon{width:12px;height:12px;color:var(--coral-deep);vertical-align:-1px}
+.deck-actions{display:flex;gap:6px}
+#app .deck-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;border:0;border-radius:11px;background:var(--sea);color:var(--ink);font:800 12.5px "Outfit",sans-serif;box-shadow:inset 0 -3px 0 var(--sea-lo);cursor:pointer}
+#app .deck-actions button .icon{width:14px;height:14px}
+#app .deck-actions.is-main .deck-cancel{flex:0 0 auto;padding:10px 14px;background:#ffffff99;box-shadow:inset 0 -3px 0 #2d4a4f1a}
+#app .deck-actions.is-main .deck-done{flex:1;padding:10px;background:var(--coral);box-shadow:inset 0 -3px 0 var(--coral-lo);font-size:14px}
+#app .deck-actions.is-main .deck-done:disabled{background:#ffffff80;color:var(--ink-soft);box-shadow:none;cursor:default}
+@media(max-width:760px){
+ #app .deck-modal{padding:14px;height:96vh;border-radius:18px}
+ #app .deck-header h2{font-size:22px}
+ .deck-body{grid-template-columns:1fr;grid-template-rows:1fr auto}
+ .deck-pool{grid-template-columns:repeat(2,1fr);gap:8px}
+ .pool-copy p{font-size:10px}.pool-art{display:none}
+ .deck-side{padding:10px;gap:7px}.deck-list{display:none}.deck-meter b{font-size:24px}.deck-note{display:none}
+ #app .cs-deck-chips{display:none}
+ #app .cs-deck{grid-column:1/-1;margin-top:0;padding:9px 12px}
+ #app .cs-deck-row{margin-top:6px}
+ #app .cs-deck-edit{width:100%;justify-content:center}
+}
+#app .hand-area.is-empty{display:none}
+
+/* Field events (v0.82) */
+/* Backwash: the seam chevrons point the other way while the board runs in reverse. */
+.is-backwash .seam-arrow path{transform:scaleX(-1)}
+/* Sea Fog: card faces are hidden; the cards still work, blind. */
+.is-foggy .game-card,.is-foggy .spotlight-card{position:relative}
+.is-foggy .game-card::after,.is-foggy .spotlight-card::after{content:'?';position:absolute;inset:0;z-index:5;display:grid;place-items:center;border-radius:inherit;font-size:44px;font-weight:900;line-height:1;color:#ffffffd9;background:repeating-linear-gradient(135deg,#aab4ad 0 10px,#bcc5bf 10px 20px);text-shadow:0 2px 0 #0003;pointer-events:none}
+.event-chip.is-next{opacity:.72}
+.crate-marker,.pickup-marker{pointer-events:none}

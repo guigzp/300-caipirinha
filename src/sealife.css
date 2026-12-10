@@ -1,0 +1,64 @@
+/* Ambient sea life (v0.51). Every moving thing animates transform/opacity only on its own layer. */
+.fullscreen-game{background:radial-gradient(ellipse 75% 85% at 50% 55%,#8ff0e0 0%,#29b6c4 32%,#0f6f98 72%,#0a3f68 100%)}
+.fullscreen-game .board-area{background:transparent}
+.sea-life{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.sea-life.is-still{display:none}
+.sea-life>div{position:absolute;will-change:transform;left:0}
+.sea-life svg{display:block;overflow:visible}
+
+.cloud-shadow{width:720px;height:380px;border-radius:50%;background:radial-gradient(closest-side,#063a5a33,#063a5a00);animation:sl-cloud 150s linear infinite}
+.cs1{top:8%}.cs2{top:52%;animation-duration:190s;animation-delay:-95s;width:900px;height:420px}
+@keyframes sl-cloud{from{transform:translateX(-60vw)}to{transform:translateX(130vw)}}
+
+.school{width:130px;height:70px;opacity:.38;animation:sl-swim 46s linear infinite}
+.school>span{position:absolute;animation:sl-wiggle 1.6s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.27s)}
+.s1{top:34%;animation-delay:-8s}.s2{top:63%;animation-duration:58s;animation-delay:-30s;animation-direction:reverse}.s2>span{transform:scaleX(-1)}
+.s3{top:86%;animation-duration:39s;animation-delay:-21s}
+@keyframes sl-swim{from{transform:translateX(-15vw)}to{transform:translateX(115vw)}}
+@keyframes sl-wiggle{to{translate:0 4px}}
+.s2>span{animation-name:sl-wiggle-r}@keyframes sl-wiggle-r{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(4px)}}
+
+.boat{top:21%;animation:sl-sail 85s linear infinite;animation-delay:-20s}
+.b2{top:76%;animation-duration:110s;animation-delay:-70s;animation-direction:reverse}.b2 svg{transform:scaleX(-1)}
+.boat .bob{animation:sl-bob 3.4s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes sl-sail{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+@keyframes sl-bob{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(3px)}}
+
+.dolphin{width:140px;height:120px}
+.d1{left:7%;top:44%}.d2{left:auto;right:9%;top:66%}.d2 .leap,.d2 .splash{scale:-1 1}
+.dolphin .leap{position:absolute;left:0;top:60px;opacity:0;animation:sl-leap 15s ease-in-out infinite}
+.d2 .leap{animation-duration:21s;animation-delay:-6s}
+.dolphin .splash{position:absolute;left:10px;top:92px;opacity:0;animation:sl-splash 15s ease-out infinite}
+.d2 .splash{animation-duration:21s;animation-delay:-6s}
+@keyframes sl-leap{0%,80%{opacity:0;transform:translate(0,20px) rotate(-35deg)}82%{opacity:1;transform:translate(0,10px) rotate(-35deg)}88%{transform:translate(45px,-55px) rotate(0deg)}94%{opacity:1;transform:translate(90px,10px) rotate(35deg)}96%,100%{opacity:0;transform:translate(95px,25px) rotate(40deg)}}
+@keyframes sl-splash{0%,81%{opacity:0;transform:scale(.4)}83%{opacity:.9;transform:scale(1)}87%{opacity:0;transform:scale(1.3)}93%{opacity:0;transform:translateX(80px) scale(.4)}95%{opacity:.9;transform:translateX(80px) scale(1)}99%,100%{opacity:0;transform:translateX(80px) scale(1.3)}}
+
+.gull{top:14%;scale:1.4;animation:sl-fly 44s linear infinite;animation-delay:-5s}
+.g2{top:24%;animation-duration:61s;animation-delay:-38s;scale:1.1}
+.g3{top:9%;animation-duration:77s;animation-delay:-60s;scale:.9}
+.gull svg{animation:sl-glide 4s ease-in-out infinite alternate}
+.gull-wings{transform-box:fill-box;transform-origin:50% 100%;animation:sl-flap .55s ease-in-out infinite alternate}
+@keyframes sl-fly{from{transform:translateX(-8vw)}to{transform:translateX(108vw)}}
+@keyframes sl-glide{to{transform:translateY(18px)}}
+@keyframes sl-flap{to{transform:scaleY(-.55)}}
+@media(max-width:700px){.boat svg{width:56px;height:49px}.dolphin{scale:.75}}
+/* v0.54: no backdrop blur anywhere in the game. A blur over the animated sea has to be recomputed
+   every frame (a full-screen one behind every dialog), which can stall slower GPUs long enough for
+   Windows to show the busy cursor. Panels use slightly more solid backgrounds instead. */
+.fullscreen-game *,.fullscreen-game .modal-backdrop,.modal-backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* v0.56: a turn choice (roll, party, coconut, home...) leaves the menu, log and player cards usable */
+body:has(.choice-backdrop) .fullscreen-game .topbar,body:has(.choice-backdrop) .fullscreen-game .activity,body:has(.choice-backdrop) .fullscreen-game .table-bar,body:has(.choice-backdrop) .fullscreen-game .player-chip{z-index:26}
+@media(min-width:701px){.fullscreen-game .activity{top:246px}}
+@media(min-width:701px) and (max-width:1100px){.fullscreen-game .activity{top:290px}}
+/* v0.62: two thin layers of wave lines drifting in opposite directions with a gentle swell.
+   Only transform animates, so the browser just slides two textures: no repainting. */
+.sea-below::before,.sea-below::after{content:"";position:absolute;top:-80px;bottom:-80px;left:-280px;right:-280px;pointer-events:none;will-change:transform;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='80'%3E%3Cpath d='M0 20q17.5-10 35 0t35 0 35 0 35 0' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/140px 80px}
+.sea-below::before{opacity:.32;animation:sl-wave-a 9s linear infinite,sl-swell 6s ease-in-out infinite alternate}
+.sea-below::after{opacity:.16;background-position:70px 40px;animation:sl-wave-b 14s linear infinite,sl-swell 8s ease-in-out infinite alternate-reverse}
+@keyframes sl-wave-a{to{translate:140px 0}}
+@keyframes sl-wave-b{to{translate:-140px 0}}
+@keyframes sl-swell{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.sea-below::before,.sea-below::after{animation:none}}
+/* the moving lines replace the board's old still wave texture */
+#app .water-waves{display:none}

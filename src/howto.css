@@ -1,0 +1,108 @@
+/* v0.85 How to play: a demo button, four picture steps, the panels at a glance and the full rules folded away.
+   Then the guided demo itself: a caption card over the table, a focus ring on what it talks about. */
+#app .how-modal{--how-pad:30px;max-width:860px;padding:var(--how-pad) 32px 24px}
+#app .how-modal h2{font-size:30px;margin:10px 0 18px}
+/* Back stays in view while the rules scroll. */
+.how-head{position:sticky;top:calc(-1 * var(--how-pad,30px));z-index:3;display:flex;align-items:center;gap:14px;margin:calc(-1 * var(--how-pad,30px)) 0 0;padding:var(--how-pad,30px) 0 10px;background:var(--sea-hi)}
+.how-back{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 9px;border-radius:19px;border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo);font:700 14px "Outfit",sans-serif}
+.how-back:hover{background:var(--sand-hi)}
+.how-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.how-demo{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:14px 18px;border-radius:16px;background:var(--coral);color:var(--ink);border:2px solid var(--coral-lo);box-shadow:inset 0 -4px 0 var(--coral-lo),0 6px 16px #c96a5533;font-family:"Outfit",sans-serif}
+.how-demo:not(:disabled):hover{background:var(--coral-hi)}
+.how-demo:disabled{opacity:.5}
+.how-demo b{display:block;font-size:20px;font-weight:800}
+.how-demo small{display:block;font:500 13px/1.4 "DM Sans",sans-serif;color:#5a3a33}
+.how-play{flex-shrink:0;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff8ef;color:var(--coral-deep);box-shadow:0 3px 0 var(--coral-lo)}
+#app .how-play .icon{width:26px;height:26px;margin-left:3px;color:var(--coral-deep)}
+
+.how-steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.how-steps li{position:relative;background:#ffffff66;border:2px solid #2d4a4f14;border-radius:16px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:6px}
+#app .how-steps h3{font-size:16px;font-weight:700;margin-top:2px}
+#app .how-steps p{font-size:12.5px;line-height:1.45}
+.how-num{position:absolute;top:-9px;left:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 13px "Outfit",sans-serif;background:var(--ink);color:#fff}
+.how-art{height:78px;border-radius:12px;background:linear-gradient(180deg,#e9f8f3,#d2efe7);display:flex;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.how-panel{width:44px;height:44px;object-fit:contain;padding:5px;border-radius:10px;background:var(--panel);box-shadow:inset 0 -3px 0 #0000001f}
+.how-panel.is-small{width:26px;height:26px;padding:3px;border-radius:7px;opacity:.75}
+.how-arrow{font:800 18px "Outfit",sans-serif;color:var(--ink-soft);margin:0 2px}
+.how-die{width:40px;height:40px;border-radius:9px;background:#fffdf5;color:var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;gap:2px;box-shadow:0 3px 0 var(--sand-deep);transform:rotate(-9deg)}
+.how-die>i{border-radius:50%}
+.how-die>.pip{background:currentColor}
+.how-face{width:46px;height:46px;border-radius:50%;background:var(--player);overflow:hidden;display:grid;place-items:end center}
+.how-face .portrait{width:46px;height:50px}
+#app .how-vs .icon{width:22px;height:22px;color:var(--coral-deep)}
+.how-levels{display:flex;gap:2px}
+.how-levels i{width:16px;height:22px;border-radius:5px;background:var(--sea-lo);color:#fff;font:800 11px/22px "Outfit",sans-serif;text-align:center;font-style:normal}
+.how-levels i:nth-child(n+2){background:var(--sea-deep)}
+.how-levels i:last-child{background:var(--coral-deep)}
+#app .how-trophy .icon{width:26px;height:26px;color:var(--coral-deep)}
+
+#app .how-sub{font-size:15px;font-weight:700;margin:20px 0 8px}
+.how-panels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.how-panels li{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:5px 8px 5px 5px;border-radius:12px;background:#ffffff4d;cursor:help}
+.how-panels .how-panel{grid-row:1/3;width:38px;height:38px;padding:4px}
+.how-panels b{font:700 13px "Outfit",sans-serif;align-self:end}
+.how-panels small{font-size:11.5px;color:var(--ink-soft);align-self:start}
+
+.how-details{margin:16px 0;border-radius:12px;background:#ffffff40;padding:0 14px}
+.how-details>summary{cursor:pointer;padding:11px 0;font:700 14px "Outfit",sans-serif;color:var(--ink)}
+.how-details[open]{padding-bottom:14px}
+.how-details .rule-grid{margin-top:4px}
+#app .how-modal>.primary{width:100%}
+
+@media(max-width:900px) and (min-width:761px){.how-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ #app .how-modal{--how-pad:22px;padding:var(--how-pad) 16px 18px}
+ #app .how-modal h2{font-size:24px;margin-bottom:14px}
+ .how-demo{padding:12px 14px;gap:12px}
+ .how-demo b{font-size:17px}
+ .how-play{width:44px;height:44px}
+ .how-steps{grid-template-columns:1fr;gap:10px}
+ .how-steps li{display:grid;grid-template-columns:132px 1fr;grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px;padding:8px 10px 8px 8px}
+ .how-art{grid-row:1/3;height:64px;gap:2px}
+ #app .how-steps h3{align-self:end;font-size:15px}
+ #app .how-steps p{font-size:12px}
+ .how-art .how-panel.is-small{display:none}
+ .how-levels i{width:12px;font-size:9px}
+ .how-art .how-trophy{display:none}
+ .how-panel{width:36px;height:36px}
+ .how-panels{grid-template-columns:1fr 1fr}
+}
+
+/* ---- The guided demo ---- */
+.is-demo .topbar nav{visibility:hidden}
+.is-demo .hand-area .game-card{cursor:default}
+.demo-caption{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;width:min(680px,calc(100vw - 24px));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#fffaf0f5;color:var(--ink);border:2px solid var(--sand-lo);box-shadow:0 5px 0 var(--sand-lo),0 18px 40px #2d4a4f40;overflow:hidden;animation:demo-in .35s cubic-bezier(.2,.9,.3,1.2)}
+.demo-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--coral-hi);color:var(--coral-deep)}
+.demo-icon .icon{width:26px;height:26px}
+.demo-text h2{font:800 19px/1.15 "Outfit",sans-serif;margin:2px 0 3px}
+.demo-text p{font-size:13.5px;line-height:1.4;color:var(--ink-soft)}
+.demo-text .eyebrow{color:var(--coral-deep);display:flex;align-items:center;gap:8px}
+.demo-dots{display:inline-flex;gap:3px}
+.demo-dots i{width:7px;height:7px;border-radius:50%;background:#2d4a4f26}
+.demo-dots i.is-done{background:var(--coral-deep)}
+.demo-actions{display:flex;flex-direction:column;gap:6px}
+.demo-actions button{min-height:36px;padding:7px 14px;font-size:13px;white-space:nowrap}
+.demo-actions .outline{color:var(--ink);border-color:var(--sand-deep)}
+.demo-actions .primary .icon{width:14px;height:14px}
+.demo-back{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.demo-timer{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--coral);transform-origin:left;opacity:0}
+.demo-caption.is-holding .demo-timer{opacity:1}
+.demo-caption:not(.is-holding):not(.is-finale){opacity:.92}
+.demo-caption.is-finale{border-color:var(--coral-lo);box-shadow:0 5px 0 var(--coral-lo),0 18px 40px #2d4a4f40}
+.demo-focus{outline:4px solid var(--coral-deep)!important;outline-offset:4px;border-radius:14px;animation:demo-ring 1s ease-in-out infinite alternate}
+@keyframes demo-in{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes demo-ring{to{outline-color:#f6ae9b;outline-offset:8px}}
+@media(max-width:700px){
+ .demo-caption{bottom:10px;grid-template-columns:auto 1fr;gap:10px;padding:12px}
+ .demo-icon{width:38px;height:38px}
+ .demo-text h2{font-size:17px}
+ .demo-text p{font-size:12.5px}
+ .demo-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end}
+ .demo-actions{flex-wrap:wrap}
+ .demo-actions button{flex:1}
+ .is-finale .demo-actions .primary{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.demo-caption,.demo-focus{animation:none}}
+.demo-caption.is-top{top:130px;bottom:auto}
+@media(max-width:700px){.demo-caption.is-top{top:10px}}
+@media(max-height:500px) and (min-width:701px){.demo-caption{bottom:8px;width:min(560px,calc(100vw - 24px));padding:8px 12px;gap:10px}.demo-icon{display:none}.demo-caption{grid-template-columns:1fr auto}.demo-text h2{font-size:15px}.demo-text p{font-size:12px}.demo-actions button{min-height:30px;padding:4px 10px}}
