@@ -30,7 +30,9 @@ The full rules are in the game under **How to play**.
 ## Project layout
 
 - `src/engine.js` — game rules and state, independent of the UI.
-- `src/data.js` — characters, cards, orders, panels and boards.
+- `src/characters.json` — the roster: stats, sprite folder, and which passive and signature each character uses.
+- `src/abilities.js` — the signatures and passives those entries reference.
+- `src/data.js` — cards, orders, panels and boards; it loads the roster.
 - `src/app.js` — the interface and turn scheduler.
 - `src/*.css` — styles.
 - `src/img/` — character sprites, field textures and panel pictures.

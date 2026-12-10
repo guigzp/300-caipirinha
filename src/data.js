@@ -1,12 +1,21 @@
-// Action sprites live in src/img/characters/<id>/<id>_<pose>.png; give a character
-// sprites:spriteSet('<id>') to use them (see spriteFor in art.js for the fallbacks).
-export const spriteSet=(id,poses=['idle','rolled','hit','evaded','attack','ko'])=>Object.fromEntries(poses.map(p=>[p,`src/img/characters/${id}/${id}_${p}.png`]));
-export const CHARACTERS = [
-  { id:'abacaxi', name:'Abacaxi', sprites:spriteSet('abacaxi'), color:'#d3ec83', hp:5, atk:0, def:0, evd:0, rec:5, passive:'On the house', description:'Gain 1 extra star on bonus panels.', move:'Round on Me', moveIcon:'coconut', moveText:'Everyone alive heals 1 HP. Abacaxi gains 1 star for each rival who healed.' },
-  { id:'cherry', name:'Cherry', sprites:spriteSet('cherry'), color:'#f5b781', hp:7, atk:1, def:1, evd:-2, rec:6, passive:'Slow & steady', description:'7 HP and sturdy defense. Recovery starts at 6.', move:'Beach Tent', moveIcon:'tent', moveText:'Pitch a beach tent on this panel. The next rival to reach it must stop there.' },
-  { id:'cranberry', name:'Cranberry', sprites:spriteSet('cranberry'), color:'#9ddbd8', hp:4, atk:-1, def:0, evd:2, rec:5, passive:'Sea breeze', description:'Heal 1 extra HP when stopping at home.', move:'Perfect Wave', moveIcon:'boat', moveText:'Catch a wave to a random ferry pier, then roll as normal.' },
-  { id:'abacate', name:'Abacate', sprites:spriteSet('abacate'), color:'#b9d0ea', hp:5, atk:1, def:0, evd:-1, rec:5, passive:'Good fats', description:'Gain 2 stars when stopping at home.', move:'Avocado Toss', moveIcon:'drop', moveText:'Every rival within 2 panels loses 1 HP (never below 1).' },
-];
+import ROSTER from './characters.json' with { type: 'json' };
+import { SIGNATURES, PASSIVES } from './abilities.js';
+// Action sprites live in src/img/characters/<folder>/<folder>_<pose>.png. spriteSet maps the poses a
+// character has to those files (see spriteFor in art.js: a missing pose falls back to idle).
+const POSES=['idle','rolled','hit','evaded','attack','ko'];
+export const spriteSet=(folder,poses=POSES)=>Object.fromEntries(poses.map(p=>[p,`src/img/characters/${folder}/${folder}_${p}.png`]));
+// The roster is data: src/characters.json. Each entry names its sprite folder, its stats, and a passive and
+// a signature from abilities.js with their parameters ("name", "icon" and "text" are display only;
+// everything else is a parameter). makeCharacter turns an entry into the flat shape the game and UI use.
+const ability=(registry,{id,name,icon,text,...params},c)=>{const def=registry[id];if(!def)throw Error(`${c.id}: unknown ability "${id}"`);
+  const p={...def.params,...params};return {id,params:p,name,icon,text:text??def.text(p,c)};};
+export function makeCharacter(e){
+  const passive=ability(PASSIVES,e.passive,e),signature=ability(SIGNATURES,e.signature,e);
+  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),sprites:spriteSet(e.sprites||e.id,e.poses),color:e.color,...e.stats,
+    passive:passive.name,description:passive.text,move:signature.name,moveIcon:signature.icon,moveText:signature.text,
+    abilities:{passive:{id:passive.id,params:passive.params},signature:{id:signature.id,params:signature.params}}};
+}
+export const CHARACTERS = ROSTER.map(makeCharacter);
 // Card colours follow the pastel palette: sea glass for boosts, coral for battle cards,
 // sand for traps, sun gold for the Golden Shell and lilac for the special card.
 const BOOST='#a9ddd3',BATTLE='#f6ae9b',TRAP='#f1d9b4',HYPER='#f2d27e',SPECIAL='#d9c4ee';

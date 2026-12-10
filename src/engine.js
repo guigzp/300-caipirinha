@@ -1,4 +1,5 @@
 import { MINIGAMES, MINIGAME_IDS, PLACE_STARS, BOT_SKILL, WILD, WILD_IDS, WILD_REWARD, BOSS, CHARACTERS, CARDS, BOARD, HOMES, FIELD_EVENTS, EVENT_IDS, EVENT_SLOTS, EVENT_BEATS, ORDERS, DECK_SIZE, DETOURS, STARTER_DECK, validDeck, randomDeck, floodedFork, MAPS, MAP_IDS, useMap, currentMap } from './data.js';
+import { passiveMod, runSignature, botWantsSignature } from './abilities.js';
 export { EVENT_IDS, BOSS, CHARACTERS, CARDS, BOARD, HOMES, ORDERS, DECK_SIZE, DETOURS, MAPS, MAP_IDS, useMap, STARTER_DECK, validDeck, randomDeck };
 export function seededRandom(seed=Date.now()) { let n=seed>>>0; return ()=>{ n+=0x6D2B79F5; let t=n; t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296; }; }
 // deck: the human's 10-card deck. Bots bring a random legal deck each. Every player also adds one
@@ -173,12 +174,7 @@ function play(s,p,i,battle=false){
   if(id==='boia'){log(s,`${p.name} bobs on a floatie and stays put.`);s.remaining=0;land(s);}
 }
 // Signature moves fire from the special card, before rolling, as the turn's standby card.
-function signature(s,p){
-  if(p.id==='abacaxi'){let healed=0;for(const q of s.players)if(q.hp>0&&q.hp<q.maxHp){q.hp++;if(q!==p)healed++;}p.stars+=healed;log(s,`${p.name} buys a round: everyone heals 1 HP, +${healed} stars for ${p.name}.`);}
-  if(p.id==='cherry'){s.tents[p.pos]={owner:p.player};log(s,`${p.name} pitches a beach tent on panel ${p.pos+1}.`);}
-  if(p.id==='cranberry'){const from=p.pos,exits=BOARD.filter(t=>t.type==='warp'&&t.id!==from);p.pos=exits[Math.floor(s.rng()*exits.length)].id;s.ferry={player:p.player,from,to:p.pos};log(s,`${p.name} catches a wave to pier ${p.pos+1}.`);}
-  if(p.id==='abacate'){let hit=0;for(const q of s.players){if(q===p||q.hp<=1||distance(p.pos,q.pos)>2)continue;q.hp--;hit++;}log(s,`${p.name} tosses avocados: ${hit} ${hit===1?'rival loses':'rivals lose'} 1 HP.`);}
-}
+function signature(s,p){runSignature(s,p,kit());}
 function move(s){const edges=edgesFrom(s,current(s).pos);if(edges.length>1)s.phase='route';else stepTo(s,edges[0]);}
 function stepTo(s,to){const p=current(s);p.pos=to;const how=stepEffect(s,to);if(how==='slide'){s.slides=(s.slides||0)+1;log(s,`${p.name} slides over the seaweed.`);}else s.remaining--;
   if(how==='stop'&&s.remaining>0){s.remaining=0;log(s,`${p.name} sinks into quicksand and stops.`);feedback(s,'Quicksand!',`${p.name}'s move ends here`,'drop');}if(tileType(s,to)==='party')p.tally.bloco++;
@@ -215,7 +211,7 @@ function sail(s,p,to){const from=p.pos;p.pos=to;s.piers=null;p.tally.ferries++;s
 function sprint(s,p,d){const n=s.sprinted,x2=eventOn(s,'bloco');s.remaining=d*(x2?2:1);log(s,`${p.name} hits a Sprint panel${n>1?` (chain ${n})`:''} and dashes ${s.remaining} more!`);feedback(s,n>1?`Sprint x${n}!`:'Sprint!',`${p.name} moves ${s.remaining} more`,'feather');s.phase='moving';}
 function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const type=tileType(s,p.pos),x2=eventOn(s,'bloco');
   // Bonus and Drop pay the die × your level. The breakdown goes on the roll and in the log so the total isn't a surprise.
-  if(type==='bonus'){const d=die(s,'Bonus'),party=s.event==='bloco',abacaxi=p.id==='abacaxi';const gain=d*p.norma*(party?2:1)+(abacaxi?1:0);const how=`${d} × level ${p.norma}${party?' × 2 Street Party':''}${abacaxi?` + 1 ${p.name}`:''}`;s.lastRoll.note=how!==String(d)&&(p.norma>1||party||abacaxi)?`= ${gain} (${how})`:'';p.stars+=gain;log(s,`${p.name} collects ${gain} stars (${how}).`);feedback(s,party?'Star shower!':'Payday!',`${p.name}: +${gain} stars (${how})`);}
+  if(type==='bonus'){const d=die(s,'Bonus'),party=s.event==='bloco',extra=passiveMod(p,'bonusStars');const gain=d*p.norma*(party?2:1)+extra;const how=`${d} × level ${p.norma}${party?' × 2 Street Party':''}${extra?` + ${extra} ${p.name}`:''}`;s.lastRoll.note=how!==String(d)&&(p.norma>1||party||extra)?`= ${gain} (${how})`:'';p.stars+=gain;log(s,`${p.name} collects ${gain} stars (${how}).`);feedback(s,party?'Star shower!':'Payday!',`${p.name}: +${gain} stars (${how})`);}
   if(type==='drop'){const d=die(s,'Drop'),want=d*p.norma*(x2?2:1),loss=Math.min(p.stars,want);s.lastRoll.note=p.norma>1||x2?`= ${want} (${d} × level ${p.norma}${x2?' × 2 Street Party':''})`:'';p.stars-=loss;log(s,`${p.name} drops ${loss} stars (${d} × level ${p.norma}${x2?' × 2':''}${loss<want?', all they had':''}).`);}
   if(type==='draw'){draw(s,p);if(x2)draw(s,p);log(s,`${p.name} draws ${x2?'two cards (Street Party)':'a card'}.`);}
   if(type==='party'){s.phase='party';return;}
@@ -225,7 +221,7 @@ function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const
   // With Pick my roll on (s.pickRoll, set by the app), a human runner waits in the 'sprint' phase to choose the die.
   if(type==='sprint'){const n=s.sprinted||0;if(n<SPRINT_LIMIT){s.sprinted=n+1;if(s.pickRoll&&(s.humans??[0]).includes(p.player)){s.phase='sprint';return;}sprint(s,p,die(s,'Sprint'));return;}log(s,`${p.name} is out of breath after ${SPRINT_LIMIT} sprints this turn.`);}
   if(type==='warp'){s.piers=BOARD.filter(t=>t.type==='warp'&&t.id!==p.pos).map(t=>t.id);s.phase='pier';return;}
-  if(type==='home'){p.hp=Math.min(p.maxHp,p.hp+(p.id==='cranberry'?2:1));if(p.id==='abacate')p.stars+=2;if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${p.id==='cranberry'?2:1} HP${p.id==='abacate'?', +2 stars':''}.`);homeSpecial(s,p);return;}
+  if(type==='home'){const heal=1+passiveMod(p,'homeHeal'),homeStars=passiveMod(p,'homeStars');p.hp=Math.min(p.maxHp,p.hp+heal);p.stars+=homeStars;if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${heal} HP${homeStars?`, +${homeStars} stars`:''}.`);homeSpecial(s,p);return;}
   if(type==='boss'){const u=s.boss;log(s,`${u.name} rises from the surf${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   if(type==='encounter'){const u=randomWild(s);log(s,`A wild ${u.name.toLowerCase()} appears${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   finish(s);
@@ -354,15 +350,9 @@ function choosePier(s,p){const want=wantedTile(s,p),score=id=>{if(qualified(p))r
 function chooseRoute(s,p){const edges=edgesFrom(s,p.pos);if(qualified(p))return edges.reduce((a,b)=>homeDistance(a,s)<=homeDistance(b,s)?a:b);if(p.hp<p.maxHp-1){const heal=edges.find(id=>tileType(s,id)==='kiosk');if(heal!==undefined)return heal;}
   const want=wantedTile(s,p);if(want&&s.rng()<.8){const score=id=>want(id)?0:forwardDistance(s,id,want);return edges.reduce((a,b)=>score(a)<=score(b)?a:b);}
   return edges[Math.floor(s.rng()*edges.length)];}
-function botMove(s,p){
-  switch(p.id){
-    case 'abacaxi':return s.players.filter(q=>q.hp>0&&q.hp<q.maxHp).length>=2||p.hp<=p.maxHp-2;
-    case 'cherry':return !s.tents[p.pos]&&s.players.some(q=>q!==p&&forwardDistance(s,q.pos,id=>id===p.pos)<=9);
-    case 'cranberry':return qualified(p)?homeDistance(p.pos,s)>8:s.rng()<.25;
-    case 'abacate':return s.players.filter(q=>q!==p&&q.hp>1&&distance(p.pos,q.pos)<=2).length>=1;
-  }
-  return false;
-}
+function botMove(s,p){return botWantsSignature(s,p,kit());}
+// Engine helpers handed to the abilities in abilities.js.
+function kit(){return {log,distance,forwardDistance,homeDistance,qualified,BOARD};}
 // Whether a bot wants to play a standby card right now.
 function botWants(s,p,id){const nearest=nearestRival(s,p),here=tileType(s,p.pos),traps=Object.keys(s.traps).length+Object.keys(s.tents).length;
   switch(id){

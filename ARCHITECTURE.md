@@ -17,6 +17,8 @@ art.js ◄── board.js, combat.js, dice.js, card-dialog.js, screens.js, title
 
 1. **Rules (no DOM).**
    - `data.js` holds the static content: characters, cards, orders, panel types and events, plus the current island (`BOARD`, `HOMES`, `DETOURS`), rebuilt in place by `useMap(id)`.
+   - `characters.json` is the roster as data: each entry has an id, name, colour, stats, a sprite folder, and a passive and a signature picked by id (with parameters). `data.js` turns the entries into `CHARACTERS` with `makeCharacter`.
+   - `abilities.js` is the only place character behaviour is coded: the `SIGNATURES` and `PASSIVES` registries. A signature has `run`, `botWants` and `text`; a passive has modifiers (`bonusStars`, `homeHeal`, `homeStars`) that the engine reads. To add a character, add a JSON entry and a sprite folder; write code only for a new kind of ability. `tests/roster.test.mjs` checks every entry.
    - `maps.js` defines the islands (shore loop and detours as compass moves, panel mix per map) and lays them out with `buildMap(id)`.
    - `engine.js` is a deterministic state machine. You call `createGame(id, seed)`, then `dispatch(game, action)` and `botAction(game)`. It owns every rule and the seeded RNG.
    - `routes.js` projects legal movement paths for the route picker.
