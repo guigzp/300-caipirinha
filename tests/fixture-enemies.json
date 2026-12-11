@@ -1,0 +1,6 @@
+[
+    { "id": "crab", "sprites": "chicken", "name": "Beach crab", "isBoss": false, "stats": { "hp": 3, "atk": 0, "def": -1, "evd": -1 }, "text": "Pinchy but slow." },
+    { "id": "seagull", "sprites": "seagull", "name": "Seagull", "isBoss": false, "stats": { "hp": 3, "atk": 1, "def": -1, "evd": 1 }, "text": "Hits hard, hard to catch." },
+    { "id": "puffer", "sprites": "ball", "name": "Pufferfish", "isBoss": false, "stats": { "hp": 4, "atk": -1, "def": 1, "evd": -1 }, "text": "Puffs up and soaks hits." },
+    { "id": "kingfin", "sprites": "master", "name": "Kingfin", "title": "Lifeguard of the Deep", "isBoss": true, "stats": { "hp": 10, "atk": 3, "def": 2, "evd": -1 }, "text": "A great shark with a whistle." }
+]

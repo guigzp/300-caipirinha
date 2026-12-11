@@ -1,0 +1,106 @@
+[
+    {
+        "id": "chicken",
+        "name": "Chicken",
+        "isBoss": false,
+        "sprites": "chicken",
+        "stats": {
+            "hp": 4,
+            "atk": 0,
+            "def": 1,
+            "evd": -1
+        },
+        "text": "Plump and stubborn. Soaks a hit or two."
+    },
+    {
+        "id": "ball",
+        "name": "Ball",
+        "isBoss": false,
+        "sprites": "ball",
+        "stats": {
+            "hp": 3,
+            "atk": 1,
+            "def": 0,
+            "evd": -1
+        },
+        "text": "Spiky and rolls right at you."
+    },
+    {
+        "id": "seagull",
+        "name": "Seagull",
+        "isBoss": false,
+        "sprites": "seagull",
+        "stats": {
+            "hp": 3,
+            "atk": 1,
+            "def": -1,
+            "evd": 1
+        },
+        "text": "Hits hard, hard to catch."
+    },
+    {
+        "id": "bpoppo",
+        "name": "Bpoppo",
+        "isBoss": true,
+        "sprites": "bpoppo",
+        "stats": {
+            "hp": 9,
+            "atk": 2,
+            "def": 0,
+            "evd": 1
+        },
+        "text": "Glowing eyes and quick on her feet. Fragile for a boss."
+    },
+    {
+        "id": "brobo",
+        "name": "Brobo",
+        "isBoss": true,
+        "sprites": "brobo",
+        "stats": {
+            "hp": 11,
+            "atk": 3,
+            "def": 2,
+            "evd": -2
+        },
+        "text": "A walking war machine. Hits hard, can't dodge."
+    },
+    {
+        "id": "castle",
+        "name": "Castle",
+        "isBoss": true,
+        "sprites": "castle",
+        "stats": {
+            "hp": 12,
+            "atk": 2,
+            "def": 3,
+            "evd": -3
+        },
+        "text": "A flying fortress with cannons. Very hard to hurt, impossible to miss."
+    },
+    {
+        "id": "golem",
+        "name": "Golem",
+        "isBoss": true,
+        "sprites": "golem",
+        "stats": {
+            "hp": 11,
+            "atk": 2,
+            "def": 3,
+            "evd": -2
+        },
+        "text": "A mossy stone giant. Slow, sturdy, patient."
+    },
+    {
+        "id": "master",
+        "name": "Master",
+        "isBoss": true,
+        "sprites": "master",
+        "stats": {
+            "hp": 10,
+            "atk": 3,
+            "def": 1,
+            "evd": 0
+        },
+        "text": "The one wearing the BOSS mask. Balanced and dangerous."
+    }
+]

@@ -6,6 +6,8 @@
 // top is the first visible row of the idle picture (portraits use it to find the head), or null if unknown.
 export const POSE_CODES = ['idle', 'attack', 'sad', 'happy', 'out', 'action'];
 export const SPRITE_BASE = 'src/img/characters';
+// Enemies use the same layout and format under their own folder, listed in src/enemy-sprites.json.
+export const ENEMY_SPRITE_BASE = 'src/img/enemies';
 const ALL = POSE_CODES.map((_, i) => i).join('');
 
 export function skinName(id) {
@@ -16,12 +18,12 @@ export function skinName(id) {
 }
 
 // Compact entry → {id, name, top, poses:{idle, attack, …}}.
-export function expandSkin(character, [id, top, prefix, codes = ALL, ext = 'png']) {
+export function expandSkin(character, [id, top, prefix, codes = ALL, ext = 'png'], base = SPRITE_BASE) {
   const poses = {};
-  for (const c of codes) poses[POSE_CODES[c]] = `${SPRITE_BASE}/${character}/${id}/${prefix}_0${c}.${ext}`;
+  for (const c of codes) poses[POSE_CODES[c]] = `${base}/${character}/${id}/${prefix}_0${c}.${ext}`;
   return { id, name: skinName(id), top: top ?? undefined, poses };
 }
-export const expandSprites = compact => Object.fromEntries(Object.entries(compact).map(([c, skins]) => [c, skins.map(k => expandSkin(c, k))]));
+export const expandSprites = (compact, base = SPRITE_BASE) => Object.fromEntries(Object.entries(compact).map(([c, skins]) => [c, skins.map(k => expandSkin(c, k, base))]));
 
 // The inverse, for the generator. Every pose of one skin must share a prefix and extension.
 export function compactSprites(full) {

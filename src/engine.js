@@ -1,7 +1,7 @@
-import { MINIGAMES, MINIGAME_IDS, PLACE_STARS, BOT_SKILL, WILD, WILD_IDS, WILD_REWARD, BOSS, CHARACTERS, CARDS, BOARD, HOMES, FIELD_EVENTS, EVENT_IDS, EVENT_SLOTS, EVENT_BEATS, ORDERS, DECK_SIZE, DETOURS, STARTER_DECK, validDeck, randomDeck, floodedFork, MAPS, MAP_IDS, useMap, currentMap } from './data.js';
+import { MINIGAMES, MINIGAME_IDS, PLACE_STARS, BOT_SKILL, WILD, WILD_IDS, WILD_REWARD, BOSSES, BOSS_IDS, BOSS_RULES, WILD_PER_GAME, CHARACTERS, CARDS, BOARD, HOMES, FIELD_EVENTS, EVENT_IDS, EVENT_SLOTS, EVENT_BEATS, ORDERS, DECK_SIZE, DETOURS, STARTER_DECK, validDeck, randomDeck, floodedFork, MAPS, MAP_IDS, useMap, currentMap } from './data.js';
 import { withSkin,SEAT_COLORS } from './data.js';
 import { passiveMod, runSignature, botWantsSignature } from './abilities.js';
-export { EVENT_IDS, BOSS, CHARACTERS, CARDS, BOARD, HOMES, ORDERS, DECK_SIZE, DETOURS, MAPS, MAP_IDS, useMap, STARTER_DECK, validDeck, randomDeck };
+export { EVENT_IDS, BOSS_RULES, CHARACTERS, CARDS, BOARD, HOMES, ORDERS, DECK_SIZE, DETOURS, MAPS, MAP_IDS, useMap, STARTER_DECK, validDeck, randomDeck };
 export function seededRandom(seed=Date.now()) { let n=seed>>>0; return ()=>{ n+=0x6D2B79F5; let t=n; t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296; }; }
 // deck: the human's 10-card deck. Bots bring a random legal deck each. Every player also adds one
 // blank Golden Shell (the hyper card), and everything is shuffled into the shared center deck.
@@ -15,7 +15,8 @@ export function createGame(character, seed=Date.now(), map=currentMap()||'lime',
   // The human wears the lobby's skin, a picked bot the skin chosen for its slot, a Random bot its default.
   // Players don't carry the skin list.
   const cast=pickCast(seed,character,lobby.bots).map((c,i)=>{const {skins,...rest}=withSkin(c,i===0?lobby.skin:lobby.bots?.[i-1]===c.id?lobby.botSkins?.[i-1]:null);return rest;});
-  const state={version:4,map,seed,rngState:seed>>>0,players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,wild:Object.fromEntries(WILD_IDS.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
+  const enemies=pickEnemies(seed);
+  const state={version:4,map,seed,rngState:seed>>>0,players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,enemies,wild:Object.fromEntries(enemies.wild.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
   withRng(state);
   state.fieldSlots=pickFieldSlots(state,lobby.events,Array.isArray(lobby.pool)?lobby.pool:EVENT_IDS);
   state.decks=state.players.map((p,i)=>i===0?(validDeck(deck)?[...deck]:[...STARTER_DECK]):randomDeck(state.rng));
@@ -208,14 +209,19 @@ function triggerTrap(s,p){const trap=s.traps[p.pos];if(!trap)return false;delete
   if(!p.hp){ko(s,p);finish(s);return true;}return false;}
 export const SPRINT_LIMIT=5;
 // The flat bounty for beating a wild creature or the boss (v0.88: no longer grows with each one beaten).
-export function bounty(s,kind){return kind==='boss'?BOSS.reward:WILD_REWARD;}
-function freshBoss(){const b=BOSS;return {id:b.id,name:b.name,boss:true,hp:b.hp,maxHp:b.hp,atk:b.atk,def:b.def,evd:b.evd,stars:b.stars};}
-function summonBoss(s){const back=s.bossDone;s.bossPending=false;s.bossReturn=null;s.boss=freshBoss();log(s,`Boss Encounter! ${BOSS.name} has ${back?'returned':'arrived'}. Every Encounter panel is now a Boss panel.`);feedback(s,'Boss Encounter!',`${BOSS.name} is out. Encounter panels are now Boss panels.`,'boss');}
+export function bounty(s,kind){return kind==='boss'?BOSS_RULES.reward:WILD_REWARD;}
+// The match's enemy line-up, drawn from every enemy in src/enemies.json: WILD_PER_GAME wild creatures and one boss.
+// It uses its own stream off the seed, like pickCast, so the main random stream is the same whatever it picks.
+export function pickEnemies(seed){const r={rng:seededRandom((seed^0xe7e3)>>>0)};
+ return {wild:shuffle(r,[...WILD_IDS]).slice(0,WILD_PER_GAME),boss:BOSS_IDS[Math.floor(r.rng()*BOSS_IDS.length)]};}
+function freshBoss(s){const b=BOSSES[s.enemies?.boss]||BOSSES[BOSS_IDS[0]];return {id:b.id,name:b.name,boss:true,hp:b.hp,maxHp:b.hp,atk:b.atk,def:b.def,evd:b.evd,stars:b.stars};}
+function summonBoss(s){const back=s.bossDone;s.bossPending=false;s.bossReturn=null;s.boss=freshBoss(s);log(s,`Boss Encounter! ${s.boss.name} has ${back?'returned':'arrived'}. Every Encounter panel is now a Boss panel.`);feedback(s,'Boss Encounter!',`${s.boss.name} is out. Encounter panels are now Boss panels.`,'boss');}
 function freshWild(id){const w=WILD[id];return {id,name:w.name,hp:w.hp,maxHp:w.hp,atk:w.atk,def:w.def,evd:w.evd,stars:w.stars};}
 // The same creature object is reused fight after fight, so its HP and stars carry over. A beaten one respawns fresh.
 function wildUnit(s,id){s.wild??={};let u=s.wild[id];if(!u||u.hp<=0)u=s.wild[id]=freshWild(id);return u;}
-function crab(s){return wildUnit(s,'crab');}
-function randomWild(s){return wildUnit(s,WILD_IDS[Math.floor(s.rng()*WILD_IDS.length)]);}
+function crab(s){return wildUnit(s,WILD.crab?'crab':enemyLineup(s)[0]);}
+const enemyLineup=s=>s.enemies?.wild||WILD_IDS.slice(0,WILD_PER_GAME);
+function randomWild(s){const ids=enemyLineup(s);return wildUnit(s,ids[Math.floor(s.rng()*ids.length)]);}
 // The ferry: the player picks which other pier to sail to. A trap at the destination still springs.
 function sail(s,p,to){const from=p.pos;p.pos=to;s.piers=null;p.tally.ferries++;s.ferry={player:p.player,from,to};log(s,`${p.name} catches the ferry to pier ${to+1}.`);feedback(s,'All aboard!',`${p.name} sails to pier ${to+1}`,'boat');if(triggerTrap(s,p))return;finish(s);}
 function sprint(s,p,d){const n=s.sprinted,x2=eventOn(s,'bloco');s.remaining=d*(x2?2:1);log(s,`${p.name} hits a Sprint panel${n>1?` (chain ${n})`:''} and dashes ${s.remaining} more!`);feedback(s,n>1?`Sprint x${n}!`:'Sprint!',`${p.name} moves ${s.remaining} more`,'feather');s.phase='moving';}
@@ -231,7 +237,7 @@ function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const
   // With Pick my roll on (s.pickRoll, set by the app), a human runner waits in the 'sprint' phase to choose the die.
   if(type==='sprint'){const n=s.sprinted||0;if(n<SPRINT_LIMIT){s.sprinted=n+1;if(s.pickRoll&&(s.humans??[0]).includes(p.player)){s.phase='sprint';return;}sprint(s,p,die(s,'Sprint'));return;}log(s,`${p.name} is out of breath after ${SPRINT_LIMIT} sprints this turn.`);}
   if(type==='warp'){s.piers=BOARD.filter(t=>t.type==='warp'&&t.id!==p.pos).map(t=>t.id);s.phase='pier';return;}
-  if(type==='home'){const heal=1+passiveMod(p,'homeHeal'),homeStars=passiveMod(p,'homeStars');p.hp=Math.min(p.maxHp,p.hp+heal);p.stars+=homeStars;if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${heal} HP${homeStars?`, +${homeStars} stars`:''}.`);homeSpecial(s,p);return;}
+  if(type==='home'){const heal=1+passiveMod(p,'homeHeal'),homeStars=passiveMod(p,'homeStars');p.hp=Math.min(p.maxHp,p.hp+heal);p.stars+=homeStars;if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS_RULES.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${heal} HP${homeStars?`, +${homeStars} stars`:''}.`);homeSpecial(s,p);return;}
   if(type==='boss'){const u=s.boss;log(s,`${u.name} rises from the surf${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   if(type==='encounter'){const u=randomWild(s);log(s,`A wild ${u.name.toLowerCase()} appears${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   finish(s);
@@ -247,7 +253,7 @@ function attack(s){const b=s.battle;b.attack=Math.max(1,die(s,'Attack')+stat(s,b
 export function bestDefense(s,p,atk){let defense=0,evade=0;for(let d=1;d<=6;d++){defense+=Math.max(1,atk-Math.max(1,d+stat(s,p,'def')));evade+=Math.max(1,d+stat(s,p,'evd'))>atk?0:atk;}return evade<defense?'evade':'defend';}
 // Attack, defense and evasion totals never drop below 1, whatever the modifiers.
 function damage(s,mode){const b=s.battle,p=b.defender,d=die(s,mode==='evade'?'Evasion':'Defense'),total=Math.max(1,d+stat(s,p,mode==='evade'?'evd':'def'));const hit=mode==='evade'?(total>b.attack?0:b.attack):Math.max(1,b.attack-total);const hpBefore=p.hp;p.hp=Math.max(0,p.hp-hit);b.exchanges.push({...b.strike,mode,defenseRoll:d,defenseModifier:stat(s,p,mode==='evade'?'evd':'def'),defenseTotal:total,damage:hit,hpBefore,hpAfter:p.hp});const msg=`${p.name} ${mode==='evade'?'evades':'defends'} (${d}${stat(s,p,mode==='evade'?'evd':'def')>=0?'+':''}${stat(s,p,mode==='evade'?'evd':'def')}) and takes ${hit} damage.`;b.history.push(msg);log(s,msg);
-  if(p.hp===0){if(p.player===undefined){const kind=p.boss?'boss':'wild',w=p.boss?BOSS.wins:1;s.defeated??={wild:0,boss:0};const pot=p.stars+(++s.defeated[kind],bounty(s,kind))*(eventOn(s,'bloco')?2:1);b.attacker.stars+=pot;p.stars=0;b.attacker.wins+=w;if(p.boss){log(s,`${b.attacker.name} defeats ${p.name}: +${w} wins, +${pot} stars!`);feedback(s,'Boss defeated!',`${b.attacker.name}: +${w} wins · +${pot} stars`,'trophy');}else log(s,`${b.attacker.name} beats the ${p.name.toLowerCase()}: +1 win, +${pot} stars!`);}else ko(s,p,b.attacker);s.phase='battle-end';return;}
+  if(p.hp===0){if(p.player===undefined){const kind=p.boss?'boss':'wild',w=p.boss?BOSS_RULES.wins:1;s.defeated??={wild:0,boss:0};const pot=p.stars+(++s.defeated[kind],bounty(s,kind))*(eventOn(s,'bloco')?2:1);b.attacker.stars+=pot;p.stars=0;b.attacker.wins+=w;if(p.boss){log(s,`${b.attacker.name} defeats ${p.name}: +${w} wins, +${pot} stars!`);feedback(s,'Boss defeated!',`${b.attacker.name}: +${w} wins · +${pot} stars`,'trophy');}else log(s,`${b.attacker.name} beats the ${p.name.toLowerCase()}: +1 win, +${pot} stars!`);}else ko(s,p,b.attacker);s.phase='battle-end';return;}
   if(b.round===0){b.round=1;[b.attacker,b.defender]=[b.defender,b.attacker];s.phase='attack';}else s.phase='battle-end';
 }
 // ---- Mini-games (v0.93) ----
@@ -386,7 +392,7 @@ function botWants(s,p,id){const nearest=nearestRival(s,p),here=tileType(s,p.pos)
 function botOrderPick(p){const [st,w]=p.offers,stars=Math.min(1,p.stars/st.need)+.25,wins=.3+(p.atk>0?.2:0)+(p.hp>=5?.1:0);return stars>=wins?0:1;}
 // After a rival battle, the player whose turn it is (if still standing) gets the panel they stopped on.
 // Crab fights are the panel's own effect, so they just end the turn.
-export function finishBattle(s){useMap(s.map);if(s.phase==='battle-end'){const b=s.battle;s.battle=null;for(const u of [b.first,b.second]){if(u.player!==undefined)continue;if(u.boss){if(u.hp>0)s.boss=u;else{s.boss=null;s.bossDone=true;s.bossReturn=s.chapter+BOSS.respawn;log(s,`The Boss panels turn back into Encounters. ${BOSS.name} returns in ${BOSS.respawn} chapters.`);}}else if(s.wild)s.wild[u.id]=u;}if(b.challenge&&current(s).hp>0)land(s);else finish(s);}return s;}
+export function finishBattle(s){useMap(s.map);if(s.phase==='battle-end'){const b=s.battle;s.battle=null;for(const u of [b.first,b.second]){if(u.player!==undefined)continue;if(u.boss){if(u.hp>0)s.boss=u;else{s.boss=null;s.bossDone=true;s.bossReturn=s.chapter+BOSS_RULES.respawn;log(s,`The Boss panels turn back into Encounters. ${u.name} returns in ${BOSS_RULES.respawn} chapters.`);}}else if(s.wild)s.wild[u.id]=u;}if(b.challenge&&current(s).hp>0)land(s);else finish(s);}return s;}
 export function botAction(s){useMap(s.map);const p=current(s);switch(s.phase){
   case 'ready':{
     const i=p.hp>0?p.hand.findIndex((id,i)=>canPlay(s,p,i)&&botWants(s,p,id)):-1;

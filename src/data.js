@@ -1,12 +1,16 @@
 import ROSTER from './characters.json' with { type: 'json' };
+import BESTIARY from './enemies.json' with { type: 'json' };
 import { SIGNATURES, PASSIVES } from './abilities.js';
 import COMPACT_SPRITES from './sprites.json' with { type: 'json' };
-import { expandSprites } from './skins.js';
+import COMPACT_ENEMY_SPRITES from './enemy-sprites.json' with { type: 'json' };
+import { expandSprites, ENEMY_SPRITE_BASE } from './skins.js';
 // Sprites: src/img/characters/<folder>/<skin>/…_NN.png, listed in src/sprites.json by scripts/sprites.mjs
 // (npm run sprites). Every character has a "default" skin; the other skin folders (recolors,
 // alternatives) are picked in the lobby. A skin's poses map to files; a missing pose falls back to idle.
 export const SPRITES=expandSprites(COMPACT_SPRITES);
 export const skinsFor=folder=>SPRITES[folder]||[];
+// Enemy sprites: src/img/enemies/<folder>/<skin>/…, listed in src/enemy-sprites.json the same way. Enemies wear their default skin.
+export const ENEMY_SPRITES=expandSprites(COMPACT_ENEMY_SPRITES,ENEMY_SPRITE_BASE);
 // The roster is data: src/characters.json. Each entry names its sprite folder, its stats, and a passive and
 // a signature from abilities.js with their parameters ("name", "icon" and "text" are display only;
 // everything else is a parameter). makeCharacter turns an entry into the flat shape the game and UI use.
@@ -69,23 +73,36 @@ export const CARDS = {
 // Deck building: each player brings a 10-card deck, at most 3 copies
 // of a card (fewer when the card says so). The four decks and one Golden Shell per player are
 // shuffled together into the shared center deck everyone draws from.
-// Wild creatures: each Encounter picks one of these at random. A creature keeps
-// its damage between fights and only comes back fresh (full HP, base stars) after someone defeats it.
-// It also pockets the stars it takes from players it KOs, and pays them all to whoever beats it.
-export const WILD={
-  crab:{name:'Beach crab',hp:3,atk:0,def:-1,evd:-1,stars:0,text:'Pinchy but slow.'},
-  seagull:{name:'Seagull',hp:3,atk:1,def:-1,evd:1,stars:0,text:'Hits hard, hard to catch.'},
-  puffer:{name:'Pufferfish',hp:4,atk:-1,def:1,evd:-1,stars:0,text:'Puffs up and soaks hits.'},
-};
+// Enemies are data: src/enemies.json, all loaded here. Like characters, each entry has an id, a name and stats
+// (hp, atk, def, evd), but no passive or signature. isBoss splits them into wild creatures and bosses.
+// "sprites" names its folder under src/img/enemies (defaults to the id).
+// Optional: "title", "text", "stars" (starting pocket, 0). makeEnemy turns an entry into the flat shape the game uses.
+export function makeEnemy(e){
+  if(typeof e.isBoss!=='boolean')throw Error(`${e.id}: enemies need "isBoss": true or false`);
+  const skin=ENEMY_SPRITES[e.sprites||e.id]?.[0];
+  if(!skin)throw Error(`${e.id}: no sprites in src/img/enemies/${e.sprites||e.id}/ (run npm run sprites)`);
+  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),isBoss:e.isBoss,...e.stats,stars:e.stars??0,text:e.text??'',sprites:skin.poses,top:skin.top};
+}
+export const ENEMIES=BESTIARY.map(makeEnemy);
+// Wild creatures and bosses, by id. Each match draws its own line-up from these (engine.js pickEnemies):
+// WILD_PER_GAME random wild creatures and one random boss.
+export const WILD=Object.fromEntries(ENEMIES.filter(e=>!e.isBoss).map(e=>[e.id,e]));
 export const WILD_IDS=Object.keys(WILD);
+export const BOSSES=Object.fromEntries(ENEMIES.filter(e=>e.isBoss).map(e=>[e.id,e]));
+export const BOSS_IDS=Object.keys(BOSSES);
+export const enemyById=id=>WILD[id]||BOSSES[id];
+export const WILD_PER_GAME=3;
+if(!WILD_IDS.length||!BOSS_IDS.length)throw Error('src/enemies.json needs at least one wild enemy and one with "isBoss": true');
+// A wild creature keeps its damage between fights and only comes back fresh (full HP, base stars) after
+// someone defeats it. It also pockets the stars it takes from players it KOs, and pays them all to whoever beats it.
 // Bounties (v0.88): beating a wild creature pays a flat 10 stars and beating a boss a flat 100.
 // (v0.77 multiplied them by how many were beaten this match, which snowballed late game.) Stars a unit took from players it KO'd are paid on top.
 export const WILD_REWARD=10;
-// The boss: the first time anyone reaches level 4, every
+// The boss rules (the boss's stats come from enemies.json): the first time anyone reaches level 4, every
 // Encounter panel turns into a Boss panel at the start of the next turn. The boss never heals between
 // fights, pockets the stars of players it KOs, and pays 3 wins plus all its stars to whoever beats it.
 // Then the panels go back to Encounters, and a fresh boss returns 10 chapters after each defeat (v0.78).
-export const BOSS={id:'kingfin',name:'Kingfin',title:'Lifeguard of the Deep',hp:10,atk:3,def:2,evd:-1,stars:0,reward:100,wins:3,level:4,respawn:10,text:'A great shark with a whistle. Tough, hits hard, slow to dodge.'};
+export const BOSS_RULES={reward:100,wins:3,level:4,respawn:10};
 export const DECK_LIMIT=10;
 export const HYPERS_PER_PLAYER=1;
 export const DECK_SIZE=4*(DECK_LIMIT+HYPERS_PER_PLAYER);
@@ -118,7 +135,7 @@ export const PANEL = {
  drop:{name:'Drop', color:'#9cb8e6', icon:'drop', text:'Lose stars equal to a die roll × your level.'},
  draw:{name:'Draw', color:'#a6d495', icon:'cards', text:'Draw a card from the shared deck.'},
  encounter:{name:'Encounter', color:'#ee9c90', icon:'sword', text:'Battle a random wild creature: a crab, a seagull or a pufferfish. They keep their damage until beaten. Beating one awards 1 win and 10 stars, plus any stars it took from players.'},
- boss:{name:'Boss', color:'#d9776a', icon:'sword', text:'Battle Kingfin, the boss shark (10 HP, ATK +3, DEF +2, EVD −1). It keeps its damage. Beating it awards 3 wins and 100 stars, plus any stars it took from players.'},
+ boss:{name:'Boss', color:'#d9776a', icon:'sword', text:'Battle this match’s boss. It keeps its damage. Beating it awards 3 wins and 100 stars, plus any stars it took from players.'},
  neutral:{name:'Rest', color:'#c2c9c2', icon:'palm', text:'Catch your breath. No panel effect.'},
  party:{name:'Party', color:'#c7a3df', icon:'party', text:'Take 3 × your level in stars, or risk a roll: 1–2 lose 3×, 3–4 gain 5×, 5–6 gain 8×.'},
  kiosk:{name:'Coconut', color:'#8ed2c4', icon:'coconut', text:'Choose a free coconut to heal 2 HP, or browse the stall and draw a card.'},

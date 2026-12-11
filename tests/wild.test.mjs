@@ -2,21 +2,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
-import { createGame, dispatch, finishBattle } from '../src/engine.js';
+import './fixture-enemies.mjs';
+import { createGame as newGame, dispatch, finishBattle } from '../src/engine.js';
 import { WILD, WILD_IDS } from '../src/data.js';
+
+// Rule tests pin the line-up to crab, seagull, puffer (in that order) so the scripted rng picks a known creature.
+const LINEUP=['crab','seagull','puffer'];
+const createGame=(...a)=>{const s=newGame(...a);s.enemies.wild=[...LINEUP];s.wild=Object.fromEntries(LINEUP.map(id=>[id,{...WILD[id],maxHp:WILD[id].hp}]));return s;};
 
 // Walk Abacaxi onto the fixture's Encounter panel (tile 3) with a scripted rng; the first value picks the creature.
 const encounter=(s,queue)=>{s.players[0].pos=2;s.phase='moving';s.remaining=1;s.rng=()=>queue.length?queue.shift():.5;dispatch(s,{type:'step'});dispatch(s,{type:'route',to:3});};
 
 test('three wild creatures, including a seagull, with sane stats',()=>{
- assert.deepEqual(WILD_IDS,['crab','seagull','puffer']);
+ assert.deepEqual([...WILD_IDS].sort(),['crab','puffer','seagull']);
  for(const w of Object.values(WILD))assert.ok(w.hp>=3&&w.stars===0&&w.name);
- const s=createGame('abacaxi',5);assert.deepEqual(Object.keys(s.wild),WILD_IDS);
+ const s=newGame('abacaxi',5);assert.deepEqual(Object.keys(s.wild),s.enemies.wild);
 });
 
 test('an Encounter picks a creature at random',()=>{
- const seen=WILD_IDS.map((id,i)=>{const s=createGame('abacaxi',16);encounter(s,[(i+.5)/3]);return s.battle.defender.id;});
- assert.deepEqual(seen,WILD_IDS);
+ const lineup=LINEUP,seen=lineup.map((id,i)=>{const s=createGame('abacaxi',16);encounter(s,[(i+.5)/lineup.length]);return s.battle.defender.id;});
+ assert.deepEqual(seen,lineup);
  const s=createGame('abacaxi',16);encounter(s,[.5]);assert.equal(s.battle.defender.name,'Seagull');assert.equal(s.battle.defender.atk,1);
 });
 

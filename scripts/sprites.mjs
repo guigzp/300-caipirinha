@@ -1,4 +1,4 @@
-// Scans src/img/characters/ and writes src/sprites.json, the sprite manifest the game reads
+// Scans src/img/characters/ and writes src/sprites.json (and src/img/enemies/ into src/enemy-sprites.json), the sprite manifest the game reads
 // (a browser can't list folders on a static host). Run with `npm run sprites`; `npm run dev` runs it too.
 //
 // Layout: src/img/characters/<character>/<skin>/<anything>_NN.png
@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { POSE_CODES, SPRITE_BASE as BASE, skinName, compactSprites } from '../src/skins.js';
+import { POSE_CODES, SPRITE_BASE as BASE, ENEMY_SPRITE_BASE, skinName, compactSprites } from '../src/skins.js';
 
 export { POSE_CODES, skinName };
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -49,15 +49,15 @@ export const byKey = (a, b) => { const x = skinKey(a), y = skinKey(b); for (let 
 
 // {character: [{id, name, top, poses:{idle, attack, …}}]} with default first. top: first visible row of idle.
 // This is the expanded form; src/sprites.json stores it compacted (see src/skins.js).
-export function scanSprites(root = ROOT) {
-  const out = {}, base = join(root, BASE);
+export function scanSprites(root = ROOT, BASE_DIR = BASE) {
+  const out = {}, base = join(root, BASE_DIR);
   for (const character of dirs(base)) {
     const skins = [];
     for (const id of dirs(join(base, character)).sort(byKey)) {
       const poses = {};
       for (const file of readdirSync(join(base, character, id)).sort()) {
         const m = IMAGE.exec(file), pose = m && POSE_CODES[+m[1]];
-        if (pose && !poses[pose]) poses[pose] = `${BASE}/${character}/${id}/${file}`;
+        if (pose && !poses[pose]) poses[pose] = `${BASE_DIR}/${character}/${id}/${file}`;
       }
       if (poses.idle) skins.push({ id, name: skinName(id), top: pngTop(join(root, poses.idle)), poses: Object.fromEntries(POSE_CODES.filter(p => poses[p]).map(p => [p, poses[p]])) });
     }
@@ -67,9 +67,11 @@ export function scanSprites(root = ROOT) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const manifest = scanSprites(), compact = compactSprites(manifest);
-  // One character per line keeps the file small and its diffs readable.
-  writeFileSync(join(ROOT, 'src/sprites.json'), '{\n' + Object.entries(compact).map(([c, skins]) => ` ${JSON.stringify(c)}: ${JSON.stringify(skins)}`).join(',\n') + '\n}\n');
-  const n = Object.values(manifest).reduce((t, s) => t + s.length, 0);
-  console.log(`src/sprites.json: ${Object.keys(manifest).length} characters, ${n} skins`);
+  for (const [dir, file, what] of [[BASE, 'src/sprites.json', 'characters'], [ENEMY_SPRITE_BASE, 'src/enemy-sprites.json', 'enemies']]) {
+    const manifest = scanSprites(ROOT, dir), compact = compactSprites(manifest);
+    // One character per line keeps the file small and its diffs readable.
+    writeFileSync(join(ROOT, file), '{\n' + Object.entries(compact).map(([c, skins]) => ` ${JSON.stringify(c)}: ${JSON.stringify(skins)}`).join(',\n') + '\n}\n');
+    const n = Object.values(manifest).reduce((t, s) => t + s.length, 0);
+    console.log(`${file}: ${Object.keys(manifest).length} ${what}, ${n} skins`);
+  }
 }

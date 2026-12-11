@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
+import './fixture-enemies.mjs';
 import { createGame, dispatch, canPlay, finishBattle, DECK_SIZE, tileType as tileTypeOf } from '../src/engine.js';
 import { CARDS, DECK_CARDS, DECK_LIMIT, STARTER_DECK, validDeck, randomDeck, maxCopies } from '../src/data.js';
 

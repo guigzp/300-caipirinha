@@ -3,8 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
+import './fixture-enemies.mjs';
 import { createGame, dispatch, finishBattle, tileType, botAction, bounty } from '../src/engine.js';
-import { BOSS, PANEL } from '../src/data.js';
+import { BOSSES, BOSS_RULES, PANEL } from '../src/data.js';
+const BOSS=BOSSES.kingfin;
 
 // Abacaxi, at level 3 with her goal done, walks home (panel 0) from panel 31 and levels up to 4.
 const levelUpTo4=s=>{const p=s.players[0];p.norma=3;p.order={type:'stars',need:1,base:{wins:0}};p.stars=50;p.pos=31;s.phase='moving';s.remaining=1;dispatch(s,{type:'step'});};
@@ -12,7 +14,7 @@ const toBoss=(s,queue)=>{s.players[0].pos=2;s.phase='moving';s.remaining=1;s.rng
 const endTurn=s=>{while(s.phase!=='end'&&s.phase!=='ready'){const a=botAction(s);if(!a)break;dispatch(s,a);}if(s.phase==='end')dispatch(s,{type:'next'});};
 
 test('a boss with its own panel and tougher stats than the wild creatures',()=>{
- assert.equal(BOSS.name,'Kingfin');assert.ok(BOSS.hp>=7&&BOSS.atk>=2);assert.equal(BOSS.wins,3);
+ assert.equal(BOSS.name,'Kingfin');assert.ok(BOSS.hp>=7&&BOSS.atk>=2);assert.equal(BOSS_RULES.wins,3);assert.equal(createGame('abacaxi',3).enemies.boss,'kingfin');
  assert.ok(PANEL.boss.name==='Boss');
  const s=createGame('abacaxi',3);assert.equal(s.boss,null);assert.equal(tileType(s,3),'encounter');
 });

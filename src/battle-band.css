@@ -12,7 +12,7 @@
 .side-right .bb-stage{flex-direction:row-reverse}
 .bb-figure{position:relative;width:120px;height:172px;display:grid;place-items:end center}
 .bb-figure>svg.figure{position:relative;z-index:1;width:112px;height:168px;filter:drop-shadow(0 6px 6px #6a4b2a40)}
-.bb-figure>svg.crab-portrait{position:relative;z-index:1;width:150px;height:138px;margin-bottom:-20px}.bb-figure>svg.crab-portrait>ellipse:first-child{display:none}
+
 .bb-ring{position:absolute;left:50%;bottom:0;width:150px;height:36px;transform:translate(-50%,40%);border-radius:50%;border:3px solid var(--fighter);background:color-mix(in srgb,var(--fighter),transparent 70%)}
 .is-choosing .bb-ring{animation:bb-ring 1.1s ease-in-out infinite}
 @keyframes bb-ring{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--fighter),transparent 55%)}}
@@ -67,7 +67,7 @@
  .bb-layer .battle-modal.bb-band{padding:18px 0 14px}
  .bb-fighters{padding:0 6px}
  .bb-stage,.side-right .bb-stage{flex-direction:column;align-items:center;gap:4px}
- .bb-figure{width:84px;height:122px}.bb-figure>svg.figure{width:80px;height:120px}.bb-figure>svg.crab-portrait{width:104px;height:96px;margin-bottom:-14px}.bb-ring{width:104px;height:26px}
+ .bb-figure{width:84px;height:122px}.bb-figure>svg.figure{width:80px;height:120px}.bb-ring{width:104px;height:26px}
  .bb-rolls{order:2;margin:10px 0 0;min-width:0;flex-direction:row;gap:10px}.bb-readout small{font-size:11px}.bb-readout>b{font-size:34px;-webkit-text-stroke:4px #1d4c46}
  .bb-plate,.side-right .bb-plate{flex-direction:column}.bb-hp{width:58px;height:58px;border-width:3px}.bb-hp small{font-size:10px}
  .bb-info,.side-right .bb-info{margin:-8px 0 0;padding:9px 8px 5px;border-radius:12px;border:3px solid var(--fighter);text-align:center}
