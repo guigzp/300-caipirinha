@@ -1218,6 +1218,28 @@
         }
     },
     {
+        "id": "non",
+        "name": "Non",
+        "sprites": "non",
+        "stats": {
+            "hp": 7,
+            "atk": 1,
+            "def": 1,
+            "evd": -2,
+            "rec": 6
+        },
+        "passive": {
+            "id": "none",
+            "name": "Slow & steady",
+            "text": "7 HP and sturdy defense. Recovery starts at 6."
+        },
+        "signature": {
+            "id": "pitch_tent",
+            "name": "Beach Tent",
+            "icon": "tent"
+        }
+    },
+    {
         "id": "npoppo",
         "name": "Npoppo",
         "sprites": "npoppo",
