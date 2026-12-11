@@ -155,9 +155,9 @@ test('roll presentation records actual dice in order without consuming extra ran
  const s=createGame('abacaxi',42,undefined,undefined,{bots:['cherry','cranberry','abacate']}),p=s.players[0],q=s.players[1];q.pos=1;s.phase='moving';s.remaining=1;let calls=0;s.rng=()=>{calls++;return .34;};
  dispatch(s,{type:'step'});dispatch(s,{type:'challenge',player:1});dispatch(s,{type:'battle-card'});
  assert.equal(calls,2);
- assert.deepEqual(s.rolls,[{value:3,label:'Attack',actor:'Abacaxi'},{value:3,label:'Defense',actor:'Cherry'}]);
- dispatch(s,{type:'attack'});assert.deepEqual(s.rolls,[{value:3,label:'Attack',actor:'Cherry'}]);
- dispatch(s,{type:'defend',mode:'evade'});assert.deepEqual(s.rolls,[{value:3,label:'Evasion',actor:'Abacaxi'}]);
+ assert.deepEqual(s.rolls,[{value:3,label:'Attack',actor:'Abacaxi',actorId:'abacaxi'},{value:3,label:'Defense',actor:'Cherry',actorId:'cherry'}]);
+ dispatch(s,{type:'attack'});assert.deepEqual(s.rolls,[{value:3,label:'Attack',actor:'Cherry',actorId:'cherry'}]);
+ dispatch(s,{type:'defend',mode:'evade'});assert.deepEqual(s.rolls,[{value:3,label:'Evasion',actor:'Abacaxi',actorId:'abacaxi'}]);
  assert.equal(calls,4);
 });
 

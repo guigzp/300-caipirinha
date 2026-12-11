@@ -50,7 +50,8 @@ test('battle fighters show attack on the striker and sad, happy or out on the ta
  assert.deepEqual(poses(),['attack','sad']);
  s.battle.exchanges[0].damage=0;assert.deepEqual(poses(),['attack','happy']);
  b.hp=0;assert.deepEqual(poses(),['attack','out']);
- const rolling={rolls:[{label:'Defense',actor:b.name}],index:0,stage:'tumbling',next:s};b.hp=3;s.battle.exchanges=[];
+ // Fighters are told apart by id, so a character facing an enemy of the same name doesn't pose along with it.
+ a.name=b.name;const rolling={rolls:[{label:'Defense',actor:b.name,actorId:b.id}],index:0,stage:'tumbling',next:s};b.hp=3;s.battle.exchanges=[];
  assert.deepEqual([...combatOverlay(s,()=>false,rolling).matchAll(/<image href="([a-z]+)\.png"/g)].map(m=>m[1]),['idle','action']);
 });
 

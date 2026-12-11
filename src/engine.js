@@ -66,7 +66,7 @@ function draw(s,p){if(!s.deck.length)s.deck=shuffle(s,s.discard.splice(0));if(s.
 // Boosts, Double and urchin slowdowns still apply. Bots and out-of-range picks roll as usual.
 function pickedRoll(s,p,pick){const tw=eventOn(s,'breeze');return (s.humans??[0]).includes(p.player)&&Number.isInteger(pick)&&pick>=(tw?2:1)&&pick<=(tw?12:6);}
 function moveBy(s,p,d,verb){const base=p.double?d*2:d;s.remaining=Math.max(1,base+p.boost-p.slow);p.boost=0;p.double=false;p.slow=0;log(s,`${p.name} ${verb} ${d}${s.remaining!==d?' → '+s.remaining:''} to move.`);s.phase='moving';}
-function die(s,label){const d=roll(s);const actor=label==='Attack'?s.battle.attacker:['Defense','Evasion'].includes(label)?s.battle.defender:current(s);s.lastRoll={value:d,label,actor:actor.name};s.rolls.push(s.lastRoll);return d;}
+function die(s,label){const d=roll(s);const actor=label==='Attack'?s.battle.attacker:['Defense','Evasion'].includes(label)?s.battle.defender:current(s);s.lastRoll={value:d,label,actor:actor.name,actorId:actor.id};s.rolls.push(s.lastRoll);return d;}
 function current(s){return s.players[s.turn];}
 export function canPlay(s,p,index,battle=false){
   const id=p.hand[index],c=CARDS[id];
@@ -98,14 +98,14 @@ export function dispatch(s,action){useMap(s.map);
     case 'roll': if(s.phase==='ready'){
       s.feedback=null;
       if(p.hp===0){const r=die(s,'Recovery');if(r>=p.recovery){p.hp=p.maxHp;p.recovery=p.rec;log(s,`${p.name} recovers with ${r}. Back in the sunshine!`);}else{p.recovery=Math.max(1,p.recovery-1);log(s,`${p.name} rolls ${r}. Recovery is now ${p.recovery}+.`);}finish(s);}
-      else if(pickedRoll(s,p,action.pick)){const d=action.pick,tw=eventOn(s,'breeze');s.lastRoll={value:d,label:'Movement',actor:p.name,picked:true,note:'Picked'};if(tw){s.lastRoll.dice=[Math.min(6,d-1),d-Math.min(6,d-1)];s.lastRoll.sum=true;}s.rolls.push(s.lastRoll);p.lucky=false;moveBy(s,p,d,'picks');}
+      else if(pickedRoll(s,p,action.pick)){const d=action.pick,tw=eventOn(s,'breeze');s.lastRoll={value:d,label:'Movement',actor:p.name,actorId:p.id,picked:true,note:'Picked'};if(tw){s.lastRoll.dice=[Math.min(6,d-1),d-Math.min(6,d-1)];s.lastRoll.sum=true;}s.rolls.push(s.lastRoll);p.lucky=false;moveBy(s,p,d,'picks');}
       else {let d=die(s,'Movement');if(p.lucky){const alt=roll(s);s.lastRoll.dice=[d,alt];if(alt>d){s.lastRoll.value=alt;d=alt;}log(s,`${p.name} rolls two dice (${s.lastRoll.dice.join(' and ')}) and keeps the ${d}.`);p.lucky=false;}
       if(eventOn(s,'breeze')){const d2=roll(s);s.lastRoll.dice=[d,d2];s.lastRoll.sum=true;d+=d2;s.lastRoll.value=d;log(s,`Tailwind! ${p.name} rolls two dice (${s.lastRoll.dice.join(' + ')}).`);}
       moveBy(s,p,d,'rolls');}
     }break;
     case 'step': if(s.phase==='moving')move(s);break;
     case 'sprint': if(s.phase==='sprint'){const pick=Number.isInteger(action.pick)&&action.pick>=1&&action.pick<=6?action.pick:null;
-      if(pick){s.lastRoll={value:pick,label:'Sprint',actor:p.name,picked:true,note:'Picked'};s.rolls.push(s.lastRoll);}sprint(s,p,pick??die(s,'Sprint'));}break;
+      if(pick){s.lastRoll={value:pick,label:'Sprint',actor:p.name,actorId:p.id,picked:true,note:'Picked'};s.rolls.push(s.lastRoll);}sprint(s,p,pick??die(s,'Sprint'));}break;
     case 'pier': if(s.phase==='pier'&&s.piers?.includes(action.to))sail(s,p,action.to);break;
     case 'route': if(s.phase==='route'&&edgesFrom(s,p.pos).includes(action.to)){stepTo(s,action.to);}break;
     case 'home': if(s.phase==='home'){if(action.stop){s.remaining=0;land(s);}else afterHome(s);}break;

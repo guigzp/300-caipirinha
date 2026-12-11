@@ -8,7 +8,7 @@ import { createGame, dispatch } from '../src/engine.js';
 const fresh=()=>{const s=createGame('abacaxi',42);s.rng=()=>{throw new Error('a picked roll should not use the dice');};return s;};
 
 test('the human moves exactly the picked number, with boosts still applied',()=>{
- for(const pick of [1,6]){const s=fresh();dispatch(s,{type:'roll',pick});assert.equal(s.remaining,pick);assert.equal(s.phase,'moving');assert.deepEqual(s.rolls,[{value:pick,label:'Movement',actor:'Abacaxi',picked:true,note:'Picked'}]);}
+ for(const pick of [1,6]){const s=fresh();dispatch(s,{type:'roll',pick});assert.equal(s.remaining,pick);assert.equal(s.phase,'moving');assert.deepEqual(s.rolls,[{value:pick,label:'Movement',actor:'Abacaxi',actorId:'abacaxi',picked:true,note:'Picked'}]);}
  const s=fresh(),p=s.players[0];p.boost=2;p.lucky=true;dispatch(s,{type:'roll',pick:3});assert.equal(s.remaining,5);assert.equal(p.lucky,false);assert.match(s.log[0].text,/picks 3 → 5/);
 });
 

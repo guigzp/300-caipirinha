@@ -184,7 +184,7 @@ function trackStarPoses(){const now=game.players.map(p=>p.stars),home=game.homeA
  now.forEach((v,i)=>{if(v!==prev.stars[i])flashPose(i,v>prev.stars[i]?'happy':'out');});
  if(home!==undefined&&home!==prev.home)flashPose(game.homeArrival.player,game.homeArrival.done?'happy':'out');}
 function boardPoses(){const poses=Object.fromEntries(Object.entries(starPoses).map(([i,v])=>[i,v.pose]));if(cardReveal?.kind==='draw')poses[0]='happy';
- const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return poses;const p=game.players.find(q=>q.name===r.actor);if(p)poses[p.player]='action';return poses;}
+ const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return poses;const p=game.players.find(q=>q.id===r.actorId);if(p)poses[p.player]='action';return poses;}
 function battleModal(presentation){return combatOverlay(game,canPlay,rolling,{...presentation,cardPicker:battlePick});}
 // Actions, their animations and the automatic turn steps live in sequencer.js.
 const {act,schedule}=createSequencer({

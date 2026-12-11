@@ -25,18 +25,18 @@ export function combatOverlay(game,canPlay,animation=null,presentation={}){
  const fighter=p=>{
   let attack=strike?.attacker===p.id?strike:[...exchanges].reverse().find(e=>e.attacker===p.id);
   let defense=[...exchanges].reverse().find(e=>e.defender===p.id);
-  if(preview&&revealed.some(r=>r.actor===p.name&&r.label==='Attack'))attack=previewStrike?.attacker===p.id?previewStrike:[...previewExchanges].reverse().find(e=>e.attacker===p.id);
-  if(preview&&revealed.some(r=>r.actor===p.name&&['Defense','Evasion'].includes(r.label)))defense=[...previewExchanges].reverse().find(e=>e.defender===p.id);
+  if(preview&&revealed.some(r=>r.actorId===p.id&&r.label==='Attack'))attack=previewStrike?.attacker===p.id?previewStrike:[...previewExchanges].reverse().find(e=>e.attacker===p.id);
+  if(preview&&revealed.some(r=>r.actorId===p.id&&['Defense','Evasion'].includes(r.label)))defense=[...previewExchanges].reverse().find(e=>e.defender===p.id);
   const currentRoll=animation?.rolls[animation.index];
-  const resolving=animation?.stage!=='between'&&currentRoll?.actor===p.name&&['Defense','Evasion'].includes(currentRoll.label);
+  const resolving=animation?.stage!=='between'&&currentRoll?.actorId===p.id&&['Defense','Evasion'].includes(currentRoll.label);
   const mode=resolving?(currentRoll.label==='Defense'?'defend':'evade'):defense?.mode;
   // Pose: KO; attack/rolled while this fighter's die is in the air; then hit/evaded while the
   // damage badge shows, attack for the one who landed it; otherwise idle.
-  const rollingNow=currentRoll&&currentRoll.actor===p.name&&animation.stage!=='between';
+  const rollingNow=currentRoll&&currentRoll.actorId===p.id&&animation.stage!=='between';
   const pose=p.hp===0?'out':rollingNow?(currentRoll.label==='Attack'?'attack':'action'):last?.defender===p.id?(last.damage?'sad':'happy'):last?.attacker===p.id?'attack':'idle';
   const cue=mode?`<div class="bb-cue cue-${mode} ${resolving?'is-resolving':''}" role="status">${mode==='defend'?'DEFEND':'EVADE'}</div>`:'';
   const damaged=last?.defender===p.id;
-  const freshRoll=animation?.stage==='landed'&&currentRoll?.actor===p.name;
+  const freshRoll=animation?.stage==='landed'&&currentRoll?.actorId===p.id;
   const active=game.phase==='defense'?b.defender.id===p.id:game.phase==='attack'?b.attacker.id===p.id:game.phase==='battle-card'?p.player===0:false;
   const buffs=preview?.buffs?.[p.player]??b.buffs[p.player]??{};
   const side=p===b.first?'left':'right';
