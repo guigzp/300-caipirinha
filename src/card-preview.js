@@ -56,5 +56,8 @@ export function initCardPreview(root){
 }
 
 // A rival's card (v0.91): the same big card, with who played it, shown for a moment by the app.
-export function showPlayedCard(html){if(!played)return;hide();played.innerHTML=html;played.querySelectorAll('[title]').forEach(el=>el.removeAttribute('title'));requestAnimationFrame(()=>played.classList.add('is-on'));}
-export function hidePlayedCard(){played?.classList.remove('is-on');}
+// The fade-in waits a frame; hiding cancels it. A background tab runs timers but not frames, so without
+// the cancel a hide could land before the show and leave the card stuck on screen once you come back.
+let playedFrame=0;
+export function showPlayedCard(html){if(!played)return;hide();cancelAnimationFrame(playedFrame);played.innerHTML=html;played.querySelectorAll('[title]').forEach(el=>el.removeAttribute('title'));playedFrame=requestAnimationFrame(()=>played.classList.add('is-on'));}
+export function hidePlayedCard(){cancelAnimationFrame(playedFrame);played?.classList.remove('is-on');}
