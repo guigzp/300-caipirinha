@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
+import './fixture-roster.mjs';
 import { CHARACTERS, CARDS, ORDERS, PANEL, DETOURS, FIELD_EVENTS } from '../src/data.js';
 import { cardArt, figure } from '../src/art.js';
 import { createGame } from '../src/engine.js';

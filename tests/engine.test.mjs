@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
+import './fixture-roster.mjs';
 import { createGame, dispatch, botAction, finishBattle, canPlay, qualified, progress, makeOrder, edgesFrom, tileType, BOARD, HOMES, CHARACTERS, DECK_SIZE } from '../src/engine.js';
 
 test('four distinct characters, four players, valid connected board',()=>{

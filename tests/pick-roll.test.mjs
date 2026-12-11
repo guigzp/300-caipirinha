@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
+import './fixture-roster.mjs';
 import { createGame, dispatch } from '../src/engine.js';
 
 const fresh=()=>{const s=createGame('abacaxi',42);s.rng=()=>{throw new Error('a picked roll should not use the dice');};return s;};

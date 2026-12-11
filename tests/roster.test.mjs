@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import './fixture-map.mjs';
 import ROSTER from '../src/characters.json' with { type: 'json' };
+import FIXTURE from './fixture-roster.json' with { type: 'json' };
 import { CHARACTERS, makeCharacter } from '../src/data.js';
 import { SIGNATURES, PASSIVES, passiveMod } from '../src/abilities.js';
 import { createGame, dispatch } from '../src/engine.js';
@@ -46,11 +47,12 @@ test('every skin of every character has its sprites on disk, and idle is always 
 });
 
 test('rules text is written from the parameters, and JSON text overrides it', () => {
-  const abacate = CHARACTERS.find(c => c.id === 'abacate');
+  const fixture = id => makeCharacter(FIXTURE.find(e => e.id === id));
+  const abacate = fixture('abacate');
   assert.equal(abacate.moveText, 'Every rival within 2 panels loses 1 HP (never below 1).');
   assert.equal(abacate.description, 'Gain 2 stars when stopping at home.');
-  assert.equal(CHARACTERS.find(c => c.id === 'abacaxi').moveText, 'Everyone alive heals 1 HP. Abacaxi gains 1 star for each rival who healed.');
-  assert.equal(CHARACTERS.find(c => c.id === 'cherry').description, '7 HP and sturdy defense. Recovery starts at 6.');
+  assert.equal(fixture('abacaxi').moveText, 'Everyone alive heals 1 HP. Abacaxi gains 1 star for each rival who healed.');
+  assert.equal(fixture('cherry').description, '7 HP and sturdy defense. Recovery starts at 6.');
   assert.throws(() => makeCharacter({ ...ROSTER[0], signature: { id: 'nope', name: 'X' } }), /unknown ability "nope"/);
 });
 

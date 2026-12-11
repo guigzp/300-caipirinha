@@ -1,6 +1,7 @@
 // The guided demo (v0.85): an all-bot match whose captions teach the loop, and the picture How to play page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './fixture-roster.mjs';
 import { dispatch,finishBattle } from '../src/engine.js';
 import { demoGame,demoAction,demoBeat,demoDone,demoCaption,BEATS,CORE } from '../src/demo.js';
 import { rulesModal } from '../src/screens.js';

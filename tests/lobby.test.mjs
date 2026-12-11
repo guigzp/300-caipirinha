@@ -1,6 +1,7 @@
 // The lobby (v0.83): pick the island, three field events, your character and three bots, or leave any of them Random.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './fixture-roster.mjs';
 import { createGame, CHARACTERS, MAP_IDS, EVENT_IDS, lobbySlots } from '../src/engine.js';
 
 test('picked bots play, in their slots, and Random slots fill from the characters left',()=>{

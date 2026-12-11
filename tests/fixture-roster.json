@@ -1,0 +1,112 @@
+[
+ {
+  "id": "abacaxi",
+  "name": "Abacaxi",
+  "stats": {
+   "hp": 5,
+   "atk": 0,
+   "def": 0,
+   "evd": 0,
+   "rec": 5
+  },
+  "passive": {
+   "id": "bonus_stars",
+   "amount": 1,
+   "name": "On the house"
+  },
+  "signature": {
+   "id": "heal_all",
+   "amount": 1,
+   "name": "Round on Me",
+   "icon": "coconut"
+  }
+ },
+ {
+  "id": "cherry",
+  "name": "Cherry",
+  "stats": {
+   "hp": 7,
+   "atk": 1,
+   "def": 1,
+   "evd": -2,
+   "rec": 6
+  },
+  "passive": {
+   "id": "none",
+   "name": "Slow & steady",
+   "text": "7 HP and sturdy defense. Recovery starts at 6."
+  },
+  "signature": {
+   "id": "pitch_tent",
+   "name": "Beach Tent",
+   "icon": "tent"
+  }
+ },
+ {
+  "id": "cranberry",
+  "name": "Cranberry",
+  "stats": {
+   "hp": 4,
+   "atk": -1,
+   "def": 0,
+   "evd": 2,
+   "rec": 5
+  },
+  "passive": {
+   "id": "home_heal",
+   "amount": 1,
+   "name": "Sea breeze"
+  },
+  "signature": {
+   "id": "ferry_warp",
+   "name": "Perfect Wave",
+   "icon": "boat"
+  }
+ },
+ {
+  "id": "abacate",
+  "name": "Abacate",
+  "stats": {
+   "hp": 5,
+   "atk": 1,
+   "def": 0,
+   "evd": -1,
+   "rec": 5
+  },
+  "passive": {
+   "id": "home_stars",
+   "amount": 2,
+   "name": "Good fats"
+  },
+  "signature": {
+   "id": "area_damage",
+   "radius": 2,
+   "amount": 1,
+   "name": "Avocado Toss",
+   "icon": "drop"
+  }
+ },
+ {
+  "id": "alicianrone",
+  "name": "Alicianrone",
+  "stats": {
+   "hp": 5,
+   "atk": 1,
+   "def": 0,
+   "evd": 0,
+   "rec": 5
+  },
+  "passive": {
+   "id": "home_heal",
+   "amount": 2,
+   "name": "Passion"
+  },
+  "signature": {
+   "id": "area_damage",
+   "radius": 3,
+   "amount": 1,
+   "name": "Seed Burst",
+   "icon": "drop"
+  }
+ }
+]

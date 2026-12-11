@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
+import './fixture-roster.mjs';
 import { createGame, dispatch, eventOn, eventsAt, nextEvent, tileType, edgesFrom, stepEffect, blastArea, canPlay, BOARD, HOMES, CARDS } from '../src/engine.js';
 import { FIELD_EVENTS, EVENT_IDS, EVENT_SLOTS } from '../src/data.js';
 import { movementRoutes } from '../src/routes.js';

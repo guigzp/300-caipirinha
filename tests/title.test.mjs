@@ -12,7 +12,7 @@ test('the menu offers local play and a disabled online button',()=>{
  assert.match(html,/data-action="title-play"/);
  assert.match(html,/<button class="ts-online" data-action="title-online" disabled/);
  for(const action of ['rules','title-settings'])assert.match(html,new RegExp(`data-action="${action}"`));
- assert.equal((html.match(/class="ts-pal"/g)||[]).length,CHARACTERS.length);
+ assert.equal((html.match(/class="ts-pal"/g)||[]).length,Math.min(6,CHARACTERS.length)); // the lineup shows the first six
 });
 
 test('settings show the current switches and pace',()=>{
