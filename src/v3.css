@@ -155,7 +155,6 @@ body:has(.spectator-layer) .roll-overlay{pointer-events:none;cursor:default}
 /* ---- v0.10 walking figures ---- */
 .standing-pawn .pawn-body{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 4px 3px #0b2e3355)}
 .standing-pawn.current-token .pawn-body{animation:none}
-.walker.face-left{transform:scaleX(-1)}
 .figure .fig-body{transform-box:view-box;transform-origin:50px 146px}
 .walker:not(.is-walking) .fig-body{animation:fig-idle 1.08s ease-in-out infinite}
 .walker.is-walking .fig-body{animation:fig-bob var(--walk) linear 1}
