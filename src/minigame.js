@@ -93,14 +93,18 @@ function rivalText(g,id,final,t,span){if(id==='slide'){const at=final?g.max-fina
 export function mountMinigame(root,game,onScore){const m=game.minigame,id=m.id,g=MINIGAMES[id],me=game.players[0],rivals=game.players.filter(q=>q.player!==0);
  const lander=game.players[m.player];let stop=null,sent=false,ticker=null;
  const strip=`<ul class="mg-rivals" aria-label="Rivals">${rivals.map(q=>`<li data-rival="${q.player}">${face(q)}<b>${q.name}</b><span class="mg-live">ready</span></li>`).join('')}</ul>`;
- root.innerHTML=`<div class="mg-layer"><section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mg-title"><span class="eyebrow">MINI-GAME · EVERYONE PLAYS</span><h2 id="mg-title">${icon(g.icon)} ${g.name}</h2><div class="mg-body"><p class="mg-who">${lander.player===0?'You':lander.name} landed on a Mini-game panel. Best score wins.</p><p class="mg-rules">${g.rules}</p>${prizes(me.norma)}${strip}<button class="primary mg-start">${icon('play')} Start</button></div></section></div>`;
+ root.innerHTML=`<div class="mg-layer"><section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mg-title"><span class="eyebrow">MINI-GAME · EVERYONE PLAYS</span><h2 id="mg-title">${icon(g.icon)} ${g.name}</h2><div class="mg-body"><p class="mg-who">${lander.player===0?'You':lander.name} landed on a Mini-game panel. Best score wins.</p><p class="mg-rules">${g.rules}</p>${prizes(me.norma)}${strip}<button class="primary mg-start">${icon('play')} Start</button></div><button class="mg-quit" type="button">Give up · score 0</button></section></div>`;
  const body=root.querySelector('.mg-body'),start=root.querySelector('.mg-start');start.focus({preventScroll:true});
  start.addEventListener('click',()=>{body.innerHTML=`<div class="mg-hud" aria-live="polite"></div><div class="mg-stage mg-${id}"></div>${strip}`;const hud=body.firstChild;
   const began=performance.now(),spans=Object.fromEntries(rivals.map(q=>[q.player,g.time*(.6+Math.random()*.4)]));
   const tick=()=>{const t=(performance.now()-began)/1000;for(const q of rivals){const el=body.querySelector(`[data-rival="${q.player}"] .mg-live`);if(el)el.textContent=rivalText(g,id,m.scores[q.player]??0,t,spans[q.player]);}};
   ticker=setInterval(tick,250);tick();
   stop=GAMES[id](body.children[1],text=>{hud.textContent=text;},score=>{if(sent)return;sent=true;clearInterval(ticker);onScore(score);});});
- return ()=>{clearInterval(ticker);stop?.();root.innerHTML='';};}
+ // Give up: a second tap within 3 seconds ends your game now with a score of 0.
+ const quit=root.querySelector('.mg-quit');let armed=0;
+ quit.addEventListener('click',()=>{if(sent)return;if(!armed){quit.textContent='Tap again to give up';quit.classList.add('is-armed');armed=setTimeout(()=>{armed=0;quit.textContent='Give up · score 0';quit.classList.remove('is-armed');},3000);return;}
+  clearTimeout(armed);sent=true;clearInterval(ticker);stop?.();stop=null;onScore(0);});
+ return ()=>{clearInterval(ticker);clearTimeout(armed);stop?.();root.innerHTML='';};}
 
 // The results window: everyone's score, place and prize, best first. spectator: no button.
 export function minigameResult(game,{spectator=false}={}){const m=game.minigame,g=MINIGAMES[m.id];

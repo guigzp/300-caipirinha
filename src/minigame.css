@@ -16,6 +16,7 @@
 .mg-stage+.mg-rivals{margin-bottom:0}
 .mg-start{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 18px 'Outfit',sans-serif;border:2px solid var(--coral-lo);border-radius:18px;background:linear-gradient(var(--coral-hi),var(--coral));box-shadow:inset 0 -5px 0 var(--coral-lo);color:var(--ink);cursor:pointer}
 .mg-start .icon{width:20px;height:20px}.mg-start:focus-visible{outline:3px solid #edfca8;outline-offset:3px}
+.mg-quit{display:block;margin:12px auto 0;padding:6px 14px;border:0;border-radius:999px;background:transparent;font:700 13px 'Outfit',sans-serif;color:var(--ink);opacity:.7;cursor:pointer}.mg-quit:hover,.mg-quit:focus-visible{opacity:1;background:#ffffff73}.mg-quit:focus-visible{outline:3px solid #edfca8;outline-offset:2px}.mg-quit.is-armed{opacity:1;background:var(--coral);color:var(--ink)}
 .mg-hud{margin:0 0 10px;padding:6px 12px;border-radius:999px;background:#ffffffa6;font:800 15px 'Outfit',sans-serif;display:inline-block;min-width:60%}
 .mg-stage{display:grid;place-items:center}
 .mg-stage button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
