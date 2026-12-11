@@ -21,8 +21,7 @@ import { rulesModal,victoryModal } from './screens.js';
 import { lobbyModal,loadLobby,saveLobby,cycleLobby,togglePool,rosterModal,rosterList,pickLobby } from './lobby.js';
 import { titleScreen,VERSION } from './title.js';
 import { deckBuilderModal,loadDeck,sortDeck } from './deck-builder.js';
-import { STARTER_DECK,randomDeck,maxCopies,DECK_LIMIT,validDeck,useMap } from './data.js';
-import { demoGame,demoAction,demoBeat,demoDone,demoCaption } from './demo.js';
+import { STARTER_DECK,randomDeck,maxCopies,DECK_LIMIT,validDeck } from './data.js';
 
 // The lobby's picks (v0.83): island, your character, three bots and three events; Random where left open.
 let lobby=loadLobby(localStorage);
@@ -34,9 +33,6 @@ let rolling=null;
 let title=true,titleView='menu';
 // Which full-screen menu is open; the Lobby opens at its top and a title panel scrolls into view, so Back is on screen.
 let screenKey='';
-// The guided demo (v0.85): an all-bot match with captions. demo holds the captions seen so far and the
-// table it replaced (stash), which comes back when the demo ends.
-let demo=null;
 // Deck building: the saved deck, and the draft being edited while the builder is open.
 let myDeck=loadDeck(localStorage),deckDraft=null,deckFilter='all';
 // Bot-vs-bot fights show in a compact corner window; they can be skipped once or always.
@@ -48,7 +44,7 @@ let cardReveal=null,discardSelection=null,rivalCard=null,rivalTimer=0;
 let battleClosing=false, previousCombat='', previousPhase='', previousExchange='';
 let routePlan=null,previousRouteChoice='';
 let cameraCleanup,boundMap;
-const pace=()=>demo?PACES[1]:PACES[paceIndex];
+const pace=()=>PACES[paceIndex];
 let turnCards=false,choiceMin=false,battlePick=false,logOpen=false, legendOpen=false, zoom=1, pan={x:0,y:0}, suppressTileClick=false;
 const app=document.querySelector('#app');
 app.className='fullscreen-game';
@@ -63,14 +59,11 @@ initCardPreview(app);
 music.start();
 const player=()=>game.players[game.turn];
 const isBattle=()=>['battle-card','attack','defense','battle-end'].includes(game.phase);
-const humanBattle=()=>!demo&&game.battle&&(game.battle.first.player===0||game.battle.second.player===0);
+const humanBattle=()=>game.battle&&(game.battle.first.player===0||game.battle.second.player===0);
 // Mini-game results wait for you whoever landed on the panel, since everyone played (v0.93).
-const needsChoice=()=>!demo&&(game.turn===0&&(game.phase==='ready'&&!game.battle||['kiosk','party','home','challenge','norma','discard','special','sprint'].includes(game.phase))||game.phase==='minigame'&&!!game.minigame?.over);
+const needsChoice=()=>(game.turn===0&&(game.phase==='ready'&&!game.battle||['kiosk','party','home','challenge','norma','discard','special','sprint'].includes(game.phase))||game.phase==='minigame'&&!!game.minigame?.over);
 
 function render(){
- if(demo?.leaving&&!rolling&&!ferry&&!cardReveal)finishDemo();
- if(demo&&game.phase==='won')demo.finale=true;
- app.classList.toggle('is-demo',!!demo);
  const choice=needsChoice(),showChoice=choice&&!setup&&!rules&&!rolling&&!ferry&&!cardReveal;
  if(!showChoice)choiceMin=false;
  app.classList.toggle('is-choice',choice&&!choiceMin);
@@ -93,21 +86,19 @@ function render(){
  renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,ferry,poses:boardPoses()});
  // The log reads oldest to newest; it follows new entries only when you are already at the bottom.
  const logBox=document.querySelector('.log'),logAtEnd=!logBox||logBox.scrollHeight-logBox.scrollTop-logBox.clientHeight<12;
- patchHTML(interfaceRoot,`<header class="topbar"><a class="brand" href="./" aria-label="300% Caipirinha home">${icon('lime')}<span><b>300<span>%</span></b><strong>CAIPIRINHA</strong></span></a><div class="session-label"><span class="session-dot"></span>${demo?'DEMO MATCH <span class="divider">/</span> 4 BOTS':'LOCAL TABLE <span class="divider">/</span> YOU + 3 BOTS'}</div><nav><button class="quiet" data-action="fullscreen" title="Toggle fullscreen">⛶ <span>Fullscreen</span></button><button class="quiet" data-action="log" aria-label="Toggle event log" aria-expanded="${logOpen}">${icon('cards')}<span>Log</span></button><button class="quiet" data-action="speed" aria-label="Change game pace, currently ${pace().label}" title="Game pace: ${pace().label}. Click to change.">${pace().label} <span>pace</span></button><button class="quiet" data-action="toggle-fights" aria-pressed="${skipBotFights}" title="${skipBotFights?'Bot fights are skipped. Click to watch them.':'Bot fights play in a small window. Click to skip them.'}">${icon(skipBotFights?'skip':'eye')}<span>${skipBotFights?'Skip bot fights':'Watch bot fights'}</span></button><button class="quiet" data-action="music" aria-pressed="${music.on}" title="${music.on?'Music is on. Click to turn it off.':'Music is off. Click to turn it on.'}">${icon(music.on?'music':'music-off')}<span>Music</span></button><button class="quiet" data-action="rules" aria-label="How to play">${icon('help')}<span>How to play</span></button><button class="outline" data-action="new">New match</button></nav></header>
+ patchHTML(interfaceRoot,`<header class="topbar"><a class="brand" href="./" aria-label="300% Caipirinha home">${icon('lime')}<span><b>300<span>%</span></b><strong>CAIPIRINHA</strong></span></a><div class="session-label"><span class="session-dot"></span>LOCAL TABLE <span class="divider">/</span> YOU + 3 BOTS</div><nav><button class="quiet" data-action="fullscreen" title="Toggle fullscreen">⛶ <span>Fullscreen</span></button><button class="quiet" data-action="log" aria-label="Toggle event log" aria-expanded="${logOpen}">${icon('cards')}<span>Log</span></button><button class="quiet" data-action="speed" aria-label="Change game pace, currently ${pace().label}" title="Game pace: ${pace().label}. Click to change.">${pace().label} <span>pace</span></button><button class="quiet" data-action="toggle-fights" aria-pressed="${skipBotFights}" title="${skipBotFights?'Bot fights are skipped. Click to watch them.':'Bot fights play in a small window. Click to skip them.'}">${icon(skipBotFights?'skip':'eye')}<span>${skipBotFights?'Skip bot fights':'Watch bot fights'}</span></button><button class="quiet" data-action="music" aria-pressed="${music.on}" title="${music.on?'Music is on. Click to turn it off.':'Music is off. Click to turn it on.'}">${icon(music.on?'music':'music-off')}<span>Music</span></button><button class="quiet" data-action="rules" aria-label="How to play">${icon('help')}<span>How to play</span></button><button class="outline" data-action="new">New match</button></nav></header>
  <main class="game-shell">${tableBar()}
  <div class="table-layout">
  <aside class="right-rail"><section class="activity ${logOpen?'is-open':''}"><div class="section-label"><span>TABLE TALK</span>${icon('cards')}</div><div class="log" role="log">${game.log.slice(0,60).reverse().map((x,i,all)=>`<p class="${i===all.length-1?'latest':''}"><span>${String(x.chapter).padStart(2,'0')}</span>${x.text}</p>`).join('')}</div></section></aside></div>
  <section class="hand-area ${game.players[0].hand.length?'':'is-empty'}" aria-label="Your hand"><div class="hand">${handCards()}</div></section>
  </main><footer class="footer"><span>300% CAIPIRINHA <span class="version">ISLAND MIX · ${VERSION}</span></span><span>Made for a laid-back, luck-filled little rivalry.</span></footer>
- ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&!title&&!deckDraft&&roster?rosterModal(lobby,roster):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({demo:!(rolling||ferry||cardReveal),inMatch:started&&!setup}):''}${game.phase==='won'&&!setup&&!demo?victoryModal(game):''}${demo&&!demo.leaving&&(demo.caption||demo.finale)?demoCaption({...demo.caption,seen:demo.seen,holding:demo.holding,finale:demo.finale,backToMatch:demo.stash.started&&!demo.stash.setup}):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${demo&&game.phase==='minigame'&&game.minigame?.over?`<div class="modal-backdrop choice-backdrop spectator-layer"><section class="choice-dialog phase-minigame" aria-labelledby="choice-title">${minigameResult(game,{spectator:true})}</section></div>`:''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
+ ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&!title&&!deckDraft&&roster?rosterModal(lobby,roster):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({inMatch:started&&!setup}):''}${game.phase==='won'&&!setup?victoryModal(game):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
  {const box=document.querySelector('.log');if(box&&logAtEnd)box.scrollTop=box.scrollHeight;}
  syncMinigame();
  renderCombat(combatRoot,isBattle()&&!setup&&!rules?battleModal(presentation):'');
  bind();
  const key=setup?(title?'title-'+titleView:deckDraft?'deck':'lobby'):'';
  if(key!==screenKey){screenKey=key;if(key==='lobby')document.querySelector('.lobby-backdrop')?.scrollTo(0,0);else document.querySelector('.ts-panel')?.scrollIntoView({block:'nearest'});}
- for(const el of document.querySelectorAll('.demo-focus'))el.classList.remove('demo-focus');
- if(demo?.holding&&demo.caption.focus)document.querySelector(demo.caption.focus)?.classList.add('demo-focus');
  previous=Object.fromEntries(game.players.map(p=>{const t=BOARD[p.pos],same=game.players.filter(q=>q.pos===p.pos);return [p.player,{pos:p.pos,x:t.x+(same.indexOf(p)-(same.length-1)/2)*26,y:t.y-2}];}));
  if(document.querySelector('.character-grid'))document.querySelector('.character-grid').scrollLeft=scrolls.characters;
  document.querySelector('.hand').scrollLeft=scrolls.hand;
@@ -128,7 +119,7 @@ function render(){
  schedule();
 }
 // Mount the human's mini-game while it is being played, and take it down once the score is in.
-function syncMinigame(){const m=game.minigame,want=!demo&&started&&!setup&&game.phase==='minigame'&&m&&!m.over&&m.pending.includes(0);
+function syncMinigame(){const m=game.minigame,want=started&&!setup&&game.phase==='minigame'&&m&&!m.over&&m.pending.includes(0);
  const key=want?`${game.seed}/${game.chapter}/${game.turn}/${m.id}`:'';
  if(want&&minigameKey===key){minigameRoot.hidden=rules||!!cardReveal;return;}
  if(minigameKey){minigameStop?.();minigameStop=null;minigameKey='';}
@@ -310,39 +301,18 @@ function fastForwardBattle(){
  game.rolls=[];sound.transition(before,game,{type:'skip'});render();
 }
 function schedule(){if(rolling||ferry||cardReveal||rivalCard||battleClosing||setup||rules||game.phase==='won')return;
- if(demo){if(demo.holding||demo.finale||demo.leaving)return;const beat=demoBeat(game,demo.seen);if(beat){showBeat(beat);return;}}
  const phase=game.phase,timing=pace();let fn=null,delay=timing.bot;
  // A mini-game waits for your score and then for you to close the results, even on a bot's turn.
- if(!demo&&phase==='minigame')return;
- // The demo watches its first battle, then skips the rest between bots to keep things short.
- if(isBattle()&&!humanBattle()&&(demo?demo.seen.includes('battle')&&game.battle.first.player!==0&&game.battle.second.player!==0:skipBotFights)){timer=setTimeout(fastForwardBattle,Math.min(timing.bot,500));return;}
+ if(phase==='minigame')return;
+ if(isBattle()&&!humanBattle()&&skipBotFights){timer=setTimeout(fastForwardBattle,Math.min(timing.bot,500));return;}
  if(phase==='moving'){fn=()=>act({type:'step'});delay=timing.step;}
  else if(phase==='route'&&game.turn===0&&routePlan){const to=nextPlannedStep(game,routePlan);if(to!==null){fn=()=>act({type:'route',to});delay=timing.step;}else{routePlan=null;render();return;}}
  else if(phase==='battle-end'){fn=()=>{battleClosing=true;render();timer=setTimeout(()=>{battleClosing=false;act({type:'battle-close'});},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:timing.fade);};delay=timing.battleEnd;}
  else if(phase==='end'){fn=()=>act({type:'next'});delay=timing.turn;}
- else if(phase==='attack'&&(demo||!humanBattle()||game.battle.attacker.player!==0)){fn=()=>act({type:'attack'});delay=timing.counter;}
- else if(demo){const action=demoAction(game);if(action)fn=()=>act(action);if(phase==='minigame'&&game.minigame?.over)delay=timing.battleEnd+1500;}
+ else if(phase==='attack'&&(!humanBattle()||game.battle.attacker.player!==0)){fn=()=>act({type:'attack'});delay=timing.counter;}
  else if(game.turn!==0&&!humanBattle()){const action=botAction(game);if(action)fn=()=>act(action);}
  if(fn)timer=setTimeout(fn,delay);
 }
-// A caption holds the match for a moment (longer for longer text), or until Next.
-function showBeat(beat){demo.seen.push(beat.id);demo.caption={icon:beat.icon,top:!!beat.top,title:beat.title,text:beat.text(game),focus:beat.focus(game)};demo.holding=true;sound.play('select');render();
- const hold=window.matchMedia('(prefers-reduced-motion: reduce)').matches?9000:2200+demo.caption.text.length*38;
- document.querySelector('.demo-timer')?.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:hold,easing:'linear',fill:'forwards'});
- clearTimeout(demo.hold);demo.hold=setTimeout(releaseBeat,hold);}
-function releaseBeat(){if(!demo)return;clearTimeout(demo.hold);demo.holding=false;if(!demo.more&&demoDone(demo.seen))demo.finale=true;render();}
-function startDemo(){if(rolling||ferry||cardReveal)return;
- clearTimeout(timer);sound.stop();
- const stash={game,setup,started,title,titleView,zoom,pan,inspected,routePlan};
- demo={seen:[],caption:null,holding:false,finale:false,more:false,stash};
- game=demoGame();preloadSprites(game.players);setup=false;started=true;rules=false;battleClosing=false;routePlan=null;previous={};inspected=null;zoom=1;pan={x:0,y:0};turnCards=false;battlePick=false;
- render();}
-// Ending waits for a roll, ferry or card in flight to finish (their timers write to game), then swaps the table back.
-function exitDemo(to='back'){if(!demo)return;clearTimeout(demo.hold);demo.leaving=to;demo.holding=false;render();}
-function finishDemo(){const st=demo.stash,to=demo.leaving;clearTimeout(demo.hold);clearTimeout(timer);demo=null;
- game=st.game;useMap(game.map);setup=st.setup;started=st.started;title=st.title;titleView=st.titleView;zoom=st.zoom;pan=st.pan;inspected=st.inspected;routePlan=st.routePlan;
- battleClosing=false;battlePick=false;turnCards=false;previous={};rules=false;
- if(to==='lobby'){setup=true;title=false;started=false;}}
 async function toggleFullscreen(){
  try {if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
  catch {const button=document.querySelector('[data-action="fullscreen"]');if(button){button.title='Use your browser’s fullscreen shortcut';button.setAttribute('aria-label','Use your browser’s fullscreen shortcut');}}
@@ -376,13 +346,6 @@ function bind(){
  if(boundMap!==map){cameraCleanup?.();boundMap=map;cameraCleanup=bindMapCamera(map,{get:()=>({zoom,pan}),set:state=>{zoom=state.zoom;pan=state.pan;},enabled:()=>!rolling&&!ferry&&!cardReveal&&!setup&&!rules&&!humanBattle(),onDragEnd:()=>{suppressTileClick=true;setTimeout(()=>{suppressTileClick=false;},0);}});}
 document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))return;wired.action.add(el);el.addEventListener('click',()=>{const {action,index,to,stop,goal,character,map}=el.dataset;
  const menu=['fullscreen','log','speed','toggle-fights','music','rules'].includes(action);
- // During the demo the table plays itself: only its own buttons and the view toggles answer.
- if(demo&&!['demo-next','demo-exit','demo-play','demo-more','fullscreen','music','log','legend','close-inspector'].includes(action))return;
- if(action==='demo-next'){releaseBeat();return;}
- if(action==='demo-exit'){exitDemo();return;}
- if(action==='demo-play'){exitDemo(demo.stash.started&&!demo.stash.setup?'back':'lobby');return;}
- if(action==='demo-more'){demo.finale=false;demo.more=true;render();return;}
- if(action==='demo'){startDemo();return;}
  if((cardReveal||rolling||ferry)&&!menu)return;
  if(action==='select-discard'&&game.phase==='discard'&&game.turn===0){discardSelection=Number(index);render();return;}
  if(action==='confirm-discard'&&game.phase==='discard'&&game.turn===0){if(discardSelection!==null&&game.players[0].hand[discardSelection])act({type:'discard',index:discardSelection});return;}
@@ -435,8 +398,8 @@ if(action==='speed'){paceIndex=(paceIndex+1)%PACES.length;localStorage.setItem('
  document.querySelectorAll('[data-tile]').forEach(el=>{if(wired.tile.has(el))return;wired.tile.add(el);const inspect=()=>{if(rolling||ferry||cardReveal||suppressTileClick||(['route','pier'].includes(game.phase)&&game.turn===0))return;inspected=Number(el.dataset.tile);render();};el.addEventListener('click',inspect);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});});
 }
 // Number keys pick a highlighted destination (1 = first route).
-document.addEventListener('keydown',e=>{if(demo||!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||ferry||cardReveal||setup||rules||!['route','pier'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
-document.addEventListener('keydown',e=>{if(rolling||ferry){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(demo){exitDemo();}else if(rules){rules=false;render();}else if(roster&&setup){closeRoster();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!demo&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
+document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||ferry||cardReveal||setup||rules||!['route','pier'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+document.addEventListener('keydown',e=>{if(rolling||ferry){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(rules){rules=false;render();}else if(roster&&setup){closeRoster();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
 // QA hook for browser checks only (open the game with #qa).
-if(location.hash==='#qa')window.__qa={get game(){return game;},get demo(){return demo;},get busy(){return {rolling:!!rolling,ferry:!!ferry,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id='abacaxi',seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
+if(location.hash==='#qa')window.__qa={get game(){return game;},get busy(){return {rolling:!!rolling,ferry:!!ferry,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id='abacaxi',seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
 render();

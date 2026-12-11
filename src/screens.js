@@ -7,7 +7,7 @@ import { icon,portrait } from './art.js';
 import { awardsMarkup } from './juice.js';
 const smallStat=(name,value)=>`<span>${icon(name)} ${value}</span>`;
 
-// How to play (v0.85): a guided demo up top, four picture steps, the panels at a glance,
+// How to play (v0.85): four picture steps, the panels at a glance,
 // and the full rules folded away below for anyone who wants every number.
 const SHORT={home:'Heal, level up',bonus:'Gain stars',drop:'Lose stars',draw:'Draw a card',encounter:'Fight a creature',boss:'Fight the boss',party:'Safe stars or a gamble',minigame:'Play a mini-game',kiosk:'Heal or draw',sprint:'Roll again',warp:'Sail to a pier',seaweed:'Slide for free',quicksand:'Stops you'};
 const pic=(type,cls='')=>`<img class="how-panel ${cls}" src="${panelImage(type)}" alt="" style="--panel:${PANEL[type].color}">`;
@@ -18,9 +18,8 @@ const STEPS=[
  {title:'Battle',text:'Die + ATK against die + DEF. Or Evade: roll higher and take nothing.',art:()=>`<span class="how-face" style="--player:${SEAT_COLORS[0]}">${portrait(CHARACTERS[0])}</span><span class="how-vs">${icon('sword')}</span>${pic('encounter')}`},
  {title:'Level up to win',text:'Finish your goal, then stop at any home. Do it at level 5 to win.',art:()=>`<span class="how-levels" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i>${n}</i>`).join('')}</span>${pic('home')}<span class="how-trophy">${icon('trophy')}</span>`},
 ];
-// o: {demo (the demo can start now), inMatch (a match is under way and pauses for it)}
-export function rulesModal(o={}){const {demo=true,inMatch=false}=o;return `<div class="modal-backdrop"><section class="rules-modal how-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title"><header class="how-head"><button class="how-back" data-action="rules" aria-label="${inMatch?'Back to your match':'Back to the title menu'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><span class="eyebrow">HOW TO PLAY</span></header><h2 id="rules-title">Roll, collect stars, level up.</h2>
- <button class="how-demo" data-action="demo" ${demo?'':'disabled'}><span class="how-play" aria-hidden="true">${icon('play')}</span><span><b>Watch a demo match</b><small>Four bots play while captions explain each step. About two minutes.${inMatch?' Your match waits for you.':''}</small></span></button>
+// o: {inMatch (a match is under way and pauses for it)}
+export function rulesModal(o={}){const {inMatch=false}=o;return `<div class="modal-backdrop"><section class="rules-modal how-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title"><header class="how-head"><button class="how-back" data-action="rules" aria-label="${inMatch?'Back to your match':'Back to the title menu'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><span class="eyebrow">HOW TO PLAY</span></header><h2 id="rules-title">Roll, collect stars, level up.</h2>
  <ol class="how-steps">${STEPS.map((x,i)=>`<li><div class="how-art">${x.art()}</div><span class="how-num">${i+1}</span><h3>${x.title}</h3><p>${x.text}</p></li>`).join('')}</ol>
  <h3 class="how-sub">The panels</h3>
  <ul class="how-panels">${Object.keys(SHORT).map(t=>`<li title="${PANEL[t].text}">${pic(t)}<b>${PANEL[t].name}</b><small>${SHORT[t]}</small></li>`).join('')}</ul>

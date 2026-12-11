@@ -270,7 +270,7 @@ function playMinigame(s,p,a){const m=s.minigame,g=MINIGAMES[m.id];
   const who=a.player??0;if(a.move!=='score'||!Number.isFinite(a.score)||!m.pending.includes(who))return;
   m.scores[who]=Math.max(0,Math.min(g.max,Math.floor(a.score)));m.pending=m.pending.filter(i=>i!==who);
   if(!m.pending.length)resolveMinigame(s);}
-// botAction can also stand in for a human seat (the demo, tests): it reports a simulated score for it.
+// botAction can also stand in for a human seat (tests): it reports a simulated score for it.
 function botMinigame(s,p){const m=s.minigame;if(m.over)return {type:'minigame',move:'done'};
   return {type:'minigame',move:'score',player:m.pending[0],score:botScore(s,m.id)};}
 // ---- Field events (v0.82) ----

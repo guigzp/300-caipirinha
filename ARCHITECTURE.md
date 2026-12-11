@@ -33,8 +33,7 @@ art.js ◄── board.js, combat.js, dice.js, card-dialog.js, screens.js, title
    - `card-preview.js`: the big centered preview of a hand card (hover, or press and hold on touch), v0.90.
      It also shows a rival's played card for a moment (`showPlayedCard`, v0.91).
    - `minigame.js`: the five mini-games (v0.92; everyone plays since v0.93), played with taps and clicks in their own layer, plus the results window. It is the one template module with its own timers and listeners; it reports only the human's final score to the engine, which simulates the bots' scores and ranks everyone (`startMinigame`, `botScore`, the `minigame` action).
-   - `screens.js`: How to play (demo button, picture steps, panels, full rules folded away) and the victory screen.
-   - `demo.js`: the guided demo: a fixed seeded match where every seat is a bot, plus the captions (beats) it pauses on.
+   - `screens.js`: How to play (picture steps, panels, full rules folded away) and the victory screen.
    - `title.js`: the title screen (play locally, play online placeholder, settings), shown before the Lobby.
    - `lobby.js`: the Lobby (island, character, bots, events) and its saved picks.
    - `encounter-scene.js`: the beach backdrop behind battles.
@@ -66,7 +65,7 @@ The stylesheets load in this order (see `index.html`). Later files override earl
 | `lobby.css` | The Lobby: island, player and bot slots, events, Begin (v0.83) |
 | `cards.css` | Hand card faces (full-width color header, playable glow) |
 | `title.css` | The title screen: beach scene, logo, character lineup, menu and settings (v0.84) |
-| `howto.css` | How to play and the guided demo's caption card and focus ring (v0.85) |
+| `howto.css` | How to play (v0.85) |
 | `minigame.css` | The mini-game layer and its five games (v0.92) |
 
 ## Conventions

@@ -38,3 +38,13 @@ test('menu screens render for every character', () => {
   const game = createGame('abacaxi', 3); game.phase = 'won'; game.winner = 0;
   assert.match(victoryModal(game), /takes the table/);
 });
+
+test('How to play shows pictures first, with the full rules folded away', () => {
+  const html = rulesModal();
+  assert.doesNotMatch(html, /data-action="demo"/);
+  // A visible Back button returns to the title menu (or to the match it was opened from).
+  assert.match(html, /class="how-back" data-action="rules" aria-label="Back to the title menu">.*<span>Back<\/span>/);
+  assert.match(rulesModal({ inMatch: true }), /aria-label="Back to your match"/);
+  assert.equal((html.match(/<li><div class="how-art">/g) || []).length, 4);
+  assert.match(html, /<details class="how-details"><summary>All the rules<\/summary>/);
+});

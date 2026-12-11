@@ -102,7 +102,7 @@ export function mountMinigame(root,game,onScore){const m=game.minigame,id=m.id,g
   stop=GAMES[id](body.children[1],text=>{hud.textContent=text;},score=>{if(sent)return;sent=true;clearInterval(ticker);onScore(score);});});
  return ()=>{clearInterval(ticker);stop?.();root.innerHTML='';};}
 
-// The results window: everyone's score, place and prize, best first. spectator: no button (the demo).
+// The results window: everyone's score, place and prize, best first. spectator: no button.
 export function minigameResult(game,{spectator=false}={}){const m=game.minigame,g=MINIGAMES[m.id];
  const order=[...game.players].sort((a,b)=>m.places[a.player]-m.places[b.player]||a.player-b.player),top=Math.max(1,...game.players.map(q=>m.scores[q.player]));
  const rows=order.map((q,i)=>`<li class="${q.player===0&&!spectator?'is-you':''} place-${m.places[q.player]}" style="--player:${q.color};--w:${Math.round(100*m.scores[q.player]/top)}%;--d:${i*120}ms"><em>${m.places[q.player]}</em>${face(q)}<b>${q.name}</b><span class="mg-bar"><i></i></span><span class="mg-score">${m.scores[q.player]} <small>${g.unit}</small></span><strong>${m.gains[q.player]?`+${m.gains[q.player]}★`:'—'}</strong></li>`).join('');
