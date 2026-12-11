@@ -214,6 +214,8 @@ export function bounty(s,kind){return kind==='boss'?BOSS_RULES.reward:WILD_REWAR
 // It uses its own stream off the seed, like pickCast, so the main random stream is the same whatever it picks.
 export function pickEnemies(seed){const r={rng:seededRandom((seed^0xe7e3)>>>0)};
  return {wild:shuffle(r,[...WILD_IDS]).slice(0,WILD_PER_GAME),boss:BOSS_IDS[Math.floor(r.rng()*BOSS_IDS.length)]};}
+// The enemies this match can field (its wild creatures, then its boss), as enemies.json entries with their sprites.
+export function matchEnemies(s){return [...(s.enemies?.wild||[]).map(id=>WILD[id]),BOSSES[s.enemies?.boss]].filter(Boolean);}
 function freshBoss(s){const b=BOSSES[s.enemies?.boss]||BOSSES[BOSS_IDS[0]];return {id:b.id,name:b.name,boss:true,hp:b.hp,maxHp:b.hp,atk:b.atk,def:b.def,evd:b.evd,stars:b.stars};}
 function summonBoss(s){const back=s.bossDone;s.bossPending=false;s.bossReturn=null;s.boss=freshBoss(s);log(s,`Boss Encounter! ${s.boss.name} has ${back?'returned':'arrived'}. Every Encounter panel is now a Boss panel.`);feedback(s,'Boss Encounter!',`${s.boss.name} is out. Encounter panels are now Boss panels.`,'boss');}
 function freshWild(id){const w=WILD[id];return {id,name:w.name,hp:w.hp,maxHp:w.hp,atk:w.atk,def:w.def,evd:w.evd,stars:w.stars};}
