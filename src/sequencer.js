@@ -2,7 +2,7 @@
 // draws, the ferry, dice rolls) before the new state shows, and schedules the automatic steps (walking, bot turns,
 // closing battles). It shares the app's UI state through \`ui\`: getters and setters over app.js's variables, plus
 // render, pace, isBattle and humanBattle. act and schedule are its whole interface.
-import { cloneGame,dispatch,botAction,finishBattle } from './engine.js';
+import { cloneGame,dispatch,botAction,finishBattle,canPlay } from './engine.js';
 import { cardView } from './data.js';
 import { nextPlannedStep } from './routes.js';
 import { portrait } from './art.js';
@@ -153,8 +153,13 @@ function schedule(){if(ui.rolling||ui.ferry||ui.cardReveal||ui.rivalCard||ui.bat
  else if(phase==='battle-end'){fn=()=>{ui.battleClosing=true;ui.render();ui.timer=setTimeout(()=>{ui.battleClosing=false;act({type:'battle-close'});},reducedMotion()?0:timing.fade);};delay=timing.battleEnd;}
  else if(phase==='end'){fn=()=>act({type:'next'});delay=timing.turn;}
  else if(phase==='attack'&&(!ui.humanBattle()||ui.game.battle.attacker.player!==0)){fn=()=>act({type:'attack'});delay=timing.counter;}
+ // You attack with no battle card to play: nothing to decide, so your die goes up on its own after half a second.
+ else if(humanAutoRoll(ui.game)){fn=()=>act({type:phase});delay=500;}
  else if(ui.game.turn!==0&&!ui.humanBattle()){const action=botAction(ui.game);if(action)fn=()=>act(action);}
  if(fn)ui.timer=setTimeout(fn,delay);
 }
 return {act,schedule};
 }
+function humanAutoRoll(g){const b=g.battle,you=g.players[0];if(!b||b.attacker.player!==0)return false;
+ if(g.phase==='attack')return true;
+ return g.phase==='battle-card'&&b.picking?.[0]===0&&!you.hand.some((_,i)=>canPlay(g,you,i,true));}
