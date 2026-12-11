@@ -170,7 +170,11 @@ function choiceModal(){if(game.phase==='discard')return discardDialog(game,disca
 function choicePeek(){return `<button class="choice-peek" data-action="choice-min" aria-label="Show your turn options">▴ ${game.phase==='ready'&&game.turn===0?'Your move':'Your choice'}</button>`;}
 function handCards(){const p=game.players[0];if(!p.hand.length)return '';return p.hand.map((id,i)=>{const c=cardView(id,p),discard=game.phase==='discard'&&game.turn===0,trade=game.phase==='special'&&game.turn===0;const usable=discard||(trade&&id!=='special')||(game.turn===0&&game.phase==='ready'&&canPlay(game,p,i))||(game.phase==='battle-card'&&canPlay(game,p,i,true));return `<button class="game-card tcg-card ${usable?'playable':''}" data-action="card" data-index="${i}" ${usable?'':'disabled'} style="--card:${c.color}">${cardFrame(id,c,discard?'Click to discard':trade?(usable?'Click to trade':'Already yours'):usable?'Click to play':c.type==='battle'?'During battle':'Before moving')}</button>`;}).join('');}
 // While a board die (movement, recovery, bonus…) is in the air, its roller shows the "action" sprite.
-function boardPoses(){const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return {};const p=game.players.find(q=>q.name===r.actor);return p?{[p.player]:'action'}:{};}
+// Once a Bonus or Drop die lands, they react (happy or out) until the die leaves, then go back to idle.
+// While your drawn cards are being revealed, you look happy.
+const LANDED_POSE={Bonus:'happy',Drop:'out'};
+function boardPoses(){if(cardReveal?.kind==='draw')return {0:'happy'};const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return {};const p=game.players.find(q=>q.name===r.actor);if(!p)return {};
+ const landed=['landed','exiting'].includes(rolling.stage)&&LANDED_POSE[r.label];return {[p.player]:landed||'action'};}
 function battleModal(presentation){return combatOverlay(game,canPlay,rolling,{...presentation,cardPicker:battlePick});}
 // Actions, their animations and the automatic turn steps live in sequencer.js.
 const {act,schedule}=createSequencer({
