@@ -84,7 +84,9 @@ function render(){
  const focused=document.activeElement?.dataset;
  const focusSelector=focusNext||(focused?.routeKey?`[data-route-key="${focused.routeKey}"]`:focused?.rosterSearch!==undefined?'[data-roster-search]':focused?.action?`[data-action="${focused.action}"]${['character','map','index','slot','dir','sort','trait'].map(k=>focused[k]!==undefined?`[data-${k}="${focused[k]}"]`:'').join('')}`:null);focusNext=null;
  clearTimeout(timer);
- renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,ferry,poses:boardPoses()});
+ trackStarPoses();
+ drawBoard=()=>renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,ferry,poses:boardPoses()});
+ drawBoard();
  // The log reads oldest to newest; it follows new entries only when you are already at the bottom.
  const logBox=document.querySelector('.log'),logAtEnd=!logBox||logBox.scrollHeight-logBox.scrollTop-logBox.clientHeight<12;
  patchHTML(interfaceRoot,`<header class="topbar"><a class="brand" href="./" aria-label="300% Caipirinha home">${icon('lime')}<span><b>300<span>%</span></b><strong>CAIPIRINHA</strong></span></a><div class="session-label"><span class="session-dot"></span>LOCAL TABLE <span class="divider">/</span> YOU + 3 BOTS</div><nav><button class="quiet" data-action="fullscreen" title="Toggle fullscreen">⛶ <span>Fullscreen</span></button><button class="quiet" data-action="log" aria-label="Toggle event log" aria-expanded="${logOpen}">${icon('cards')}<span>Log</span></button><button class="quiet" data-action="speed" aria-label="Change game pace, currently ${pace().label}" title="Game pace: ${pace().label}. Click to change.">${pace().label} <span>pace</span></button><button class="quiet" data-action="toggle-fights" aria-pressed="${skipBotFights}" title="${skipBotFights?'Bot fights are skipped. Click to watch them.':'Bot fights play in a small window. Click to skip them.'}">${icon(skipBotFights?'skip':'eye')}<span>${skipBotFights?'Skip bot fights':'Watch bot fights'}</span></button><button class="quiet" data-action="music" aria-pressed="${music.on}" title="${music.on?'Music is on. Click to turn it off.':'Music is off. Click to turn it on.'}">${icon(music.on?'music':'music-off')}<span>Music</span></button><button class="quiet" data-action="rules" aria-label="How to play">${icon('help')}<span>How to play</span></button><button class="outline" data-action="new">New match</button></nav></header>
@@ -170,11 +172,19 @@ function choiceModal(){if(game.phase==='discard')return discardDialog(game,disca
 function choicePeek(){return `<button class="choice-peek" data-action="choice-min" aria-label="Show your turn options">▴ ${game.phase==='ready'&&game.turn===0?'Your move':'Your choice'}</button>`;}
 function handCards(){const p=game.players[0];if(!p.hand.length)return '';return p.hand.map((id,i)=>{const c=cardView(id,p),discard=game.phase==='discard'&&game.turn===0,trade=game.phase==='special'&&game.turn===0;const usable=discard||(trade&&id!=='special')||(game.turn===0&&game.phase==='ready'&&canPlay(game,p,i))||(game.phase==='battle-card'&&canPlay(game,p,i,true));return `<button class="game-card tcg-card ${usable?'playable':''}" data-action="card" data-index="${i}" ${usable?'':'disabled'} style="--card:${c.color}">${cardFrame(id,c,discard?'Click to discard':trade?(usable?'Click to trade':'Already yours'):usable?'Click to play':c.type==='battle'?'During battle':'Before moving')}</button>`;}).join('');}
 // While a board die (movement, recovery, bonus…) is in the air, its roller shows the "action" sprite.
-// Once a Bonus or Drop die lands, they react (happy or out) until the die leaves, then go back to idle.
+// Whenever a player gains stars they look happy for a moment, and when they lose stars they show the KO pose.
+// Stopping at a home does the same: happy with the level goal done, the KO pose without it.
 // While your drawn cards are being revealed, you look happy.
-const LANDED_POSE={Bonus:'happy',Drop:'out'};
-function boardPoses(){if(cardReveal?.kind==='draw')return {0:'happy'};const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return {};const p=game.players.find(q=>q.name===r.actor);if(!p)return {};
- const landed=['landed','exiting'].includes(rolling.stage)&&LANDED_POSE[r.label];return {[p.player]:landed||'action'};}
+const STAR_POSE_MS=1400;
+let starPoses={},lastStars=null,drawBoard=()=>{};
+function flashPose(i,pose){clearTimeout(starPoses[i]?.timer);
+ const timer=setTimeout(()=>{if(starPoses[i]?.timer===timer){delete starPoses[i];drawBoard();}},STAR_POSE_MS);starPoses[i]={pose,timer};}
+function trackStarPoses(){const now=game.players.map(p=>p.stars),home=game.homeArrival?.id,prev=lastStars;lastStars={seed:game.seed,stars:now,home};
+ if(!started||setup||!prev||prev.seed!==game.seed)return;
+ now.forEach((v,i)=>{if(v!==prev.stars[i])flashPose(i,v>prev.stars[i]?'happy':'out');});
+ if(home!==undefined&&home!==prev.home)flashPose(game.homeArrival.player,game.homeArrival.done?'happy':'out');}
+function boardPoses(){const poses=Object.fromEntries(Object.entries(starPoses).map(([i,v])=>[i,v.pose]));if(cardReveal?.kind==='draw')poses[0]='happy';
+ const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return poses;const p=game.players.find(q=>q.name===r.actor);if(p)poses[p.player]='action';return poses;}
 function battleModal(presentation){return combatOverlay(game,canPlay,rolling,{...presentation,cardPicker:battlePick});}
 // Actions, their animations and the automatic turn steps live in sequencer.js.
 const {act,schedule}=createSequencer({
