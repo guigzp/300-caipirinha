@@ -4,7 +4,7 @@
 import { CHARACTERS,MAP_IDS,EVENT_IDS,RANDOM,lobbySlots } from './engine.js';
 import { PANEL,MAPS,FIELD_EVENTS,SEAT_COLORS,project,withSkin } from './data.js';
 import { buildMap } from './maps.js';
-import { icon,figure,spriteFor } from './art.js';
+import { icon,figure,spriteFor,headLift } from './art.js';
 import { deckStrip } from './deck-builder.js';
 import { STARTER_DECK } from './data.js';
 
@@ -96,7 +96,7 @@ function botSlot(id,i,l){const c=char(id),worn=withSkin(c,l.botSkins[i]);return 
 // shows it in the side panel. Faces are lazy <img>s so a 100+ roster only loads what scrolls into view.
 // The roster wears the colour of the seat being chosen for: P1 for you, P2–P4 for bots 0–2.
 const seatColor=slot=>SEAT_COLORS[slot==='you'?0:+slot.slice(3)+1];
-const face=c=>`<span class="rs-face"><img src="${spriteFor(c)}" alt="" loading="lazy" decoding="async"></span>`;
+const face=c=>`<span class="rs-face" style="--lift:${headLift(c)}"><img src="${spriteFor(c)}" alt="" loading="lazy" decoding="async"></span>`;
 function rosterTile(c,r,h,l){const mine=r.slot==='you'?l.character===c.id:l.bots[+r.slot.slice(3)]===c.id,yours=r.slot!=='you'&&c.id===l.character,tag=h[c.id];
  return `<button class="rs-tile ${mine?'is-current':''} ${tag&&!mine?'is-taken':''}" style="--player:${seatColor(r.slot)}" data-action="roster-pick" data-character="${c.id}" data-peek="${c.id}" aria-pressed="${mine}" ${yours?'disabled':''}
   aria-label="${c.name}${mine?' (current)':tag?yours?' (you)':`, held by ${tag}: swap`:''}">${face(c)}<b>${c.name}</b>${tag?`<em>${yours?'You':tag}</em>`:''}</button>`;}

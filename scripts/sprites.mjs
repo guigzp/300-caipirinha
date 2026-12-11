@@ -4,15 +4,39 @@
 // Layout: src/img/characters/<character>/<skin>/<anything>_NN.png
 //   skins:  default, recolor_NN, alternative_NN, alternative_NN_recolor_NN (any other folder with an
 //           idle picture is a skin too, listed last). A folder without an _00 picture (e.g. extras) is skipped.
-//   poses:  _00 idle, _01 attack, _02 hit (damage taken), _03 evaded, _04 ko, _05 rolled (dice).
-import { readdirSync, writeFileSync, statSync } from 'node:fs';
+//   poses:  _00 idle, _01 attack, _02 sad (damage taken), _03 happy (evaded), _04 out (KO), _05 action (dice roll).
+import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-export const POSE_CODES = ['idle', 'attack', 'hit', 'evaded', 'ko', 'rolled'];
+export const POSE_CODES = ['idle', 'attack', 'sad', 'happy', 'out', 'action'];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = 'src/img/characters';
 const IMAGE = /_(\d\d)\.(png|webp)$/i;
+
+// First row of a PNG with a visible pixel (8-bit RGBA, non-interlaced; anything else gives undefined).
+// Characters share one canvas size but short ones stand lower on it, so portraits use this to find the head.
+export function pngTop(file) {
+  const b = readFileSync(file);
+  if (b.length < 33 || b.toString('latin1', 12, 16) !== 'IHDR') return undefined;
+  const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+  if (b[24] !== 8 || b[25] !== 6 || b[28] !== 0) return undefined;
+  const idat = [];
+  for (let o = 8; o < b.length; o += b.readUInt32BE(o) + 12) if (b.toString('latin1', o + 4, o + 8) === 'IDAT') idat.push(b.subarray(o + 8, o + 8 + b.readUInt32BE(o)));
+  const raw = inflateSync(Buffer.concat(idat)), row = w * 4, prev = Buffer.alloc(row), cur = Buffer.alloc(row);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (row + 1)], src = raw.subarray(y * (row + 1) + 1, (y + 1) * (row + 1));
+    for (let i = 0; i < row; i++) {
+      const a = i >= 4 ? cur[i - 4] : 0, up = prev[i], c = i >= 4 ? prev[i - 4] : 0;
+      const p = a + up - c, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - c);
+      cur[i] = src[i] + [0, a, up, (a + up) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? up : c][f];
+    }
+    for (let i = 3; i < row; i += 4) if (cur[i]) return y;
+    cur.copy(prev);
+  }
+  return undefined;
+}
 
 const dirs = path => readdirSync(path).filter(n => statSync(join(path, n)).isDirectory()).sort();
 const num = (re, s) => Number(re.exec(s)?.[1] || 0);
@@ -29,7 +53,7 @@ export function skinName(id) {
   return id.replace(/[_-]+/g, ' ').replace(/^\w/, c => c.toUpperCase());
 }
 
-// {character: [{id, name, poses:{idle, attack, …}}]} with default first.
+// {character: [{id, name, top, poses:{idle, attack, …}}]} with default first. top: first visible row of idle.
 export function scanSprites(root = ROOT) {
   const out = {}, base = join(root, BASE);
   for (const character of dirs(base)) {
@@ -40,7 +64,7 @@ export function scanSprites(root = ROOT) {
         const m = IMAGE.exec(file), pose = m && POSE_CODES[+m[1]];
         if (pose && !poses[pose]) poses[pose] = `${BASE}/${character}/${id}/${file}`;
       }
-      if (poses.idle) skins.push({ id, name: skinName(id), poses: Object.fromEntries(POSE_CODES.filter(p => poses[p]).map(p => [p, poses[p]])) });
+      if (poses.idle) skins.push({ id, name: skinName(id), top: pngTop(join(root, poses.idle)), poses: Object.fromEntries(POSE_CODES.filter(p => poses[p]).map(p => [p, poses[p]])) });
     }
     if (skins.length) out[character] = skins;
   }
