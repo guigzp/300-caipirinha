@@ -32,9 +32,6 @@
 /* ---------- player cards: sand plates, player colour only as a soft wash + badge ---------- */
 #app.fullscreen-game .player-chip{color:var(--ink);border:2px solid var(--sand-lo);background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 40%,var(--sand-hi)) 0%,var(--sand-hi) 55%,var(--sand) 100%);box-shadow:inset 0 -4px 0 var(--sand-lo),0 8px 22px #2d4a4f2e;backdrop-filter:none}
 #app.fullscreen-game .player-chip.active{border-color:var(--coral-lo);background:var(--pattern,none),linear-gradient(140deg,color-mix(in srgb,var(--player) 50%,var(--sand-hi)) 0%,var(--sand-hi) 55%,var(--sand) 100%);box-shadow:inset 0 -4px 0 var(--sand-lo),0 0 0 4px var(--coral),0 10px 26px #2d4a4f40}
-#app.fullscreen-game .theme-abacaxi{--pattern:radial-gradient(circle at 8px 8px,#2d4a4f12 2.5px,transparent 3px) 0 0/16px 16px}
-#app.fullscreen-game .theme-cherry{--pattern:repeating-linear-gradient(135deg,#2d4a4f0d 0 8px,transparent 8px 18px)}
-#app.fullscreen-game .theme-cranberry{--pattern:radial-gradient(circle at 50% 100%,transparent 9px,#2d4a4f12 10px 11.5px,transparent 12.5px) 0 0/24px 12px}
 #app.fullscreen-game .chip-motif{color:var(--ink);opacity:.07}
 #app.fullscreen-game .chip-avatar{border-color:var(--sand-hi);box-shadow:0 0 0 3px var(--player),0 4px 10px #2d4a4f33}
 #app.fullscreen-game .chip-name b{color:var(--ink)}
@@ -64,14 +61,7 @@
 
 /* ---------- hand cards: sand faces, header in the card's palette colour ---------- */
 #app.fullscreen-game .game-card{border:2px solid var(--sand-lo);background:var(--sand-hi);color:var(--ink);box-shadow:inset 0 -3px 0 var(--sand-lo),0 8px 20px #2d4a4f33}
-#app.fullscreen-game .game-card .card-top{border-bottom:0;background:var(--card);color:var(--ink)}
-#app.fullscreen-game .game-card .card-top b{background:#ffffffa6;border:0;color:var(--ink)}
-#app.fullscreen-game .game-card .card-art{border:0;box-shadow:inset 0 -3px 0 #2d4a4f1f}
-#app.fullscreen-game .game-card .card-body h3{color:var(--ink)}
-#app.fullscreen-game .game-card .card-body p{color:var(--ink-soft)}
-#app.fullscreen-game .game-card .card-cta{border-top:2px dashed #2d4a4f22;color:var(--ink-soft)}
 #app.fullscreen-game .game-card.playable{box-shadow:inset 0 -3px 0 var(--sand-lo),0 0 0 3px var(--coral),0 10px 24px #2d4a4f40}
-#app.fullscreen-game .game-card.playable .card-cta{border-top:0;background:var(--coral);color:var(--ink)}
 #app.fullscreen-game .game-card.playable:hover{background:var(--sand-hi)}
 #app.fullscreen-game .game-card:not(.playable){filter:saturate(.6)}
 #app.fullscreen-game .game-card:focus-visible{outline-color:var(--coral-lo)}
@@ -85,7 +75,6 @@
 #app .rules-modal b{color:var(--ink)}
 #app .rules-modal .icon{color:var(--coral-deep)}
 #app .rules-modal .rule-grid>div,#app .rules-modal .panel-rules>div{background:#ffffff59;border-color:#2d4a4f1a}
-#app .modal-close{background:var(--sand);color:var(--ink);border:0;box-shadow:inset 0 -3px 0 var(--sand-lo)}
 #app .primary{background:var(--coral);color:var(--ink);border:0;box-shadow:inset 0 -4px 0 var(--coral-lo),0 6px 14px #2d4a4f33;text-shadow:none}
 #app .primary:not(:disabled):hover{background:var(--coral-hi)}
 #app .primary small{color:var(--ink-soft)}
@@ -156,11 +145,8 @@ body .bb-bubble:hover::before{border-top-color:var(--coral-hi)}
 body .bb-card-overlay{background:#2d4a4f73;backdrop-filter:none}
 body .bb-card-overlay-inner{background:linear-gradient(180deg,var(--sea-hi),var(--sea));border:3px solid var(--sea-lo);color:var(--ink)}
 body .bb-card-overlay-inner p{color:var(--ink-soft)}
-body .bb-card-grid .spotlight-card-footer{background:var(--coral);color:var(--ink)}
 body .bb-card-close{border:2px solid var(--sand-lo);background:var(--sand);color:var(--ink)}
 body .spotlight-card{background:var(--sand-hi);color:var(--ink);border-color:var(--sand-lo)}
-body .spotlight-card-art{background:var(--card);color:var(--ink)}
-body .spotlight-card-footer{background:var(--sand);color:var(--ink-soft)}
 body .roll-tag>b{color:var(--ink)}
 /* v0.75: the boss (Kingfin). A coral-deep accent on its chip, banner, battle plate and panels. */
 #app.fullscreen-game .boss-chip{background:var(--coral-hi);border-color:var(--coral-lo);box-shadow:inset 0 -3px 0 var(--coral-lo),0 6px 18px #c96a5533}

@@ -9,10 +9,10 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { POSE_CODES, SPRITE_BASE as BASE, skinName, compactSprites } from '../src/skins.js';
 
-export const POSE_CODES = ['idle', 'attack', 'sad', 'happy', 'out', 'action'];
+export { POSE_CODES, skinName };
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const BASE = 'src/img/characters';
 const IMAGE = /_(\d\d)\.(png|webp)$/i;
 
 // First row of a PNG with a visible pixel (8-bit RGBA, non-interlaced; anything else gives undefined).
@@ -46,14 +46,9 @@ function skinKey(id) {
   return [known ? 0 : 1, num(/alternative_(\d+)/, id), num(/recolor_(\d+)/, id), id];
 }
 export const byKey = (a, b) => { const x = skinKey(a), y = skinKey(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return x[3].localeCompare(y[3]); };
-export function skinName(id) {
-  if (id === 'default') return 'Default';
-  const alt = /alternative_(\d+)/.exec(id), rec = /recolor_(\d+)/.exec(id);
-  if (alt || rec) return [alt && `Alternative ${+alt[1]}`, rec && `Recolor ${+rec[1]}`].filter(Boolean).join(' · ');
-  return id.replace(/[_-]+/g, ' ').replace(/^\w/, c => c.toUpperCase());
-}
 
 // {character: [{id, name, top, poses:{idle, attack, …}}]} with default first. top: first visible row of idle.
+// This is the expanded form; src/sprites.json stores it compacted (see src/skins.js).
 export function scanSprites(root = ROOT) {
   const out = {}, base = join(root, BASE);
   for (const character of dirs(base)) {
@@ -72,8 +67,9 @@ export function scanSprites(root = ROOT) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const manifest = scanSprites();
-  writeFileSync(join(ROOT, 'src/sprites.json'), JSON.stringify(manifest, null, 1) + '\n');
+  const manifest = scanSprites(), compact = compactSprites(manifest);
+  // One character per line keeps the file small and its diffs readable.
+  writeFileSync(join(ROOT, 'src/sprites.json'), '{\n' + Object.entries(compact).map(([c, skins]) => ` ${JSON.stringify(c)}: ${JSON.stringify(skins)}`).join(',\n') + '\n}\n');
   const n = Object.values(manifest).reduce((t, s) => t + s.length, 0);
   console.log(`src/sprites.json: ${Object.keys(manifest).length} characters, ${n} skins`);
 }

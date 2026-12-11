@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixture-map.mjs';
 import './fixture-roster.mjs';
-import { createGame, dispatch, botAction, finishBattle, canPlay, qualified, progress, makeOrder, edgesFrom, tileType, BOARD, HOMES, CHARACTERS, DECK_SIZE } from '../src/engine.js';
+import { createGame, cloneGame, seededRandom, dispatch, botAction, finishBattle, canPlay, qualified, progress, makeOrder, edgesFrom, tileType, BOARD, HOMES, CHARACTERS, DECK_SIZE } from '../src/engine.js';
 
 test('four distinct characters, four players, valid connected board',()=>{
  assert.ok(CHARACTERS.length>=4);
@@ -305,4 +305,15 @@ test('Abacate: +2 stars at home, Avocado Toss hits nearby rivals but never KOs',
  p.hand=['special'];s.phase='ready';s.usedCard=false;
  dispatch(s,{type:'card',index:0});
  assert.equal(a.hp,2);assert.equal(b.hp,1);
+});
+
+test('a game is plain data: its random stream matches seededRandom and a JSON copy plays on identically',()=>{
+ const s=createGame(CHARACTERS[0].id,9);s.rngState=12345;const ref=seededRandom(12345);
+ for(let i=0;i<1000;i++)assert.equal(s.rng(),ref());
+ const step=g=>{let a=botAction(g);if(g.phase==='battle-card')a={type:'battle-card'};if(g.phase==='defense')a={type:'defend',mode:'defend'};if(g.phase==='battle-end')finishBattle(g);else dispatch(g,a);};
+ const a=createGame(CHARACTERS[1].id,77);for(let i=0;i<300&&a.phase!=='won';i++)step(a);
+ assert.doesNotThrow(()=>structuredClone(a));
+ const b=cloneGame(JSON.parse(JSON.stringify(a)));
+ for(let i=0;i<3000&&a.phase!=='won';i++){step(a);step(b);}
+ assert.deepEqual(JSON.parse(JSON.stringify(b)),JSON.parse(JSON.stringify(a)));
 });

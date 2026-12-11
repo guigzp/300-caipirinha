@@ -5,7 +5,8 @@ import { figure, portrait, spriteFor, POSES } from '../src/art.js';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import SPRITES from '../src/sprites.json' with { type: 'json' };
+import COMPACT from '../src/sprites.json' with { type: 'json' };
+import { expandSprites, compactSprites } from '../src/skins.js';
 import { CHARACTERS, withSkin } from '../src/data.js';
 import { scanSprites } from '../scripts/sprites.mjs';
 import { cleanLobby, cycleLobby, pickLobby } from '../src/lobby.js';
@@ -54,7 +55,9 @@ test('battle fighters show attack on the striker and sad, happy or out on the ta
 });
 
 test('src/sprites.json matches the character folders (run npm run sprites if this fails)',()=>{
- assert.deepEqual(scanSprites(),SPRITES);
+ const scanned=scanSprites();
+ assert.deepEqual(compactSprites(scanned),COMPACT);
+ assert.deepEqual(expandSprites(COMPACT),scanned,'the compact manifest expands back to the scanned paths');
  for(const c of CHARACTERS){assert.equal(c.skins[0].id,'default',`${c.id}: default skin first`);assert.equal(c.sprites,c.skins[0].sprites);}
 });
 

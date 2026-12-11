@@ -12,16 +12,18 @@ data.js ──► engine.js ──► routes.js
 art.js ◄── board.js, combat.js, dice.js, card-dialog.js, screens.js, title.js, lobby.js, juice.js
                 │
                 ▼
-             app.js  (state of the UI, render loop, input, timers)
+             app.js  (state of the UI, render loop, input) ──► sequencer.js (actions, animations, bot timing)
 ```
 
 1. **Rules (no DOM).**
    - `data.js` holds the static content: characters, cards, orders, panel types and events, plus the current island (`BOARD`, `HOMES`, `DETOURS`), rebuilt in place by `useMap(id)`.
    - `characters.json` is the roster as data: each entry has an id, name, colour, stats, a sprite folder, and a passive and a signature picked by id (with parameters). `data.js` turns the entries into `CHARACTERS` with `makeCharacter`.
-   - Sprites live in `src/img/characters/<folder>/<skin>/…_NN.png`: a `default` skin plus any `recolor_NN`, `alternative_NN` or `alternative_NN_recolor_NN` folders, with poses `_00` idle, `_01` attack, `_02` sad, `_03` happy, `_04` out, `_05` action. `scripts/sprites.mjs` (`npm run sprites`, also run by `npm run dev`) scans them into `src/sprites.json`, because a static host can't list folders. The lobby's skin row picks the player's skin; bots wear their default.
+   - Sprites live in `src/img/characters/<folder>/<skin>/…_NN.png`: a `default` skin plus any `recolor_NN`, `alternative_NN` or `alternative_NN_recolor_NN` folders, with poses `_00` idle, `_01` attack, `_02` sad, `_03` happy, `_04` out, `_05` action. `scripts/sprites.mjs` (`npm run sprites`, also run by `npm run dev`) scans them into `src/sprites.json`, because a static host can't list folders. The manifest is compact (skin id, head offset, file prefix per skin); `skins.js` holds that format and rebuilds the paths. The lobby's skin row picks the player's skin; bots wear their default.
    - `abilities.js` is the only place character behaviour is coded: the `SIGNATURES` and `PASSIVES` registries. A signature has `run`, `botWants` and `text`; a passive has modifiers (`bonusStars`, `homeHeal`, `homeStars`) that the engine reads. To add a character, add a JSON entry and a sprite folder; write code only for a new kind of ability. `tests/roster.test.mjs` checks every entry.
    - `maps.js` defines the islands (shore loop and detours as compass moves, panel mix per map) and lays them out with `buildMap(id)`.
    - `engine.js` is a deterministic state machine. You call `createGame(id, seed)`, then `dispatch(game, action)` and `botAction(game)`. It owns every rule and the seeded RNG.
+     A game is plain data: the random stream's position is `rngState`, and `s.rng()` is a hidden helper over it. `cloneGame(data)` makes a live game from a copy or from `JSON.parse` of a saved one, so matches can be saved, replayed or sent.
+     The island's tables (`BOARD`, `HOMES`, `DETOURS`) are shared module state; `dispatch`, `botAction`, `finishBattle` and `cloneGame` select the game's own map first, so games on different islands can take turns.
    - `routes.js` projects legal movement paths for the route picker.
    - All three are covered by `tests/engine.test.mjs` and `tests/routes.test.mjs`.
 2. **Templates (pure functions returning markup).**
@@ -43,9 +45,9 @@ art.js ◄── board.js, combat.js, dice.js, card-dialog.js, screens.js, title
    - `camera.js`: board pan and zoom.
    - `pacing.js`: animation timing presets.
    - `dom.js`: attribute syncing so animations survive re-renders.
-4. **`app.js`**
-   - Holds UI-only state: the selected character, open panels, pace, and the battle card picker.
-   - Calls `dispatch`, runs the roll, walk and ferry animations, schedules bot turns, and re-renders.
+4. **`app.js` and `sequencer.js`**
+   - `app.js` holds UI-only state (the selected character, open panels, pace, the battle card picker), renders, and handles input.
+   - `sequencer.js` is the turn sequencer: `act(action)` dispatches, then plays out a rival's card, card draws, the ferry and the dice before the new state shows; `schedule()` sets up the automatic steps (walking, bot turns, closing battles). It reaches the app's state through getters and setters passed to `createSequencer`.
    - Opening the page with `#qa` exposes `window.__qa` for browser checks.
 
 ## CSS
@@ -55,17 +57,23 @@ The stylesheets load in this order (see `index.html`). Later files override earl
 | File | Covers |
 | --- | --- |
 | `style.css` | Base styles, top bar, shared buttons and modals |
-| `board.css` | Board, tiles, pawns, traps, KO ghost |
+| `board.css` | Isometric board, tiles, legend, pawns, traps, KO ghost, ferry |
 | `dice.css` | Roll overlay and its text tag |
-| `hud.css` | Full-screen HUD layout (player chips, side panel, hand) |
+| `hud.css` | Full-screen HUD: table bar, corner player cards, orders, log, hand |
 | `combat.css` | Shared battle layer basics (backdrop, scenery) |
 | `choices.css` | Centered choice dialogs and the turn prompt |
-| `v3.css` | Later UI layer: chips, cards, special-move card, arrows |
+| `juice.css` | Banners, level-up, confetti, star bursts, awards (`juice.js`) |
+| `tooltip.css` | Game-styled tooltips (`tooltip.js`) |
+| `sealife.css` | Ambient sea creatures |
 | `battle-band.css` | The battle band (fixed size in every phase) |
-| `lobby.css` | The Lobby: island, player and bot slots, events, Begin (v0.83) |
 | `cards.css` | Hand card faces (full-width color header, playable glow) |
+| `choice-cards.css` | Cards inside choice dialogs |
+| `pastel.css` | The colour theme: palette variables and per-component colours, raised with `#app` so it wins without `!important` |
+| `deck.css` | The deck builder |
+| `lobby.css` | The Lobby: island, player and bot slots, events, Begin (v0.83) |
 | `title.css` | The title screen: beach scene, logo, character lineup, menu and settings (v0.84) |
 | `howto.css` | How to play (v0.85) |
+| `card-frame.css` | The shared card frame |
 | `minigame.css` | The mini-game layer and its five games (v0.92) |
 
 ## Conventions
