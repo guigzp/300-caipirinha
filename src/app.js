@@ -1,7 +1,7 @@
 import { createGame,matchEnemies,canPlay,specialOffer,qualified,progress,BOARD,ORDERS,DETOURS,bounty,eventOn,nextEvent } from './engine.js';
 import { FIELD_EVENTS,cardView } from './data.js';
 import { movementRoutes } from './routes.js';
-import { renderBoard,ferryStatus } from './board.js';
+import { renderBoard,warpStatus } from './board.js';
 import { icon,portrait,preloadSprites } from './art.js';
 import { rollOverlay } from './dice.js';
 import { combatOverlay,renderCombat } from './combat.js';
@@ -40,7 +40,7 @@ let myDeck=loadDeck(localStorage),deckDraft=null,deckFilter='all';
 let skipBotFights=localStorage.getItem('caipirinha-skip-fights')==='1';
 // Pick my roll (v0.94): a testing switch. When on, your turn prompt offers numbered buttons to choose the movement die.
 let pickRoll=localStorage.getItem('caipirinha-pick-roll')==='1';
-let ferry=null;
+let warp=null;
 let cardReveal=null,discardSelection=null,rivalCard=null;
 let battleClosing=false, previousCombat='', previousPhase='', previousExchange='';
 let routePlan=null,previousRouteChoice='';
@@ -65,12 +65,12 @@ const humanBattle=()=>game.battle&&(game.battle.first.player===0||game.battle.se
 const needsChoice=()=>(game.turn===0&&(game.phase==='ready'&&!game.battle||['kiosk','party','home','challenge','norma','discard','special','sprint'].includes(game.phase))||game.phase==='minigame'&&!!game.minigame?.over);
 
 function render(){
- const choice=needsChoice(),showChoice=choice&&!setup&&!rules&&!rolling&&!ferry&&!cardReveal;
+ const choice=needsChoice(),showChoice=choice&&!setup&&!rules&&!rolling&&!warp&&!cardReveal;
  if(!showChoice)choiceMin=false;
  app.classList.toggle('is-choice',choice&&!choiceMin);
  // Sea Fog: every card face is hidden until the fog lifts (you can still play them, blind).
  document.body.classList.toggle('is-foggy',started&&eventOn(game,'fog'));
- const routeChoices=game.phase==='route'&&game.turn===0&&!routePlan?movementRoutes(player().pos,game.remaining,game):game.phase==='pier'&&game.turn===0&&!ferry?game.piers.map(id=>({key:'pier-'+id,destination:id,path:[id],pier:true})):[];
+ const routeChoices=game.phase==='route'&&game.turn===0&&!routePlan?movementRoutes(player().pos,game.remaining,game):game.phase==='pier'&&game.turn===0&&!warp?game.piers.map(id=>({key:'pier-'+id,destination:id,path:[id],pier:true})):[];
  const routeChoiceKey=routeChoices.map(c=>c.key).join('/'),routeEntry=!!routeChoiceKey&&routeChoiceKey!==previousRouteChoice;
  previousRouteChoice=routeChoiceKey;
  app.classList.toggle('is-choosing-route',!!routeChoices.length); app.classList.toggle('is-rolling',!!rolling);
@@ -85,7 +85,7 @@ function render(){
  const focusSelector=focusNext||(focused?.routeKey?`[data-route-key="${focused.routeKey}"]`:focused?.rosterSearch!==undefined?'[data-roster-search]':focused?.action?`[data-action="${focused.action}"]${['character','map','index','slot','dir','sort','trait'].map(k=>focused[k]!==undefined?`[data-${k}="${focused[k]}"]`:'').join('')}`:null);focusNext=null;
  clearTimeout(timer);
  trackStarPoses();
- drawBoard=()=>renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,ferry,poses:boardPoses()});
+ drawBoard=()=>renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,warp,poses:boardPoses()});
  drawBoard();
  // The log reads oldest to newest; it follows new entries only when you are already at the bottom.
  const logBox=document.querySelector('.log'),logAtEnd=!logBox||logBox.scrollHeight-logBox.scrollTop-logBox.clientHeight<12;
@@ -95,7 +95,7 @@ function render(){
  <aside class="right-rail"><section class="activity ${logOpen?'is-open':''}"><div class="section-label"><span>TABLE TALK</span>${icon('cards')}</div><div class="log" role="log">${game.log.slice(0,60).reverse().map((x,i,all)=>`<p class="${i===all.length-1?'latest':''}"><span>${String(x.chapter).padStart(2,'0')}</span>${x.text}</p>`).join('')}</div></section></aside></div>
  <section class="hand-area ${game.players[0].hand.length?'':'is-empty'}" aria-label="Your hand"><div class="hand">${handCards()}</div></section>
  </main><footer class="footer"><span>300% CAIPIRINHA <span class="version">ISLAND MIX · ${VERSION}</span></span><span>Made for a laid-back, luck-filled little rivalry.</span></footer>
- ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&!title&&!deckDraft&&roster?rosterModal(lobby,roster):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({inMatch:started&&!setup}):''}${game.phase==='won'&&!setup?victoryModal(game):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${rollOverlay(rolling)}${ferry?ferryStatus(game,ferry):''}${cardRevealDialog(cardReveal,game.players[0])}`);
+ ${setup&&title?titleScreen({view:titleView,sound:!sound.muted&&sound.volume>0,music:music.on,pace:paceIndex,skipFights:skipBotFights,pickRoll,hidden:rules}):''}${setup&&!title&&!deckDraft?lobbyModal(lobby,myDeck):''}${setup&&!title&&!deckDraft&&roster?rosterModal(lobby,roster):''}${setup&&deckDraft?deckBuilderModal(deckDraft,deckFilter):''}${rules?rulesModal({inMatch:started&&!setup}):''}${game.phase==='won'&&!setup?victoryModal(game):''}${showChoice?(choiceMin?choicePeek():choiceModal()):''}${rollOverlay(rolling)}${warp?warpStatus(game,warp):''}${cardRevealDialog(cardReveal,game.players[0])}`);
  {const box=document.querySelector('.log');if(box&&logAtEnd)box.scrollTop=box.scrollHeight;}
  syncMinigame();
  renderCombat(combatRoot,isBattle()&&!setup&&!rules?battleModal(presentation):'');
@@ -106,17 +106,17 @@ function render(){
  if(document.querySelector('.character-grid'))document.querySelector('.character-grid').scrollLeft=scrolls.characters;
  document.querySelector('.hand').scrollLeft=scrolls.hand;
  const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop:not(.spectator-layer)');
- boardScene.inert=!!modal||!!rolling||!!ferry||!!cardReveal;
+ boardScene.inert=!!modal||!!rolling||!!warp||!!cardReveal;
  // Clear last render's locks (patched elements persist), then lock what this state needs.
  for(const el of document.querySelectorAll('.topbar,.game-shell,.footer,.hand-area,.table-bar,.modal-backdrop'))el.inert=false;
- const busy=!!(rolling||ferry||cardReveal),blocking=modal&&!(busy&&!showChoice&&!rules&&!setup)&&!modal.classList.contains('choice-backdrop');
+ const busy=!!(rolling||warp||cardReveal),blocking=modal&&!(busy&&!showChoice&&!rules&&!setup)&&!modal.classList.contains('choice-backdrop');
  if(modal?.classList.contains('roster-backdrop'))document.querySelector('.lobby-backdrop').inert=true;
  if(blocking){document.querySelector('.topbar').inert=true;document.querySelector('.game-shell').inert=true;document.querySelector('.footer').inert=true;}
  const focusTarget=(focusSelector&&(modal||document).querySelector(focusSelector+':not(:disabled)'))||modal?.querySelector('button:not(:disabled)')||(presentation.entry?modal?.querySelector('[role="dialog"]'):null)||(!modal&&!rolling&&routeEntry?document.querySelector('[data-route-key]'):null);
  focusTarget?.focus({preventScroll:true});
  // Board banners (event effects, landings) sit just under the chapter and event chips (v0.91).
  const bar=document.querySelector('.table-bar');if(bar)app.style.setProperty('--bar-bottom',Math.round(bar.getBoundingClientRect().bottom)+'px');
- // While dice, ferries or card reveals animate, only the game controls wait; the menu, log and hovers stay live.
+ // While dice, warps or card reveals animate, only the game controls wait; the menu, log and hovers stay live.
  if(busy)document.querySelectorAll('.hand-area').forEach(el=>{el.inert=true;});
  juice(game,{sound,paused:setup||rules||!started});
  schedule();
@@ -189,7 +189,7 @@ function battleModal(presentation){return combatOverlay(game,canPlay,rolling,{..
 // Actions, their animations and the automatic turn steps live in sequencer.js.
 const {act,schedule}=createSequencer({
  get game(){return game;},set game(v){game=v;},get rolling(){return rolling;},set rolling(v){rolling=v;},
- get ferry(){return ferry;},set ferry(v){ferry=v;},get cardReveal(){return cardReveal;},set cardReveal(v){cardReveal=v;},
+ get warp(){return warp;},set warp(v){warp=v;},get cardReveal(){return cardReveal;},set cardReveal(v){cardReveal=v;},
  get rivalCard(){return rivalCard;},set rivalCard(v){rivalCard=v;},get battlePick(){return battlePick;},set battlePick(v){battlePick=v;},
  get routePlan(){return routePlan;},set routePlan(v){routePlan=v;},get discardSelection(){return discardSelection;},set discardSelection(v){discardSelection=v;},
  get inspected(){return inspected;},set inspected(v){inspected=v;},get timer(){return timer;},set timer(v){timer=v;},
@@ -226,10 +226,10 @@ const wired={action:new WeakSet(),route:new WeakSet(),tile:new WeakSet()};
 function bind(){
  syncFullscreenButton();
  const map=document.querySelector('.world-board');
- if(boundMap!==map){cameraCleanup?.();boundMap=map;cameraCleanup=bindMapCamera(map,{get:()=>({zoom,pan}),set:state=>{zoom=state.zoom;pan=state.pan;},enabled:()=>!rolling&&!ferry&&!cardReveal&&!setup&&!rules&&!humanBattle(),onDragEnd:()=>{suppressTileClick=true;setTimeout(()=>{suppressTileClick=false;},0);}});}
+ if(boundMap!==map){cameraCleanup?.();boundMap=map;cameraCleanup=bindMapCamera(map,{get:()=>({zoom,pan}),set:state=>{zoom=state.zoom;pan=state.pan;},enabled:()=>!rolling&&!warp&&!cardReveal&&!setup&&!rules&&!humanBattle(),onDragEnd:()=>{suppressTileClick=true;setTimeout(()=>{suppressTileClick=false;},0);}});}
 document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))return;wired.action.add(el);el.addEventListener('click',()=>{const {action,index,to,stop,goal,character,map}=el.dataset;
  const menu=['fullscreen','log','speed','toggle-fights','music','rules'].includes(action);
- if((cardReveal||rolling||ferry)&&!menu)return;
+ if((cardReveal||rolling||warp)&&!menu)return;
  if(action==='select-discard'&&game.phase==='discard'&&game.turn===0){discardSelection=Number(index);render();return;}
  if(action==='confirm-discard'&&game.phase==='discard'&&game.turn===0){if(discardSelection!==null&&game.players[0].hand[discardSelection])act({type:'discard',index:discardSelection});return;}
  if(action==='fullscreen'){toggleFullscreen();return;}
@@ -277,12 +277,12 @@ if(action==='speed'){paceIndex=(paceIndex+1)%PACES.length;localStorage.setItem('
  if(action==='special-skip'&&game.phase==='special'&&game.turn===0){act({type:'special'});return;}
  act({type:action,...(index!==undefined?{index:Number(index)}:{}),...(to!==undefined?{to:Number(to)}:{}),...(stop!==undefined?{stop:stop==='true'}:{}),...(goal?{goal}:{}),...(el.dataset.choice?{choice:el.dataset.choice}:{}),...(el.dataset.pick!==undefined?{pick:Number(el.dataset.pick)}:{}),...(el.dataset.player!==undefined?{player:Number(el.dataset.player)}:{}),...(el.dataset.mode?{mode:el.dataset.mode}:{}),...(el.dataset.move?{move:el.dataset.move}:{})});
  });});
- document.querySelectorAll('[data-route-key]').forEach(el=>{if(wired.route.has(el))return;wired.route.add(el);const choose=()=>{if(rolling||ferry||cardReveal||suppressTileClick||game.turn!==0)return;if(game.phase==='pier'){inspected=null;act({type:'pier',to:Number(el.dataset.destination)});return;}if(game.phase!=='route')return;const choice=movementRoutes(player().pos,game.remaining,game).find(c=>c.key===el.dataset.routeKey);if(!choice)return;inspected=null;routePlan={from:player().pos,path:choice.path};act({type:'route',to:choice.path[0]});};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose();}});});
- document.querySelectorAll('[data-tile]').forEach(el=>{if(wired.tile.has(el))return;wired.tile.add(el);const inspect=()=>{if(rolling||ferry||cardReveal||suppressTileClick||(['route','pier'].includes(game.phase)&&game.turn===0))return;inspected=Number(el.dataset.tile);render();};el.addEventListener('click',inspect);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});});
+ document.querySelectorAll('[data-route-key]').forEach(el=>{if(wired.route.has(el))return;wired.route.add(el);const choose=()=>{if(rolling||warp||cardReveal||suppressTileClick||game.turn!==0)return;if(game.phase==='pier'){inspected=null;act({type:'pier',to:Number(el.dataset.destination)});return;}if(game.phase!=='route')return;const choice=movementRoutes(player().pos,game.remaining,game).find(c=>c.key===el.dataset.routeKey);if(!choice)return;inspected=null;routePlan={from:player().pos,path:choice.path};act({type:'route',to:choice.path[0]});};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose();}});});
+ document.querySelectorAll('[data-tile]').forEach(el=>{if(wired.tile.has(el))return;wired.tile.add(el);const inspect=()=>{if(rolling||warp||cardReveal||suppressTileClick||(['route','pier'].includes(game.phase)&&game.turn===0))return;inspected=Number(el.dataset.tile);render();};el.addEventListener('click',inspect);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});});
 }
 // Number keys pick a highlighted destination (1 = first route).
-document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||ferry||cardReveal||setup||rules||!['route','pier'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
-document.addEventListener('keydown',e=>{if(rolling||ferry){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(rules){rules=false;render();}else if(roster&&setup){closeRoster();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
+document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||warp||cardReveal||setup||rules||!['route','pier'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+document.addEventListener('keydown',e=>{if(rolling||warp){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(rules){rules=false;render();}else if(roster&&setup){closeRoster();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
 // QA hook for browser checks only (open the game with #qa).
-if(location.hash==='#qa')window.__qa={get game(){return game;},get busy(){return {rolling:!!rolling,ferry:!!ferry,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id,seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
+if(location.hash==='#qa')window.__qa={get game(){return game;},get busy(){return {rolling:!!rolling,warp:!!warp,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id,seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
 render();

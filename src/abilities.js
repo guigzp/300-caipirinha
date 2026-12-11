@@ -26,8 +26,8 @@ export const SIGNATURES={
   },
   ferry_warp:{
     params:{},
-    text:()=>'Catch a wave to a random ferry pier, then roll as normal.',
-    run(s,p,_,k){const from=p.pos,exits=k.BOARD.filter(t=>t.type==='warp'&&t.id!==from);p.pos=exits[Math.floor(s.rng()*exits.length)].id;s.ferry={player:p.player,from,to:p.pos};k.log(s,`${p.name} catches a wave to pier ${p.pos+1}.`);},
+    text:()=>'Catch a wave to a random warp panel, then roll as normal.',
+    run(s,p,_,k){const from=p.pos,exits=k.BOARD.filter(t=>t.type==='warp'&&t.id!==from);p.pos=exits[Math.floor(s.rng()*exits.length)].id;s.warp={player:p.player,from,to:p.pos};k.log(s,`${p.name} catches a wave to warp panel ${p.pos+1}.`);},
     botWants:(s,p,_,k)=>k.qualified(p)?k.homeDistance(p.pos,s)>8:s.rng()<.25,
   },
   area_damage:{

@@ -143,7 +143,7 @@ export const PANEL = {
  seaweed:{name:'Slick Seaweed', color:'#8fd3a6', icon:'tide', text:'A field event panel. Sliding onto it costs no movement (up to 6 slides a turn). Stopping here does nothing.'},
  quicksand:{name:'Quicksand', color:'#d7b77c', icon:'drop', text:'A field event panel. Step on it and your move ends here. Stopping here does nothing.'},
  minigame:{name:'Mini-game', color:'#7fd0ea', icon:'ball', text:'Everyone plays a beach skill game, picked at random: Gone Fishing, Crab Bonk, Shell Match, Sandcastle Slide or Lime Squeeze. Best score wins 3 stars × level, second place 1 star × level.'},
- warp:{name:'Ferry', color:'#92c9ec', icon:'boat', text:'Pick another ferry pier and sail there. Your turn ends there; destination traps still trigger.'},
+ warp:{name:'Warp', color:'#92c9ec', icon:'warp', text:'Pick another warp panel and teleport there. Your turn ends there; destination traps still trigger.'},
 };
 // Mini-games (v0.93): skill games, no dice, and everyone plays. Whoever lands on a Mini-game panel, all four
 // players play the game it picks. You play yours by tapping or clicking; bots get a simulated score: a skill band

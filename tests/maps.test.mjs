@@ -6,7 +6,7 @@ test('three playable maps are offered, each with its own name',()=>{
  assert.equal(MAP_IDS.length,3);assert.equal(new Set(MAP_IDS.map(id=>MAPS[id].name)).size,3);
 });
 
-for(const id of MAP_IDS)test(`${MAPS[id].name}: connected, four homes, ferries, sprints and a working tide`,()=>{
+for(const id of MAP_IDS)test(`${MAPS[id].name}: connected, four homes, warps, sprints and a working tide`,()=>{
  const s=createGame('abacaxi',7,id);assert.equal(s.map,id);
  assert.equal(HOMES.length,4);assert.ok(HOMES.every(h=>BOARD[h].type==='home'));
  assert.ok(BOARD.filter(t=>t.type==='warp').length>=2);assert.ok(BOARD.some(t=>t.type==='sprint'));

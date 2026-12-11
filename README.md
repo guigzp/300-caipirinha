@@ -20,7 +20,7 @@ Open **http://127.0.0.1:3000**. Run the tests with `npm test`.
 - **Title screen:** Play locally, How to play, and Settings (sound, music, pace, bot fights, Pick my roll).
 - **Lobby:** pick your island, character, bots and field events, or leave them on Random, then press **Begin**.
 - **Your turn:** play one card if you like, then roll (or press **Space**). At a fork, click a highlighted panel.
-- **Panels:** gain or lose stars, draw cards, fight crabs, ride the ferry, play mini-games and more. Tap any panel to inspect it.
+- **Panels:** gain or lose stars, draw cards, fight crabs, use warps, play mini-games and more. Tap any panel to inspect it.
 - **Orders:** finish your current order, then stop at a home to deliver it and pick the next one.
 - **Battles:** choose **Defend** or **Evade** and optionally play one battle card.
 - **Controls:** drag to pan, scroll or pinch to zoom, **M** to mute.

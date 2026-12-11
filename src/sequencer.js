@@ -1,5 +1,5 @@
 // The turn sequencer: runs an action through the engine, then plays out what it did (a rival's card, card
-// draws, the ferry, dice rolls) before the new state shows, and schedules the automatic steps (walking, bot turns,
+// draws, the warp, dice rolls) before the new state shows, and schedules the automatic steps (walking, bot turns,
 // closing battles). It shares the app's UI state through \`ui\`: getters and setters over app.js's variables, plus
 // render, pace, isBattle and humanBattle. act and schedule are its whole interface.
 import { cloneGame,dispatch,botAction,finishBattle,canPlay } from './engine.js';
@@ -15,7 +15,7 @@ const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').ma
 export function createSequencer(ui){
 let rivalTimer=0;
 function act(action){
- if(ui.rolling||ui.ferry||ui.cardReveal||ui.rivalCard)return;
+ if(ui.rolling||ui.warp||ui.cardReveal||ui.rivalCard)return;
  ui.battlePick=false;
  const before=cloneGame(ui.game);
  ui.game.pickRoll=ui.pickRoll;
@@ -44,7 +44,7 @@ function present(before,action){
  if(action.type==='discard')ui.discardSelection=null;
  const drawn=ui.game.draws?.filter(draw=>draw.player===0).map(draw=>draw.card)||[];
  if(drawn.length){animateDraw(before,ui.game,action,drawn);return;}
- if(ui.game.ferry){animateFerry(before,ui.game,action);return;}
+ if(ui.game.warp){animateWarp(before,ui.game,action);return;}
  if(!ui.game.rolls?.length){sound.transition(before,ui.game,action);ui.render();return;}
  const reduced=reducedMotion();
  ui.rolling={rolls:ui.game.rolls,index:0,next:ui.game,before,action,stage:'intent',reduced,timing:{...ui.pace()},duration:reduced?0:ui.pace().roll};
@@ -95,28 +95,26 @@ function leaveDrawCard(){
   }else{ui.game=reveal.next;ui.cardReveal=null;ui.render();if(ui.game.phase!=='discard')document.querySelector('.hand .game-card:not(:disabled)')?.focus({preventScroll:true});}
  },ui.cardReveal.duration);
 }
-function animateFerry(before,next,action){
+function animateWarp(before,next,action){
  const reduced=reducedMotion(),timing={...ui.pace()};
- ui.ferry={...next.ferry,stage:'boarding',duration:timing.ferryBoard,reduced};
+ ui.warp={...next.warp,stage:'landing',duration:0,reduced};
  ui.inspected=null;
- // Keep landing effects (including destination traps) hidden until disembarking.
- const atPier=pos=>({...before,phase:'landing',remaining:0,feedback:null,players:before.players.map(p=>p.player===ui.ferry.player?{...p,pos}:p)});
- ui.game=atPier(ui.ferry.from);sound.transition(before,ui.game,action);ui.render();
+ // Keep landing effects (including destination traps) hidden until the character reappears.
+ const atPanel=pos=>({...before,phase:'landing',remaining:0,feedback:null,players:before.players.map(p=>p.player===ui.warp.player?{...p,pos}:p)});
+ ui.game=atPanel(ui.warp.from);sound.transition(before,ui.game,action);ui.render();
  ui.timer=setTimeout(()=>{
-  ui.ferry.stage='departing';ui.ferry.duration=timing.ferryDepart;ui.render();
+  // Spin up and vanish on the start panel…
+  ui.warp.stage='out';ui.warp.duration=timing.warpOut;sound.play('warp');ui.render();
   ui.timer=setTimeout(()=>{
-   ui.ferry.stage='sailing';ui.ferry.duration=timing.ferrySail;
-   sound.play('warp');ui.game=atPier(ui.ferry.to);ui.render();
+   // …then spin back down on the destination.
+   ui.warp.stage='in';ui.warp.duration=timing.warpIn;ui.game=atPanel(ui.warp.to);ui.render();
    ui.timer=setTimeout(()=>{
-    ui.ferry.stage='arriving';ui.ferry.duration=timing.ferryArrive;ui.render();
-    ui.timer=setTimeout(()=>{
-     // The ferry sound already played at departure; still announce trap/KO effects.
-     const silentFerry={...next,feedback:next.feedback?.kind==='boat'?null:next.feedback};
-     sound.transition(before,silentFerry,action);ui.game=next;ui.ferry=null;ui.render();
-    },timing.ferryArrive);
-   },timing.ferrySail);
-  },timing.ferryDepart);
- },(reduced?0:timing.step)+timing.ferryBoard);
+    // The warp sound already played on the way out; still announce trap/KO effects.
+    const silentWarp={...next,feedback:next.feedback?.kind==='warp'?null:next.feedback};
+    sound.transition(before,silentWarp,action);ui.game=next;ui.warp=null;ui.render();
+   },timing.warpIn);
+  },timing.warpOut);
+ },reduced?0:timing.step);
 }
 function animateRoll(){
  ui.rolling.stage='intent';ui.render();
@@ -143,7 +141,7 @@ function fastForwardBattle(){
  while(ui.isBattle()&&!ui.humanBattle()){if(ui.game.phase==='attack')dispatch(ui.game,{type:'attack'});else if(ui.game.phase==='battle-end'){finishBattle(ui.game);break;}else break;}
  ui.game.rolls=[];sound.transition(before,ui.game,{type:'skip'});ui.render();
 }
-function schedule(){if(ui.rolling||ui.ferry||ui.cardReveal||ui.rivalCard||ui.battleClosing||ui.setup||ui.rules||ui.game.phase==='won')return;
+function schedule(){if(ui.rolling||ui.warp||ui.cardReveal||ui.rivalCard||ui.battleClosing||ui.setup||ui.rules||ui.game.phase==='won')return;
  const phase=ui.game.phase,timing=ui.pace();let fn=null,delay=timing.bot;
  // A mini-game waits for your score and then for you to close the results, even on a bot's turn.
  if(phase==='minigame')return;

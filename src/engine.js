@@ -16,7 +16,7 @@ export function createGame(character, seed=Date.now(), map=currentMap()||'lime',
   // Players don't carry the skin list.
   const cast=pickCast(seed,character,lobby.bots).map((c,i)=>{const {skins,...rest}=withSkin(c,i===0?lobby.skin:lobby.bots?.[i-1]===c.id?lobby.botSkins?.[i-1]:null);return rest;});
   const enemies=pickEnemies(seed);
-  const state={version:4,map,seed,rngState:seed>>>0,players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,enemies,wild:Object.fromEntries(enemies.wild.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
+  const state={version:4,map,seed,rngState:seed>>>0,players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{warps:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,enemies,wild:Object.fromEntries(enemies.wild.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
   withRng(state);
   state.fieldSlots=pickFieldSlots(state,lobby.events,Array.isArray(lobby.pool)?lobby.pool:EVENT_IDS);
   state.decks=state.players.map((p,i)=>i===0?(validDeck(deck)?[...deck]:[...STARTER_DECK]):randomDeck(state.rng));
@@ -91,7 +91,7 @@ export function dispatch(s,action){useMap(s.map);
   if(s.phase==='won')return s;
   s.rolls=[];
   s.draws=[];
-  s.ferry=null;
+  s.warp=null;
   const p=current(s);
   switch(action.type){
     case 'card': if(s.phase==='ready'&&canPlay(s,p,action.index))play(s,p,action.index);break;
@@ -224,8 +224,8 @@ function wildUnit(s,id){s.wild??={};let u=s.wild[id];if(!u||u.hp<=0)u=s.wild[id]
 function crab(s){return wildUnit(s,WILD.crab?'crab':enemyLineup(s)[0]);}
 const enemyLineup=s=>s.enemies?.wild||WILD_IDS.slice(0,WILD_PER_GAME);
 function randomWild(s){const ids=enemyLineup(s);return wildUnit(s,ids[Math.floor(s.rng()*ids.length)]);}
-// The ferry: the player picks which other pier to sail to. A trap at the destination still springs.
-function sail(s,p,to){const from=p.pos;p.pos=to;s.piers=null;p.tally.ferries++;s.ferry={player:p.player,from,to};log(s,`${p.name} catches the ferry to pier ${to+1}.`);feedback(s,'All aboard!',`${p.name} sails to pier ${to+1}`,'boat');if(triggerTrap(s,p))return;finish(s);}
+// The warp: the player picks which other warp panel to teleport to. A trap at the destination still springs.
+function sail(s,p,to){const from=p.pos;p.pos=to;s.piers=null;p.tally.warps++;s.warp={player:p.player,from,to};log(s,`${p.name} warps to panel ${to+1}.`);feedback(s,'Warp!',`${p.name} warps to panel ${to+1}`,'warp');if(triggerTrap(s,p))return;finish(s);}
 function sprint(s,p,d){const n=s.sprinted,x2=eventOn(s,'bloco');s.remaining=d*(x2?2:1);log(s,`${p.name} hits a Sprint panel${n>1?` (chain ${n})`:''} and dashes ${s.remaining} more!`);feedback(s,n>1?`Sprint x${n}!`:'Sprint!',`${p.name} moves ${s.remaining} more`,'feather');s.phase='moving';}
 function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const type=tileType(s,p.pos),x2=eventOn(s,'bloco');
   // Bonus and Drop pay the die × your level. The breakdown goes on the roll and in the log so the total isn't a surprise.

@@ -1,7 +1,7 @@
 import { BOARD } from './data.js';
 import { edgesFrom, stepEffect } from './engine.js';
 
-// Project movement only. Landing effects (including random ferries) resolve on arrival.
+// Project movement only. Landing effects (including random warps) resolve on arrival.
 // Pass the game so flooded detours (high tide) are excluded.
 export function movementRoutes(from,steps,game=null){
  if(!BOARD[from]||!Number.isInteger(steps)||steps<1)return [];

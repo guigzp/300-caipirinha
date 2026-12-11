@@ -29,7 +29,7 @@ art.js ◄── board.js, combat.js, dice.js, card-dialog.js, screens.js, title
    - All three are covered by `tests/engine.test.mjs` and `tests/routes.test.mjs`.
 2. **Templates (pure functions returning markup).**
    - `art.js`: characters (`portrait`, the full-body `figure`), card art and icons.
-   - `board.js`: the isometric board, tiles, arrows, pawns, traps, the KO ghost and the ferry.
+   - `board.js`: the isometric board, tiles, arrows, pawns, traps, the KO ghost and the warp spin.
    - `combat.js`: the battle band, with fighters, text stats, roll readouts, Roll/Card/Defend/Evade bubbles and the card picker.
    - `dice.js`: the 3D roll overlay.
    - `card-dialog.js`: card reveal and discard dialogs.
@@ -48,7 +48,7 @@ art.js ◄── board.js, combat.js, dice.js, card-dialog.js, screens.js, title
    - `dom.js`: attribute syncing so animations survive re-renders.
 4. **`app.js` and `sequencer.js`**
    - `app.js` holds UI-only state (the selected character, open panels, pace, the battle card picker), renders, and handles input.
-   - `sequencer.js` is the turn sequencer: `act(action)` dispatches, then plays out a rival's card, card draws, the ferry and the dice before the new state shows; `schedule()` sets up the automatic steps (walking, bot turns, closing battles). It reaches the app's state through getters and setters passed to `createSequencer`.
+   - `sequencer.js` is the turn sequencer: `act(action)` dispatches, then plays out a rival's card, card draws, the warp and the dice before the new state shows; `schedule()` sets up the automatic steps (walking, bot turns, closing battles). It reaches the app's state through getters and setters passed to `createSequencer`.
    - Opening the page with `#qa` exposes `window.__qa` for browser checks.
 
 ## CSS
@@ -58,7 +58,7 @@ The stylesheets load in this order (see `index.html`). Later files override earl
 | File | Covers |
 | --- | --- |
 | `style.css` | Base styles, top bar, shared buttons and modals |
-| `board.css` | Isometric board, tiles, legend, pawns, traps, KO ghost, ferry |
+| `board.css` | Isometric board, tiles, legend, pawns, traps, KO ghost, warp |
 | `dice.css` | Roll overlay and its text tag |
 | `hud.css` | Full-screen HUD: table bar, corner player cards, orders, log, hand |
 | `combat.css` | Shared battle layer basics (backdrop, scenery) |

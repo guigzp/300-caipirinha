@@ -64,7 +64,7 @@ export function juice(game,{sound,paused=false}={}){
 const AWARDS=[
  {id:'brawler',title:'Beach Brawler',text:'Most battle wins',value:p=>p.wins},
  {id:'stars',title:'Stargazer',text:'Most stars in the pocket',value:p=>p.stars},
- {id:'captain',title:'Ferry Captain',text:'Most ferry rides',value:p=>p.tally?.ferries||0},
+ {id:'captain',title:'Warp Wizard',text:'Most warps',value:p=>p.tally?.warps||0},
  {id:'bloco',title:'Party Royalty',text:'Most Party panels',value:p=>p.tally?.bloco||0},
  {id:'cards',title:'Card Shark',text:'Most cards drawn',value:p=>p.tally?.cards||0},
 ];

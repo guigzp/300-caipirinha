@@ -97,7 +97,7 @@ export class SoundEffects{
   if(after.battle&&!before.battle)this.play('battle');
   if(action.type!=='card'&&after.players.some((p,i)=>p.hand.length>before.players[i].hand.length))this.play('card');
   const newFeedback=after.feedback&&after.feedback.id!==before.feedback?.id;
-  if(newFeedback&&after.feedback.kind==='boat')this.play('warp');
+  if(newFeedback&&after.feedback.kind==='warp')this.play('warp');
   else if(after.players.some((p,i)=>p.pos!==before.players[i].pos))this.play('step');
   if(after.players.some((p,i)=>p.hp>before.players[i].hp))this.play('heal');
   const panelAction=['step','route','home','challenge','party','kiosk','pier','minigame'].includes(action.type);

@@ -16,7 +16,7 @@ The old per-feature verification log (MVP through v0.87) lives in git history: `
 - **Deck builder:** add and remove cards, copy limits, save, and the saved deck is used in the next match.
 - **Turn:** play a card, roll (button and Space), pick a fork destination on the board, stop or pass at home,
   deliver an order and pick the next one.
-- **Panels:** bonus, drop, draw, kiosk, party, warp/ferry, sprint, encounter (wild creature), boss, mini-game,
+- **Panels:** bonus, drop, draw, kiosk, party, warp, sprint, encounter (wild creature), boss, mini-game,
   and the field-event panels (seaweed, quicksand).
 - **Battles:** your attack, a bot's attack on you (Defend / Evade, optional card), a spectated bot fight,
   skipping bot fights, a KO.

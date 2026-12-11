@@ -21,7 +21,7 @@ test('projected paths follow real movement through home and rival prompts',()=>{
    if(s.phase==='moving'&&BOARD[s.players[0].pos].next.length>1)dispatch(s,{type:'step'});
    assert.ok(BOARD[s.players[0].pos].next.includes(to));
    dispatch(s,s.phase==='route'?{type:'route',to}:{type:'step'});
-   // A ferry transfers only after the final landing, never while passing it.
+   // A warp transfers only after the final landing, never while passing it.
    if(i<choice.path.length-1||BOARD[to].type!=='warp')assert.equal(s.players[0].pos,to);
   }
   // A Sprint landing grants a fresh roll, so movement carries on from there.
@@ -29,7 +29,7 @@ test('projected paths follow real movement through home and rival prompts',()=>{
  }
 });
 
-test('ferry previews show the landing pier before the pier choice',()=>{
+test('warp previews show the landing pier before the pier choice',()=>{
  assert.deepEqual(movementRoutes(6,4).map(c=>c.destination),[10,42]);assert.equal(BOARD[10].type,'warp');
  assert.deepEqual(movementRoutes(2,4).map(c=>c.destination),[6,35]);assert.equal(BOARD[35].type,'warp');
 });

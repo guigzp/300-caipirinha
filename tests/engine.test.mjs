@@ -131,25 +131,25 @@ test('coconut stall heals with an HP cap or draws into the normal discard phase'
  p.pos=6;s.phase='route';s.remaining=1;dispatch(s,{type:'route',to:39});assert.equal(s.phase,'kiosk');dispatch(s,{type:'kiosk',choice:'heal'});assert.equal(p.hp,5);
  p.hand=['agua','troco','bis'];s.phase='kiosk';dispatch(s,{type:'kiosk',choice:'draw'});assert.equal(p.hand.length,4);assert.equal(s.phase,'discard');
 });
-test('ferries let the player choose the pier, do not chain, and resolve destination traps',()=>{
+test('warps let the player choose the destination, do not chain, and resolve destination traps',()=>{
  const s=createGame('abacaxi',1),p=s.players[0];s.rng=()=>0;p.hp=2;p.stars=11;s.traps[26]={owner:1};landing(s,9);
  assert.equal(s.phase,'pier');assert.deepEqual(s.piers,[26,35]);assert.equal(p.pos,10);
  dispatch(s,{type:'pier',to:10});dispatch(s,{type:'pier',to:7});assert.equal(s.phase,'pier');
  dispatch(s,{type:'pier',to:26});
  assert.equal(p.pos,26);assert.equal(p.hp,0);assert.equal(p.stars,6);assert.equal(s.traps[26],undefined);assert.equal(s.phase,'end');
- assert.deepEqual(s.ferry,{player:0,from:10,to:26});assert.equal(s.piers,null);
- dispatch(s,{type:'next'});assert.equal(s.ferry,null);
+ assert.deepEqual(s.warp,{player:0,from:10,to:26});assert.equal(s.piers,null);
+ dispatch(s,{type:'next'});assert.equal(s.warp,null);
  const t=createGame('abacaxi',1);landing(t,9);dispatch(t,{type:'pier',to:35});assert.equal(t.players[0].pos,35);assert.equal(t.phase,'end');
 });
-test('ferry presentation identifies each trip without adding randomness or bypassing a departure KO',()=>{
+test('warp presentation identifies each trip without adding randomness or bypassing a departure KO',()=>{
  for(const [turn,from] of [[0,9],[1,25],[2,34]]){
   const s=createGame('abacaxi',1);let calls=0;s.rng=()=>{calls++;return 0;};s.turn=turn;s.players[turn].pos=from;s.phase='moving';s.remaining=1;
   dispatch(s,{type:'step'});assert.equal(s.phase,'pier');const a=botAction(s);assert.equal(a.type,'pier');assert.ok(s.piers.includes(a.to));
   const at=BOARD[from].next[0];dispatch(s,a);
-  assert.deepEqual(s.ferry,{player:turn,from:at,to:a.to});assert.equal(calls,0);assert.equal(s.players[turn].pos,a.to);
+  assert.deepEqual(s.warp,{player:turn,from:at,to:a.to});assert.equal(calls,0);assert.equal(s.players[turn].pos,a.to);
  }
  const s=createGame('abacaxi',1);s.players[0].hp=2;s.traps[10]={owner:1};s.rng=()=>{throw new Error('A KO must prevent boarding');};landing(s,9);
- assert.equal(s.players[0].pos,10);assert.equal(s.players[0].hp,0);assert.equal(s.ferry,null);
+ assert.equal(s.players[0].pos,10);assert.equal(s.players[0].hp,0);assert.equal(s.warp,null);
 });
 test('roll presentation records actual dice in order without consuming extra randomness',()=>{
  const s=createGame('abacaxi',42,undefined,undefined,{bots:['cherry','cranberry','abacate']}),p=s.players[0],q=s.players[1];q.pos=1;s.phase='moving';s.remaining=1;let calls=0;s.rng=()=>{calls++;return .34;};
@@ -266,8 +266,8 @@ test('Cherry’s tent stops the next rival who reaches it, then folds',()=>{
  s.turn=1;const q=s.players[1];q.pos=8;s.phase='moving';s.remaining=4;dispatch(s,{type:'step'});dispatch(s,{type:'step'});
  assert.equal(q.pos,10);assert.equal(s.remaining,0);assert.deepEqual(s.tents,{});
 });
-test('Cranberry surfs to another pier',()=>{
- let s=readyAs('cranberry');fire(s);assert.equal(BOARD[s.players[0].pos].type,'warp');assert.ok(s.ferry);assert.equal(s.phase,'ready');
+test('Cranberry surfs to another warp panel',()=>{
+ let s=readyAs('cranberry');fire(s);assert.equal(BOARD[s.players[0].pos].type,'warp');assert.ok(s.warp);assert.equal(s.phase,'ready');
 });
 test('high tide closes one detour entrance at a time for players and route previews',()=>{
  const s=createGame('abacaxi',1);assert.equal(s.flood,null);
