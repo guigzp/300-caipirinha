@@ -100,7 +100,7 @@ export class SoundEffects{
   if(newFeedback&&after.feedback.kind==='warp')this.play('warp');
   else if(after.players.some((p,i)=>p.pos!==before.players[i].pos))this.play('step');
   if(after.players.some((p,i)=>p.hp>before.players[i].hp))this.play('heal');
-  const panelAction=['step','route','home','challenge','party','kiosk','pier','minigame'].includes(action.type);
+  const panelAction=['step','route','home','challenge','party','kiosk','warp','minigame'].includes(action.type);
   if(panelAction&&!before.battle&&!after.battle&&!knockedOut){const change=after.players[after.turn].stars-before.players[before.turn].stars;if(change)this.play(change>0?'gain':'lose');}
   if(after.chapter!==before.chapter&&after.started?.length)this.play('event');
   else if(after.turn===0&&before.turn!==0)this.play('turn');

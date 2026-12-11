@@ -24,7 +24,7 @@ export const SIGNATURES={
     run(s,p,_,k){s.tents[p.pos]={owner:p.player};k.log(s,`${p.name} pitches a beach tent on panel ${p.pos+1}.`);},
     botWants:(s,p,_,k)=>!s.tents[p.pos]&&s.players.some(q=>q!==p&&k.forwardDistance(s,q.pos,id=>id===p.pos)<=9),
   },
-  ferry_warp:{
+  wave_warp:{
     params:{},
     text:()=>'Catch a wave to a random warp panel, then roll as normal.',
     run(s,p,_,k){const from=p.pos,exits=k.BOARD.filter(t=>t.type==='warp'&&t.id!==from);p.pos=exits[Math.floor(s.rng()*exits.length)].id;s.warp={player:p.player,from,to:p.pos};k.log(s,`${p.name} catches a wave to warp panel ${p.pos+1}.`);},

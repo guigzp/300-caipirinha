@@ -133,18 +133,18 @@ test('coconut stall heals with an HP cap or draws into the normal discard phase'
 });
 test('warps let the player choose the destination, do not chain, and resolve destination traps',()=>{
  const s=createGame('abacaxi',1),p=s.players[0];s.rng=()=>0;p.hp=2;p.stars=11;s.traps[26]={owner:1};landing(s,9);
- assert.equal(s.phase,'pier');assert.deepEqual(s.piers,[26,35]);assert.equal(p.pos,10);
- dispatch(s,{type:'pier',to:10});dispatch(s,{type:'pier',to:7});assert.equal(s.phase,'pier');
- dispatch(s,{type:'pier',to:26});
+ assert.equal(s.phase,'warp');assert.deepEqual(s.warpExits,[26,35]);assert.equal(p.pos,10);
+ dispatch(s,{type:'warp',to:10});dispatch(s,{type:'warp',to:7});assert.equal(s.phase,'warp');
+ dispatch(s,{type:'warp',to:26});
  assert.equal(p.pos,26);assert.equal(p.hp,0);assert.equal(p.stars,6);assert.equal(s.traps[26],undefined);assert.equal(s.phase,'end');
- assert.deepEqual(s.warp,{player:0,from:10,to:26});assert.equal(s.piers,null);
+ assert.deepEqual(s.warp,{player:0,from:10,to:26});assert.equal(s.warpExits,null);
  dispatch(s,{type:'next'});assert.equal(s.warp,null);
- const t=createGame('abacaxi',1);landing(t,9);dispatch(t,{type:'pier',to:35});assert.equal(t.players[0].pos,35);assert.equal(t.phase,'end');
+ const t=createGame('abacaxi',1);landing(t,9);dispatch(t,{type:'warp',to:35});assert.equal(t.players[0].pos,35);assert.equal(t.phase,'end');
 });
 test('warp presentation identifies each trip without adding randomness or bypassing a departure KO',()=>{
  for(const [turn,from] of [[0,9],[1,25],[2,34]]){
   const s=createGame('abacaxi',1);let calls=0;s.rng=()=>{calls++;return 0;};s.turn=turn;s.players[turn].pos=from;s.phase='moving';s.remaining=1;
-  dispatch(s,{type:'step'});assert.equal(s.phase,'pier');const a=botAction(s);assert.equal(a.type,'pier');assert.ok(s.piers.includes(a.to));
+  dispatch(s,{type:'step'});assert.equal(s.phase,'warp');const a=botAction(s);assert.equal(a.type,'warp');assert.ok(s.warpExits.includes(a.to));
   const at=BOARD[from].next[0];dispatch(s,a);
   assert.deepEqual(s.warp,{player:turn,from:at,to:a.to});assert.equal(calls,0);assert.equal(s.players[turn].pos,a.to);
  }

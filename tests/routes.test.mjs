@@ -29,7 +29,7 @@ test('projected paths follow real movement through home and rival prompts',()=>{
  }
 });
 
-test('warp previews show the landing pier before the pier choice',()=>{
+test('warp previews show the landing warp panel before the destination choice',()=>{
  assert.deepEqual(movementRoutes(6,4).map(c=>c.destination),[10,42]);assert.equal(BOARD[10].type,'warp');
  assert.deepEqual(movementRoutes(2,4).map(c=>c.destination),[6,35]);assert.equal(BOARD[35].type,'warp');
 });

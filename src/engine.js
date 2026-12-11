@@ -106,7 +106,7 @@ export function dispatch(s,action){useMap(s.map);
     case 'step': if(s.phase==='moving')move(s);break;
     case 'sprint': if(s.phase==='sprint'){const pick=Number.isInteger(action.pick)&&action.pick>=1&&action.pick<=6?action.pick:null;
       if(pick){s.lastRoll={value:pick,label:'Sprint',actor:p.name,actorId:p.id,picked:true,note:'Picked'};s.rolls.push(s.lastRoll);}sprint(s,p,pick??die(s,'Sprint'));}break;
-    case 'pier': if(s.phase==='pier'&&s.piers?.includes(action.to))sail(s,p,action.to);break;
+    case 'warp': if(s.phase==='warp'&&s.warpExits?.includes(action.to))warpTo(s,p,action.to);break;
     case 'route': if(s.phase==='route'&&edgesFrom(s,p.pos).includes(action.to)){stepTo(s,action.to);}break;
     case 'home': if(s.phase==='home'){if(action.stop){s.remaining=0;land(s);}else afterHome(s);}break;
     case 'challenge': if(s.phase==='challenge'){
@@ -225,7 +225,7 @@ function crab(s){return wildUnit(s,WILD.crab?'crab':enemyLineup(s)[0]);}
 const enemyLineup=s=>s.enemies?.wild||WILD_IDS.slice(0,WILD_PER_GAME);
 function randomWild(s){const ids=enemyLineup(s);return wildUnit(s,ids[Math.floor(s.rng()*ids.length)]);}
 // The warp: the player picks which other warp panel to teleport to. A trap at the destination still springs.
-function sail(s,p,to){const from=p.pos;p.pos=to;s.piers=null;p.tally.warps++;s.warp={player:p.player,from,to};log(s,`${p.name} warps to panel ${to+1}.`);feedback(s,'Warp!',`${p.name} warps to panel ${to+1}`,'warp');if(triggerTrap(s,p))return;finish(s);}
+function warpTo(s,p,to){const from=p.pos;p.pos=to;s.warpExits=null;p.tally.warps++;s.warp={player:p.player,from,to};log(s,`${p.name} warps to panel ${to+1}.`);feedback(s,'Warp!',`${p.name} warps to panel ${to+1}`,'warp');if(triggerTrap(s,p))return;finish(s);}
 function sprint(s,p,d){const n=s.sprinted,x2=eventOn(s,'bloco');s.remaining=d*(x2?2:1);log(s,`${p.name} hits a Sprint panel${n>1?` (chain ${n})`:''} and dashes ${s.remaining} more!`);feedback(s,n>1?`Sprint x${n}!`:'Sprint!',`${p.name} moves ${s.remaining} more`,'feather');s.phase='moving';}
 function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const type=tileType(s,p.pos),x2=eventOn(s,'bloco');
   // Bonus and Drop pay the die × your level. The breakdown goes on the roll and in the log so the total isn't a surprise.
@@ -238,7 +238,7 @@ function land(s){const p=current(s);if(triggerTrap(s,p))return;pickUp(s,p);const
   // Sprints chain: up to SPRINT_LIMIT per turn, after which the runner rests.
   // With Pick my roll on (s.pickRoll, set by the app), a human runner waits in the 'sprint' phase to choose the die.
   if(type==='sprint'){const n=s.sprinted||0;if(n<SPRINT_LIMIT){s.sprinted=n+1;if(s.pickRoll&&(s.humans??[0]).includes(p.player)){s.phase='sprint';return;}sprint(s,p,die(s,'Sprint'));return;}log(s,`${p.name} is out of breath after ${SPRINT_LIMIT} sprints this turn.`);}
-  if(type==='warp'){s.piers=BOARD.filter(t=>t.type==='warp'&&t.id!==p.pos).map(t=>t.id);s.phase='pier';return;}
+  if(type==='warp'){s.warpExits=BOARD.filter(t=>t.type==='warp'&&t.id!==p.pos).map(t=>t.id);s.phase='warp';return;}
   if(type==='home'){const heal=1+passiveMod(p,'homeHeal'),homeStars=passiveMod(p,'homeStars');p.hp=Math.min(p.maxHp,p.hp+heal);p.stars+=homeStars;s.homeArrival={id:s.steps,player:p.player,done:qualified(p)};if(qualified(p)){const done=p.order;p.norma++;if(p.norma===6){log(s,`${p.name} finishes the final goal and wins the match!`);feedback(s,'Winner!',`${p.name} wins the match`,'trophy');s.winner=p.player;s.phase='won';return;}log(s,`${p.name} reaches level ${p.norma} (${ORDERS[done.type].name} goal done)!`);if(p.norma>=BOSS_RULES.level&&!s.boss&&!s.bossDone&&!s.bossPending){s.bossPending=true;log(s,`The sea goes quiet… something big is coming.`);}feedback(s,'Level up!',`${p.name} reaches level ${p.norma}`,'trophy');p.offers=orderOptions(s,p);s.phase='norma';return;}log(s,`${p.name} rests at home. +${heal} HP${homeStars?`, +${homeStars} stars`:''}.`);homeSpecial(s,p);return;}
   if(type==='boss'){const u=s.boss;log(s,`${u.name} rises from the surf${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
   if(type==='encounter'){const u=randomWild(s);log(s,`A wild ${u.name.toLowerCase()} appears${u.hp<u.maxHp?` (still hurt: ${u.hp}/${u.maxHp} HP)`:''}!`);startBattle(s,p,u);return;}
@@ -363,8 +363,8 @@ export function homeDistance(from,s=null){const seen=new Set([from]),queue=[[fro
 // Forward distance to the nearest panel matching a test.
 function forwardDistance(s,from,test){const seen=new Set([from]),queue=[[from,0]];while(queue.length){const [id,n]=queue.shift();if(n&&test(id))return n;for(const next of edgesFrom(s,id))if(!seen.has(next)){seen.add(next);queue.push([next,n+1]);}}return Infinity;}
 function wantedTile(s,p){const o=p.order;if(!o)return null;switch(o.type){case 'wins':return id=>tileType(s,id)==='encounter'||(tileType(s,id)==='boss'&&p.hp>=4);case 'stars':return id=>tileType(s,id)==='bonus';}return null;}
-// Bots: head for the pier nearest home when an order is ready, otherwise the one nearest a panel their order wants.
-function choosePier(s,p){const want=wantedTile(s,p),score=id=>{if(qualified(p))return homeDistance(id,s);if(!want)return 0;const seen=new Set([id]),q=[[id,0]];while(q.length){const [t,n]=q.shift();if(n&&want(t))return n;if(n>8)break;for(const x of edgesFrom(s,t))if(!seen.has(x)){seen.add(x);q.push([x,n+1]);}}return 99;};return s.piers.reduce((a,b)=>score(b)<score(a)?b:a);}
+// Bots: head for the warp panel nearest home when an order is ready, otherwise the one nearest a panel their order wants.
+function chooseWarp(s,p){const want=wantedTile(s,p),score=id=>{if(qualified(p))return homeDistance(id,s);if(!want)return 0;const seen=new Set([id]),q=[[id,0]];while(q.length){const [t,n]=q.shift();if(n&&want(t))return n;if(n>8)break;for(const x of edgesFrom(s,t))if(!seen.has(x)){seen.add(x);q.push([x,n+1]);}}return 99;};return s.warpExits.reduce((a,b)=>score(b)<score(a)?b:a);}
 function chooseRoute(s,p){const edges=edgesFrom(s,p.pos);if(qualified(p))return edges.reduce((a,b)=>homeDistance(a,s)<=homeDistance(b,s)?a:b);if(p.hp<p.maxHp-1){const heal=edges.find(id=>tileType(s,id)==='kiosk');if(heal!==undefined)return heal;}
   const want=wantedTile(s,p);if(want&&s.rng()<.8){const score=id=>want(id)?0:forwardDistance(s,id,want);return edges.reduce((a,b)=>score(a)<=score(b)?a:b);}
   return edges[Math.floor(s.rng()*edges.length)];}
@@ -400,7 +400,7 @@ export function botAction(s){useMap(s.map);const p=current(s);switch(s.phase){
     const i=p.hp>0?p.hand.findIndex((id,i)=>canPlay(s,p,i)&&botWants(s,p,id)):-1;
     return i>=0?{type:'card',index:i}:{type:'roll'};}
   case 'route':return {type:'route',to:chooseRoute(s,p)};
-  case 'pier':return {type:'pier',to:choosePier(s,p)};
+  case 'warp':return {type:'warp',to:chooseWarp(s,p)};
   case 'party':return {type:'party',choice:qualified(p)?'safe':s.rng()<.65?'risk':'safe'};
   case 'kiosk':return {type:'kiosk',choice:p.hp<=p.maxHp-2?'heal':'draw'};
   case 'minigame':return botMinigame(s,p);
