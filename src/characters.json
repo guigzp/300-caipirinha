@@ -160,240 +160,6 @@
         }
     },
     {
-        "id": "balloonjerk",
-        "name": "Balloonjerk",
-        "sprites": "balloonjerk",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "bball",
-        "name": "Bball",
-        "sprites": "bball",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "bchicken",
-        "name": "Bchicken",
-        "sprites": "bchicken",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "beachbreaker",
-        "name": "Beachbreaker",
-        "sprites": "beachbreaker",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "beachbuilder",
-        "name": "Beachbuilder",
-        "sprites": "beachbuilder",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "beachbuster",
-        "name": "Beachbuster",
-        "sprites": "beachbuster",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "blob",
-        "name": "Blob",
-        "sprites": "blob",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "bourbon",
-        "name": "Bourbon",
-        "sprites": "bourbon",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "bpoppo",
-        "name": "Bpoppo",
-        "sprites": "bpoppo",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "bqp",
-        "name": "Bqp",
-        "sprites": "bqp",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "brobo",
         "name": "Brobo",
         "sprites": "brobo",
@@ -463,30 +229,6 @@
         }
     },
     {
-        "id": "chef",
-        "name": "Chef",
-        "sprites": "chef",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "chicken",
         "name": "Chicken",
         "sprites": "chicken",
@@ -530,29 +272,6 @@
             "amount": 1,
             "name": "Avocado Toss",
             "icon": "drop"
-        }
-    },
-    {
-        "id": "chuu",
-        "name": "Chuu",
-        "sprites": "chuu",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
         }
     },
     {
@@ -603,30 +322,6 @@
         }
     },
     {
-        "id": "doll",
-        "name": "Doll",
-        "sprites": "doll",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "ellie",
         "name": "Ellie",
         "sprites": "ellie",
@@ -669,75 +364,6 @@
             "amount": 1,
             "name": "Round on Me",
             "icon": "coconut"
-        }
-    },
-    {
-        "id": "evilguardian",
-        "name": "Evilguardian",
-        "sprites": "evilguardian",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "evilmousse",
-        "name": "Evilmousse",
-        "sprites": "evilmousse",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "fae",
-        "name": "Fae",
-        "sprites": "fae",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
         }
     },
     {
@@ -787,188 +413,6 @@
         }
     },
     {
-        "id": "fernetnoblesecondary",
-        "name": "Fernetnoblesecondary",
-        "sprites": "fernetnoblesecondary",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "fluff",
-        "name": "Fluff",
-        "sprites": "fluff",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "ghost",
-        "name": "Ghost",
-        "sprites": "ghost",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "goalpost",
-        "name": "Goalpost",
-        "sprites": "goalpost",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "golem",
-        "name": "Golem",
-        "sprites": "golem",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "gpoppo",
-        "name": "Gpoppo",
-        "sprites": "gpoppo",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "grain",
-        "name": "Grain",
-        "sprites": "grain",
-        "stats": {
-            "hp": 4,
-            "atk": -1,
-            "def": 0,
-            "evd": 2,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 1,
-            "name": "Sea breeze"
-        },
-        "signature": {
-            "id": "ferry_warp",
-            "name": "Perfect Wave",
-            "icon": "boat"
-        }
-    },
-    {
-        "id": "guardian",
-        "name": "Guardian",
-        "sprites": "guardian",
-        "stats": {
-            "hp": 4,
-            "atk": -1,
-            "def": 0,
-            "evd": 2,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 1,
-            "name": "Sea breeze"
-        },
-        "signature": {
-            "id": "ferry_warp",
-            "name": "Perfect Wave",
-            "icon": "boat"
-        }
-    },
-    {
         "id": "halena",
         "name": "Halena",
         "sprites": "halena",
@@ -989,75 +433,6 @@
             "amount": 1,
             "name": "Round on Me",
             "icon": "coconut"
-        }
-    },
-    {
-        "id": "halenasecondary",
-        "name": "Halenasecondary",
-        "sprites": "halenasecondary",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "haruka",
-        "name": "Haruka",
-        "sprites": "haruka",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "heliseed",
-        "name": "Heliseed",
-        "sprites": "heliseed",
-        "stats": {
-            "hp": 4,
-            "atk": -1,
-            "def": 0,
-            "evd": 2,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 1,
-            "name": "Sea breeze"
-        },
-        "signature": {
-            "id": "ferry_warp",
-            "name": "Perfect Wave",
-            "icon": "boat"
         }
     },
     {
@@ -1104,52 +479,6 @@
             "amount": 1,
             "name": "Seed Burst",
             "icon": "drop"
-        }
-    },
-    {
-        "id": "himemsecondary",
-        "name": "Himemsecondary",
-        "sprites": "himemsecondary",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "hw2019pumpkin",
-        "name": "Hw2019pumpkin",
-        "sprites": "hw2019pumpkin",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
         }
     },
     {
@@ -1267,79 +596,9 @@
         }
     },
     {
-        "id": "kanata",
-        "name": "Kanata",
-        "sprites": "kanata",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "kiriko",
         "name": "Kiriko",
         "sprites": "kiriko",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "kirikomiko",
-        "name": "Kirikomiko",
-        "sprites": "kirikomiko",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "kirikomiko2",
-        "name": "Kirikomiko2",
-        "sprites": "kirikomiko2",
         "stats": {
             "hp": 5,
             "atk": 1,
@@ -1429,28 +688,6 @@
         }
     },
     {
-        "id": "kurie",
-        "name": "Kurie",
-        "sprites": "kurie",
-        "stats": {
-            "hp": 4,
-            "atk": -1,
-            "def": 0,
-            "evd": 2,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 1,
-            "name": "Sea breeze"
-        },
-        "signature": {
-            "id": "ferry_warp",
-            "name": "Perfect Wave",
-            "icon": "boat"
-        }
-    },
-    {
         "id": "kyoko",
         "name": "Kyoko",
         "sprites": "kyoko",
@@ -1494,30 +731,6 @@
             "id": "pitch_tent",
             "name": "Beach Tent",
             "icon": "tent"
-        }
-    },
-    {
-        "id": "lizardit",
-        "name": "Lizardit",
-        "sprites": "lizardit",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
         }
     },
     {
@@ -1587,29 +800,6 @@
             "amount": 1,
             "name": "Seed Burst",
             "icon": "drop"
-        }
-    },
-    {
-        "id": "magma",
-        "name": "Magma",
-        "sprites": "magma",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
         }
     },
     {
@@ -1799,30 +989,6 @@
         }
     },
     {
-        "id": "mimomo",
-        "name": "Mimomo",
-        "sprites": "mimomo",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "mimyuu",
         "name": "Mimyuu",
         "sprites": "mimyuu",
@@ -1961,52 +1127,6 @@
         }
     },
     {
-        "id": "mole",
-        "name": "Mole",
-        "sprites": "mole",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "mpoppo",
-        "name": "Mpoppo",
-        "sprites": "mpoppo",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
         "id": "nanako",
         "name": "Nanako",
         "sprites": "nanako",
@@ -2098,28 +1218,6 @@
         }
     },
     {
-        "id": "non",
-        "name": "Non",
-        "sprites": "non",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
         "id": "npoppo",
         "name": "Npoppo",
         "sprites": "npoppo",
@@ -2190,30 +1288,6 @@
         }
     },
     {
-        "id": "popomi",
-        "name": "Popomi",
-        "sprites": "popomi",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "poppo",
         "name": "Poppo",
         "sprites": "poppo",
@@ -2259,28 +1333,6 @@
             "amount": 1,
             "name": "Seed Burst",
             "icon": "drop"
-        }
-    },
-    {
-        "id": "poyo",
-        "name": "Poyo",
-        "sprites": "poyo",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
         }
     },
     {
@@ -2353,74 +1405,6 @@
         }
     },
     {
-        "id": "rinse",
-        "name": "Rinse",
-        "sprites": "rinse",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "rogue",
-        "name": "Rogue",
-        "sprites": "rogue",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "ropochi",
-        "name": "Ropochi",
-        "sprites": "ropochi",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
         "id": "saki",
         "name": "Saki",
         "sprites": "saki",
@@ -2463,51 +1447,6 @@
             "id": "ferry_warp",
             "name": "Perfect Wave",
             "icon": "boat"
-        }
-    },
-    {
-        "id": "seagullboss",
-        "name": "Seagullboss",
-        "sprites": "seagullboss",
-        "stats": {
-            "hp": 4,
-            "atk": -1,
-            "def": 0,
-            "evd": 2,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 1,
-            "name": "Sea breeze"
-        },
-        "signature": {
-            "id": "ferry_warp",
-            "name": "Perfect Wave",
-            "icon": "boat"
-        }
-    },
-    {
-        "id": "shadymerchant",
-        "name": "Shadymerchant",
-        "sprites": "shadymerchant",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
         }
     },
     {
@@ -2577,99 +1516,6 @@
             "id": "ferry_warp",
             "name": "Perfect Wave",
             "icon": "boat"
-        }
-    },
-    {
-        "id": "shroom",
-        "name": "Shroom",
-        "sprites": "shroom",
-        "stats": {
-            "hp": 7,
-            "atk": 1,
-            "def": 1,
-            "evd": -2,
-            "rec": 6
-        },
-        "passive": {
-            "id": "none",
-            "name": "Slow & steady",
-            "text": "7 HP and sturdy defense. Recovery starts at 6."
-        },
-        "signature": {
-            "id": "pitch_tent",
-            "name": "Beach Tent",
-            "icon": "tent"
-        }
-    },
-    {
-        "id": "snek",
-        "name": "Snek",
-        "sprites": "snek",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 2,
-            "name": "Passion"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 3,
-            "amount": 1,
-            "name": "Seed Burst",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "sora",
-        "name": "Sora",
-        "sprites": "sora",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
-        "id": "sorablade",
-        "name": "Sorablade",
-        "sprites": "sorablade",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
         }
     },
     {
@@ -2782,29 +1628,6 @@
             "id": "ferry_warp",
             "name": "Perfect Wave",
             "icon": "boat"
-        }
-    },
-    {
-        "id": "suishou",
-        "name": "Suishou",
-        "sprites": "suishou",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
         }
     },
     {
@@ -2925,52 +1748,6 @@
         }
     },
     {
-        "id": "swimmingcoach",
-        "name": "Swimmingcoach",
-        "sprites": "swimmingcoach",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "swimmingringer",
-        "name": "Swimmingringer",
-        "sprites": "swimmingringer",
-        "stats": {
-            "hp": 4,
-            "atk": -1,
-            "def": 0,
-            "evd": 2,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_heal",
-            "amount": 1,
-            "name": "Sea breeze"
-        },
-        "signature": {
-            "id": "ferry_warp",
-            "name": "Perfect Wave",
-            "icon": "boat"
-        }
-    },
-    {
         "id": "syura",
         "name": "Syura",
         "sprites": "syura",
@@ -3043,29 +1820,6 @@
         }
     },
     {
-        "id": "tequilaminion",
-        "name": "Tequilaminion",
-        "sprites": "tequilaminion",
-        "stats": {
-            "hp": 5,
-            "atk": 0,
-            "def": 0,
-            "evd": 0,
-            "rec": 5
-        },
-        "passive": {
-            "id": "bonus_stars",
-            "amount": 1,
-            "name": "On the house"
-        },
-        "signature": {
-            "id": "heal_all",
-            "amount": 1,
-            "name": "Round on Me",
-            "icon": "coconut"
-        }
-    },
-    {
         "id": "tmsw",
         "name": "Tmsw",
         "sprites": "tmsw",
@@ -3113,30 +1867,6 @@
         "id": "tomomo",
         "name": "Tomomo",
         "sprites": "tomomo",
-        "stats": {
-            "hp": 5,
-            "atk": 1,
-            "def": 0,
-            "evd": -1,
-            "rec": 5
-        },
-        "passive": {
-            "id": "home_stars",
-            "amount": 2,
-            "name": "Good fats"
-        },
-        "signature": {
-            "id": "area_damage",
-            "radius": 2,
-            "amount": 1,
-            "name": "Avocado Toss",
-            "icon": "drop"
-        }
-    },
-    {
-        "id": "troll",
-        "name": "Troll",
-        "sprites": "troll",
         "stats": {
             "hp": 5,
             "atk": 1,
