@@ -9,13 +9,14 @@ export function seededRandom(seed=Date.now()) { let n=seed>>>0; return ()=>{ n+=
 // id or null for Random. Randoms are drawn from what is left, on their own seeded streams, so the match's
 // main random stream is the same whatever the lobby picked.
 export const RANDOM='random';
-export function createGame(character='abacaxi', seed=Date.now(), map=currentMap()||'lime', deck=STARTER_DECK, lobby={}) {
+export function createGame(character, seed=Date.now(), map=currentMap()||'lime', deck=STARTER_DECK, lobby={}) {
   if(!MAP_IDS.includes(map)&&!MAPS[map])map=MAP_IDS[Math.floor(seededRandom((seed^0x3a9)>>>0)()*MAP_IDS.length)];
   useMap(map);
   // The human wears the lobby's skin, a picked bot the skin chosen for its slot, a Random bot its default.
   // Players don't carry the skin list.
   const cast=pickCast(seed,character,lobby.bots).map((c,i)=>{const {skins,...rest}=withSkin(c,i===0?lobby.skin:lobby.bots?.[i-1]===c.id?lobby.botSkins?.[i-1]:null);return rest;});
-  const state={version:3,map,seed,rng:seededRandom(seed),players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,wild:Object.fromEntries(WILD_IDS.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
+  const state={version:4,map,seed,rngState:seed>>>0,players:cast.map((c,i)=>({...c, color:SEAT_COLORS[i], player:i,home:HOMES[i],pos:HOMES[i],hp:c.hp,maxHp:c.hp,stars:0,wins:0,norma:1,order:null,offers:null,tally:{ferries:0,bloco:0,cards:0},freeSpecial:true,hand:[],recovery:c.rec,boost:0,guard:null,slow:0,lucky:false,double:false})),turn:0,chapter:1,phase:'ready',log:[],deck:[],discard:[],traps:{},tents:{},panels:{},flood:floodedFork(1),remaining:0,lastRoll:null,battle:null,winner:null,usedCard:false,wild:Object.fromEntries(WILD_IDS.map(id=>[id,freshWild(id)])),steps:0,event:'calm',events:[],fieldPanels:{},crates:{},pickups:{},slides:0,feedback:null,boss:null,bossPending:false,bossDone:false,bossReturn:null,defeated:{wild:0,boss:0}};
+  withRng(state);
   state.fieldSlots=pickFieldSlots(state,lobby.events,Array.isArray(lobby.pool)?lobby.pool:EVENT_IDS);
   state.decks=state.players.map((p,i)=>i===0?(validDeck(deck)?[...deck]:[...STARTER_DECK]):randomDeck(state.rng));
   state.deck=shuffle(state,state.decks.flatMap(d=>[...d,'shell']));
@@ -24,6 +25,12 @@ export function createGame(character='abacaxi', seed=Date.now(), map=currentMap(
   log(state,`Welcome to ${MAPS[map].name}. Finish your level 5 goal first to win!`);
   return state;
 }
+// The match's random stream. Its position is plain data (s.rngState) so a game survives JSON or structuredClone;
+// s.rng is a hidden helper over it (same sequence as seededRandom), and tests may replace it with a stub.
+function withRng(s){Object.defineProperty(s,'rng',{value:()=>{s.rngState=(s.rngState+0x6D2B79F5)>>>0;let t=s.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;},writable:true,configurable:true});return s;}
+// A live copy of a game: from another game, or from saved/received data (JSON.parse of a game). It selects the
+// game's island too, since the board tables are shared (see useMap in data.js).
+export function cloneGame(data){const s=withRng(structuredClone(data));useMap(s.map);return s;}
 function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(s.rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function roll(s){return 1+Math.floor(s.rng()*6);}
 function log(s,text){s.log.unshift({id:s.steps++,chapter:s.chapter,text});s.log=s.log.slice(0,100);}
@@ -79,7 +86,7 @@ function homeSpecial(s,p){const offer=specialOffer(s,p);
   else if(offer==='trade')s.phase='special';
   else finish(s);}
 
-export function dispatch(s,action){
+export function dispatch(s,action){useMap(s.map);
   if(s.phase==='won')return s;
   s.rolls=[];
   s.draws=[];
@@ -379,8 +386,8 @@ function botWants(s,p,id){const nearest=nearestRival(s,p),here=tileType(s,p.pos)
 function botOrderPick(p){const [st,w]=p.offers,stars=Math.min(1,p.stars/st.need)+.25,wins=.3+(p.atk>0?.2:0)+(p.hp>=5?.1:0);return stars>=wins?0:1;}
 // After a rival battle, the player whose turn it is (if still standing) gets the panel they stopped on.
 // Crab fights are the panel's own effect, so they just end the turn.
-export function finishBattle(s){if(s.phase==='battle-end'){const b=s.battle;s.battle=null;for(const u of [b.first,b.second]){if(u.player!==undefined)continue;if(u.boss){if(u.hp>0)s.boss=u;else{s.boss=null;s.bossDone=true;s.bossReturn=s.chapter+BOSS.respawn;log(s,`The Boss panels turn back into Encounters. ${BOSS.name} returns in ${BOSS.respawn} chapters.`);}}else if(s.wild)s.wild[u.id]=u;}if(b.challenge&&current(s).hp>0)land(s);else finish(s);}return s;}
-export function botAction(s){const p=current(s);switch(s.phase){
+export function finishBattle(s){useMap(s.map);if(s.phase==='battle-end'){const b=s.battle;s.battle=null;for(const u of [b.first,b.second]){if(u.player!==undefined)continue;if(u.boss){if(u.hp>0)s.boss=u;else{s.boss=null;s.bossDone=true;s.bossReturn=s.chapter+BOSS.respawn;log(s,`The Boss panels turn back into Encounters. ${BOSS.name} returns in ${BOSS.respawn} chapters.`);}}else if(s.wild)s.wild[u.id]=u;}if(b.challenge&&current(s).hp>0)land(s);else finish(s);}return s;}
+export function botAction(s){useMap(s.map);const p=current(s);switch(s.phase){
   case 'ready':{
     const i=p.hp>0?p.hand.findIndex((id,i)=>canPlay(s,p,i)&&botWants(s,p,id)):-1;
     return i>=0?{type:'card',index:i}:{type:'roll'};}

@@ -1,13 +1,13 @@
 /* Combat stays on the island: portraits, dice, HP, and choices. */
-.visual-combat-layer.modal-backdrop{background:radial-gradient(ellipse at center,#0f373c50 0%,#0f373c16 55%,transparent 80%);backdrop-filter:none;pointer-events:none;z-index:22;padding:20px;overflow:hidden}
-.battle-modal.visual-encounter{width:min(740px,100%);max-width:none;max-height:calc(100dvh - 64px);border:0;border-radius:0;background:none;box-shadow:none;padding:12px 15px 22px;overflow:visible;pointer-events:auto;text-align:center}
+.visual-combat-layer.modal-backdrop{pointer-events:none;z-index:22;overflow:hidden}
+.battle-modal.visual-encounter{max-width:none;pointer-events:auto;text-align:center}
 
 
 body:has(.visual-encounter) .hand-area{opacity:0;pointer-events:none}
 /* The die itself is the result. Keep the actor and roll type as small visual badges. */
 .roll-overlay{background:none;backdrop-filter:none}.roll-table{background:radial-gradient(ellipse,#123e3c75,transparent 68%);border:0;border-radius:50%;box-shadow:none;min-height:270px;padding:12px;overflow:visible;width:290px}.roll-actor{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 5px;background:#173b37ed;border:1px solid #bfce9c99;border-radius:30px;box-shadow:0 4px 16px #163e3d44;max-width:250px}.roll-actor>b{font:600 16px "Outfit",sans-serif;color:#f1f5d5}.cube-stage{height:162px;filter:drop-shadow(0 5px 9px #23494477)}.roll-progress{display:flex;gap:7px;justify-content:center;padding:5px 8px;border-radius:20px;background:#143b3655;min-height:16px}.roll-progress>i{height:6px;width:17px;background:#3b7065;border:1px solid #c4dba188;border-radius:4px}.roll-progress>.complete{background:#e5efa9}
 
-@media(max-width:700px){.visual-combat-layer.modal-backdrop{padding:10px}.battle-modal.visual-encounter{width:100%;padding:0 2px;max-height:calc(100dvh - 90px)}.roll-table{min-height:250px;width:245px;padding:8px}.roll-actor{padding:4px 7px 4px 4px;gap:6px}.roll-actor>b{font-size:14px}.roll-overlay:has(.roll-table) .cube-stage{height:160px}}
+@media(max-width:700px){.roll-table{min-height:250px;width:245px;padding:8px}.roll-actor{padding:4px 7px 4px 4px;gap:6px}.roll-actor>b{font-size:14px}.roll-overlay:has(.roll-table) .cube-stage{height:160px}}
 
 @media(max-height:600px) and (min-width:701px){.battle-modal.visual-encounter{padding-bottom:0}}
 
@@ -15,7 +15,7 @@ body:has(.visual-encounter) .hand-area{opacity:0;pointer-events:none}
 body:has(.visual-encounter) .world-legend,body:has(.visual-encounter) .activity{visibility:hidden;pointer-events:none}
 
 /* A separate beach stage keeps board tiles and pawns out of the encounter. */
-.visual-combat-layer.modal-backdrop{background:#e6cfa0;isolation:isolate}
+.visual-combat-layer.modal-backdrop{isolation:isolate}
 .encounter-scenery{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .arena-landscape{position:absolute;inset:0;width:100%;height:100%;display:block}
 .arena-palm{position:absolute;width:clamp(210px,25vw,370px);height:auto;bottom:-7%;filter:drop-shadow(9px 10px 0 #405f4910)}

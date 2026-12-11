@@ -1,0 +1,36 @@
+/* Banners, level-up, confetti, star bursts, chip bumps and awards (juice.js). */
+/* ---- v0.19 juice: banners, level-up, star bursts, awards ---- */
+.fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.fx-banner{position:absolute;inset:0;display:grid;place-items:center}
+.banner-strip{display:flex;align-items:center;gap:16px;padding:10px 40px 10px 14px;min-width:340px;background:linear-gradient(90deg,#163f3ff2,#1d4d48f2);border-top:4px solid var(--player);border-bottom:4px solid var(--player);border-radius:16px;box-shadow:0 12px 40px #0a2c3a88;color:#f3f7de;animation:banner-sweep 1.25s cubic-bezier(.2,.9,.3,1) both}
+.banner-strip small{display:block;font:800 11px "Outfit",sans-serif;letter-spacing:2px;color:var(--player)}
+.banner-strip b{display:block;font:900 30px "Outfit",sans-serif;line-height:1.05}
+.banner-face{width:64px;height:70px;border-radius:14px;background:var(--player);overflow:hidden;display:grid;place-items:end center;flex:none}
+.banner-face .portrait{width:64px;height:70px}
+@keyframes banner-sweep{0%{transform:translateX(-60vw) skewX(-8deg);opacity:0}22%{transform:translateX(0) skewX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(60vw) skewX(8deg);opacity:0}}
+.fx-levelup{position:absolute;inset:0;display:grid;place-items:center}
+.levelup-card{display:grid;justify-items:center;gap:2px;padding:18px 40px 16px;background:radial-gradient(circle at 50% 30%,#fffbe9,#fff1b8);color:#163f3f;border:5px solid var(--player);border-radius:26px;box-shadow:0 0 0 8px #fff8,0 20px 60px #0a2c3aaa;animation:levelup-pop 2.3s cubic-bezier(.2,1.5,.4,1) both}
+.levelup-card small{font:800 12px "Outfit",sans-serif;letter-spacing:3px;color:#4c7a5e}
+.levelup-card b{font:900 54px/1 "Outfit",sans-serif;background:linear-gradient(#f5a623,#e2574c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.levelup-card span{font:800 18px "Outfit",sans-serif}
+@keyframes levelup-pop{0%{transform:scale(.2) rotate(8deg);opacity:0}15%{transform:scale(1.08) rotate(0);opacity:1}25%{transform:scale(1)}82%{transform:scale(1);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
+.confetti{position:absolute;inset:0}
+.confetti i{position:absolute;top:52%;width:10px;height:14px;background:var(--c);border-radius:2px;animation:confetti var(--d) cubic-bezier(.15,.7,.4,1) both}
+.confetti i:nth-child(3n){width:8px;height:8px;border-radius:50%}
+@keyframes confetti{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 70vh)) rotate(var(--r));opacity:0}}
+.fx-star{position:absolute;left:0;top:0;margin:-12px 0 0 -12px;width:24px;height:24px;display:grid;place-items:center;font-size:22px;color:#ffd23f;text-shadow:0 0 6px #fff7,0 2px 0 #b9811a;will-change:transform}
+.fx-star.is-loss{color:#9fb9f2;text-shadow:0 2px 0 #3e5e9e}
+.player-chip.chip-bump{animation:chip-bump .5s cubic-bezier(.3,1.8,.5,1)}
+.player-chip.chip-drop{animation:chip-drop .45s ease-out}
+@keyframes chip-bump{40%{transform:scale(1.07);box-shadow:0 0 0 3px #ffd23f,0 5px 25px #ffd23f66}}
+@keyframes chip-drop{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 18px;text-align:left}
+.award{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff2a;animation:award-in .45s cubic-bezier(.2,1.4,.4,1) var(--delay) both}
+.award-faces{grid-row:1/3;display:flex}.award-faces span{width:38px;height:40px;border-radius:10px;background:var(--player);overflow:hidden;display:grid;place-items:end center}.award-faces span+span{margin-left:-14px}
+.award-faces .portrait{width:38px;height:42px}
+.award b{font:900 15px "Outfit",sans-serif;color:#fff36b}.award small{font-size:11px;opacity:.85}
+@keyframes award-in{from{transform:translateY(16px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){.banner-strip{min-width:0;padding:8px 22px 8px 10px}.banner-strip b{font-size:22px}.banner-face,.banner-face .portrait{width:48px;height:52px}.levelup-card b{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.fx-overlay *{animation:none!important}}
+.fx-banner.turn-banner{place-items:start center;padding-top:168px}
+@media(max-width:700px){.fx-banner.turn-banner{padding-top:262px}}

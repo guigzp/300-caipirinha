@@ -3,8 +3,7 @@
 // changes. Importing this replaces CHARACTERS in place, the way fixture-map.mjs swaps in its island.
 // The fruit have no sprite folders of their own: each wears Alicianrone's default skin, and Cherry has
 // only that one skin (for the single-skin lobby checks). Alicianrone stays as itself, with every skin.
-import { CHARACTERS, makeCharacter } from '../src/data.js';
-import SPRITES from '../src/sprites.json' with { type: 'json' };
+import { CHARACTERS, makeCharacter, SPRITES } from '../src/data.js';
 import FIXTURE_ROSTER from './fixture-roster.json' with { type: 'json' };
 
 const borrowed = SPRITES.alicianrone.find(k => k.id === 'default');

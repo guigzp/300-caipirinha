@@ -1,7 +1,7 @@
-.roll-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#092a2f8a;backdrop-filter:blur(3px);padding:16px;pointer-events:none}
-.roll-table{width:min(340px,100%);min-height:315px;background:radial-gradient(ellipse at 50% 30%,#37604a,#1c3c36 80%);border:1px solid #a7be7d;border-radius:22px;box-shadow:0 28px 100px #031b23aa,inset 0 0 40px #d7ec8610;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:27px 25px 24px;text-align:center;overflow:hidden}
+.roll-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;pointer-events:none}
+.roll-table{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 
-.cube-stage{position:relative;perspective:650px;width:210px;height:172px;display:grid;place-items:center;isolation:isolate}
+.cube-stage{position:relative;perspective:650px;width:210px;display:grid;place-items:center;isolation:isolate}
 .dice-cube{width:86px;height:86px;position:relative;transform-style:preserve-3d;z-index:2;will-change:transform;transform:rotateX(var(--land-x)) rotateY(var(--land-y))}
 .dice-cube.tumbling{animation:dice-tumble var(--roll-duration) cubic-bezier(.18,.58,.35,1) both}
 .dice-cube.settled{animation:dice-settle 170ms ease-out both}
@@ -18,7 +18,6 @@
 @keyframes dice-shadow{0%,25%{transform:scale(.6);opacity:.3}58%{transform:scale(1.1);opacity:.85}78%{transform:scale(.8);opacity:.5}100%{transform:scale(1);opacity:.7}}
 @keyframes dice-ripple{from{transform:scale(.7);opacity:.9}to{transform:scale(1.8);opacity:0}}
 
-@media(max-width:700px){.roll-table{width:300px;min-height:300px;padding:23px}}
 .roll-reduced .dice-cube,.roll-reduced .dice-ground-shadow,.roll-reduced .dice-impact{animation:none!important}
 @media(prefers-reduced-motion:reduce){.roll-overlay{backdrop-filter:none}.dice-cube,.dice-ground-shadow,.dice-impact{animation:none!important}.dice-impact{display:none}}
 /* v0.25 text-only roll tag */
@@ -34,3 +33,7 @@
 .dice-slot:nth-child(2) .dice-cube.tumbling{animation-delay:60ms;animation-direction:normal}
 .dice-slot.is-dropped{opacity:.35;filter:saturate(.3)}
 .roll-tag-note{margin-left:6px;font-size:11px;font-weight:700;opacity:.75}
+
+/* ==== Moved from v3.css ==== */
+/* Spectator dice never block the Skip buttons. */
+body:has(.spectator-layer) .roll-overlay{pointer-events:none;cursor:default}

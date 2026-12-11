@@ -1,9 +1,11 @@
 import ROSTER from './characters.json' with { type: 'json' };
 import { SIGNATURES, PASSIVES } from './abilities.js';
-import SPRITES from './sprites.json' with { type: 'json' };
+import COMPACT_SPRITES from './sprites.json' with { type: 'json' };
+import { expandSprites } from './skins.js';
 // Sprites: src/img/characters/<folder>/<skin>/…_NN.png, listed in src/sprites.json by scripts/sprites.mjs
 // (npm run sprites). Every character has a "default" skin; the other skin folders (recolors,
 // alternatives) are picked in the lobby. A skin's poses map to files; a missing pose falls back to idle.
+export const SPRITES=expandSprites(COMPACT_SPRITES);
 export const skinsFor=folder=>SPRITES[folder]||[];
 // The roster is data: src/characters.json. Each entry names its sprite folder, its stats, and a passive and
 // a signature from abilities.js with their parameters ("name", "icon" and "text" are display only;
@@ -194,5 +196,3 @@ export const FIELD_EVENTS={
 };
 export const EVENT_IDS=Object.keys(FIELD_EVENTS).filter(id=>id!=='calm');
 export const EVENT_SLOTS=3,EVENT_BEATS=[3,4,5,6,7];
-// Panels a field event can paint for one chapter. Homes never change.
-export const FIELD_PANELS=['seaweed','quicksand'];

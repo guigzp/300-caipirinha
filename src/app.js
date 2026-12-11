@@ -1,8 +1,8 @@
-import { createGame,dispatch,botAction,finishBattle,canPlay,specialOffer,qualified,progress,CHARACTERS,CARDS,BOARD,ORDERS,DETOURS,MAP_IDS,bounty,eventOn,nextEvent } from './engine.js';
-import { PANEL,FIELD_EVENTS,cardView } from './data.js';
-import { movementRoutes,nextPlannedStep } from './routes.js';
+import { createGame,canPlay,specialOffer,qualified,progress,BOARD,ORDERS,DETOURS,bounty,eventOn,nextEvent } from './engine.js';
+import { FIELD_EVENTS,cardView } from './data.js';
+import { movementRoutes } from './routes.js';
 import { renderBoard,ferryStatus } from './board.js';
-import { icon,portrait,figure,preloadSprites } from './art.js';
+import { icon,portrait,preloadSprites } from './art.js';
 import { rollOverlay } from './dice.js';
 import { combatOverlay,renderCombat } from './combat.js';
 import { bindMapCamera } from './camera.js';
@@ -11,7 +11,8 @@ import { PACES } from './pacing.js';
 import { cardRevealDialog,discardDialog,cardFrame } from './card-dialog.js';
 import { juice } from './juice.js';
 import { initTooltips } from './tooltip.js';
-import { initCardPreview, showPlayedCard, hidePlayedCard } from './card-preview.js';
+import { initCardPreview } from './card-preview.js';
+import { createSequencer } from './sequencer.js';
 import { patchHTML } from './dom.js';
 import { music } from './music.js';
 import { mountMinigame,minigameResult } from './minigame.js';
@@ -40,7 +41,7 @@ let skipBotFights=localStorage.getItem('caipirinha-skip-fights')==='1';
 // Pick my roll (v0.94): a testing switch. When on, your turn prompt offers numbered buttons to choose the movement die.
 let pickRoll=localStorage.getItem('caipirinha-pick-roll')==='1';
 let ferry=null;
-let cardReveal=null,discardSelection=null,rivalCard=null,rivalTimer=0;
+let cardReveal=null,discardSelection=null,rivalCard=null;
 let battleClosing=false, previousCombat='', previousPhase='', previousExchange='';
 let routePlan=null,previousRouteChoice='';
 let cameraCleanup,boundMap;
@@ -171,148 +172,16 @@ function handCards(){const p=game.players[0];if(!p.hand.length)return '';return 
 // While a board die (movement, recovery, bonus…) is in the air, its roller shows the "action" sprite.
 function boardPoses(){const r=rolling?.rolls[rolling.index];if(!r||['Attack','Defense','Evasion'].includes(r.label)||rolling.stage==='between')return {};const p=game.players.find(q=>q.name===r.actor);return p?{[p.player]:'action'}:{};}
 function battleModal(presentation){return combatOverlay(game,canPlay,rolling,{...presentation,cardPicker:battlePick});}
-function act(action){
- if(rolling||ferry||cardReveal||rivalCard)return;
- battlePick=false;
- const before=structuredClone({...game,rng:undefined});before.rng=game.rng;
- game.pickRoll=pickRoll;
- dispatch(game,action);
- // A rival's card (v0.91): show it big in the middle first, then play out what it did.
- const seen=before.cardPlays?.at(-1)?.n||0,rivals=(game.cardPlays||[]).filter(c=>c.n>seen&&c.player!==undefined&&c.player!==0);
- if(rivals.length){const after=game;game=before;rivalCard=rivals[0];render();showRivalCards(rivals,()=>{if(game!==before)return;game=after;present(before,action);});return;}
- present(before,action);
-}
-function showRivalCards(cards,done){
- const [first,...rest]=cards,p=game.players[first.player],c=cardView(first.id,p);
- rivalCard=first;sound.play('card');
- showPlayedCard(`<div class="played-by" style="--player:${p.color}"><span class="played-face">${portrait(p)}</span><span><small>CARD PLAYED</small><b>${p.name}</b></span></div><div class="spotlight-card tcg-card card-preview-face" style="--card:${c.color}">${cardFrame(first.id,c,'Played by '+p.name)}</div>`);
- // Its own timer: render() clears the shared one. If the match is swapped meanwhile, done() sees that and does nothing.
- rivalTimer=setTimeout(()=>{hidePlayedCard();rivalTimer=setTimeout(()=>{if(rest.length)return showRivalCards(rest,done);rivalCard=null;done();render();},180);},pace().cardRead);
-}
-function present(before,action){
- if(routePlan){
-  if(game.remaining<before.remaining){
-   routePlan=before.players[0].pos===routePlan.from&&game.players[0].pos===routePlan.path[0]?{from:game.players[0].pos,path:routePlan.path.slice(1)}:null;
-  }
-  if(game.turn!==0||!game.remaining||!['moving','route','home','challenge'].includes(game.phase))routePlan=null;
- }
- sound.action(before,game,action);
- // A discard just closes the picker: no extra animation.
- if(action.type==='discard')discardSelection=null;
- const drawn=game.draws?.filter(draw=>draw.player===0).map(draw=>draw.card)||[];
- if(drawn.length){animateDraw(before,game,action,drawn);return;}
- if(game.ferry){animateFerry(before,game,action);return;}
- if(!game.rolls?.length){sound.transition(before,game,action);render();return;}
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- rolling={rolls:game.rolls,index:0,next:game,before,action,stage:'intent',reduced,timing:{...pace()},duration:reduced?0:pace().roll};
- if(game.rolls.some(r=>['Bonus','Drop','Sprint'].includes(r.label))){
-  // Show the final movement before revealing a panel die or changing stars.
-  const arrived={...before,phase:'landing',remaining:game.remaining,players:before.players.map((p,i)=>i===game.turn?{...p,pos:game.players[i].pos}:p)};
-  sound.transition(before,arrived,action);
-  rolling.before=arrived;rolling.stage='arriving';game=arrived;render();
-  setTimeout(animateRoll,(reduced?0:rolling.timing.step)+rolling.timing.gap);
-  return;
- }
- game=before;
- animateRoll();
-}
-function animateDraw(before,next,action,cards){
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- cardReveal={kind:'draw',cards,index:0,stage:'arriving',duration:reduced?200:pace().cardExit,timing:{...pace()},next};
- // Keep the new cards out of the dock until each one has flown in.
- game={...next,phase:'card-reveal',players:next.players.map(p=>p.player===0?{...p,hand:p.hand.slice(0,-cards.length)}:p)};
- inspected=null;discardSelection=null;
- sound.transition(before,game,action);render();
- const moved=before.players[0].pos!==next.players[0].pos;
- timer=setTimeout(showDrawCard,moved&&!reduced?cardReveal.timing.step:0);
-}
-function showDrawCard(){
- cardReveal.stage='reading';sound.play('card');render();
- timer=setTimeout(leaveDrawCard,cardReveal.timing.cardRead);
-}
-function leaveDrawCard(){
- if(!cardReveal||cardReveal.kind!=='draw'||cardReveal.stage!=='reading')return;
- cardReveal.stage='leaving';render();
- const face=document.querySelector('.card-reveal-face'),dock=document.querySelector('.hand');
- let flight=null;
- if(face&&dock&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const from=face.getBoundingClientRect(),box=dock.getBoundingClientRect();
-  // An empty hand is hidden, so aim at the bottom centre where the first card will appear.
-  const to=box.width?box:{x:innerWidth/2,y:innerHeight-70,width:0,height:0};
-  flight=face.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${to.x+to.width/2-from.x-from.width/2}px,${to.y+to.height/2-from.y-from.height/2}px) scale(.12)`,opacity:.15}],{duration:cardReveal.duration,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'});
- }
- timer=setTimeout(()=>{
-  // The flight keeps its end frame (fill: forwards). Cancel it, or a re-render that reuses this
-  // element (the discard grid, for one) stays shrunk to a speck near the hand.
-  flight?.cancel();
-  const reveal=cardReveal;reveal.index++;
-  if(reveal.index<reveal.cards.length){
-   game={...game,players:game.players.map(p=>p.player===0?{...p,hand:reveal.next.players[0].hand.slice(0,reveal.next.players[0].hand.length-reveal.cards.length+reveal.index)}:p)};
-   showDrawCard();
-  }else{game=reveal.next;cardReveal=null;render();if(game.phase!=='discard')document.querySelector('.hand .game-card:not(:disabled)')?.focus({preventScroll:true});}
- },cardReveal.duration);
-}
-function animateFerry(before,next,action){
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,timing={...pace()};
- ferry={...next.ferry,stage:'boarding',duration:timing.ferryBoard,reduced};
- inspected=null;
- // Keep landing effects (including destination traps) hidden until disembarking.
- const atPier=pos=>({...before,phase:'landing',remaining:0,feedback:null,players:before.players.map(p=>p.player===ferry.player?{...p,pos}:p)});
- game=atPier(ferry.from);sound.transition(before,game,action);render();
- timer=setTimeout(()=>{
-  ferry.stage='departing';ferry.duration=timing.ferryDepart;render();
-  timer=setTimeout(()=>{
-   ferry.stage='sailing';ferry.duration=timing.ferrySail;
-   sound.play('warp');game=atPier(ferry.to);render();
-   timer=setTimeout(()=>{
-    ferry.stage='arriving';ferry.duration=timing.ferryArrive;render();
-    timer=setTimeout(()=>{
-     // The ferry sound already played at departure; still announce trap/KO effects.
-     const silentFerry={...next,feedback:next.feedback?.kind==='boat'?null:next.feedback};
-     sound.transition(before,silentFerry,action);game=next;ferry=null;render();
-    },timing.ferryArrive);
-   },timing.ferrySail);
-  },timing.ferryDepart);
- },(reduced?0:timing.step)+timing.ferryBoard);
-}
-function animateRoll(){
- rolling.stage='intent';render();
- setTimeout(()=>{
-  rolling.stage=rolling.reduced?'landed':'tumbling';
-  if(!rolling.reduced)sound.play('roll',{duration:rolling.duration/1000});
-  render();
-  setTimeout(()=>{
-   sound.play('land');rolling.stage='landed';render();
-   setTimeout(()=>{
-    rolling.stage='exiting';render();
-    setTimeout(()=>{
-     rolling.index++;
-     if(rolling.index<rolling.rolls.length){rolling.stage='between';render();setTimeout(animateRoll,rolling.timing.gap);}
-     else {sound.transition(rolling.before,rolling.next,rolling.action);game=rolling.next;rolling=null;render();}
-    },rolling.reduced?0:rolling.timing.rollExit);
-   },rolling.timing.result);
-  },rolling.duration);
- },rolling.timing.intent);
-}
-function fastForwardBattle(){
- // Resolve a bot-vs-bot fight instantly with the same engine actions and dice.
- const before=structuredClone({...game,rng:undefined});
- while(isBattle()&&!humanBattle()){if(game.phase==='attack')dispatch(game,{type:'attack'});else if(game.phase==='battle-end'){finishBattle(game);break;}else break;}
- game.rolls=[];sound.transition(before,game,{type:'skip'});render();
-}
-function schedule(){if(rolling||ferry||cardReveal||rivalCard||battleClosing||setup||rules||game.phase==='won')return;
- const phase=game.phase,timing=pace();let fn=null,delay=timing.bot;
- // A mini-game waits for your score and then for you to close the results, even on a bot's turn.
- if(phase==='minigame')return;
- if(isBattle()&&!humanBattle()&&skipBotFights){timer=setTimeout(fastForwardBattle,Math.min(timing.bot,500));return;}
- if(phase==='moving'){fn=()=>act({type:'step'});delay=timing.step;}
- else if(phase==='route'&&game.turn===0&&routePlan){const to=nextPlannedStep(game,routePlan);if(to!==null){fn=()=>act({type:'route',to});delay=timing.step;}else{routePlan=null;render();return;}}
- else if(phase==='battle-end'){fn=()=>{battleClosing=true;render();timer=setTimeout(()=>{battleClosing=false;act({type:'battle-close'});},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:timing.fade);};delay=timing.battleEnd;}
- else if(phase==='end'){fn=()=>act({type:'next'});delay=timing.turn;}
- else if(phase==='attack'&&(!humanBattle()||game.battle.attacker.player!==0)){fn=()=>act({type:'attack'});delay=timing.counter;}
- else if(game.turn!==0&&!humanBattle()){const action=botAction(game);if(action)fn=()=>act(action);}
- if(fn)timer=setTimeout(fn,delay);
-}
+// Actions, their animations and the automatic turn steps live in sequencer.js.
+const {act,schedule}=createSequencer({
+ get game(){return game;},set game(v){game=v;},get rolling(){return rolling;},set rolling(v){rolling=v;},
+ get ferry(){return ferry;},set ferry(v){ferry=v;},get cardReveal(){return cardReveal;},set cardReveal(v){cardReveal=v;},
+ get rivalCard(){return rivalCard;},set rivalCard(v){rivalCard=v;},get battlePick(){return battlePick;},set battlePick(v){battlePick=v;},
+ get routePlan(){return routePlan;},set routePlan(v){routePlan=v;},get discardSelection(){return discardSelection;},set discardSelection(v){discardSelection=v;},
+ get inspected(){return inspected;},set inspected(v){inspected=v;},get timer(){return timer;},set timer(v){timer=v;},
+ get battleClosing(){return battleClosing;},set battleClosing(v){battleClosing=v;},
+ get pickRoll(){return pickRoll;},get skipBotFights(){return skipBotFights;},get setup(){return setup;},get rules(){return rules;},
+ render,pace,isBattle,humanBattle});
 async function toggleFullscreen(){
  try {if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
  catch {const button=document.querySelector('[data-action="fullscreen"]');if(button){button.title='Use your browser’s fullscreen shortcut';button.setAttribute('aria-label','Use your browser’s fullscreen shortcut');}}
@@ -401,5 +270,5 @@ if(action==='speed'){paceIndex=(paceIndex+1)%PACES.length;localStorage.setItem('
 document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||ferry||cardReveal||setup||rules||!['route','pier'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 document.addEventListener('keydown',e=>{if(rolling||ferry){if(e.code==='Space'||e.key==='Enter')e.preventDefault();return;}if(e.key==='Tab'){const modal=document.querySelector('.roster-backdrop')||document.querySelector('.modal-backdrop');if(modal){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}if(e.key==='Escape'){if(rules){rules=false;render();}else if(roster&&setup){closeRoster();}else if(setup&&title&&titleView!=='menu'){titleView='menu';render();}return;}if(e.code==='Space'&&!e.repeat&&!setup&&!rules&&!cardReveal&&!isBattle()&&game.turn===0&&!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(game.phase==='ready')act({type:'roll'});}});
 // QA hook for browser checks only (open the game with #qa).
-if(location.hash==='#qa')window.__qa={get game(){return game;},get busy(){return {rolling:!!rolling,ferry:!!ferry,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id='abacaxi',seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
+if(location.hash==='#qa')window.__qa={get game(){return game;},get busy(){return {rolling:!!rolling,ferry:!!ferry,cardReveal:!!cardReveal};},set game(g){game=g;},render,act,start(id,seed=7,map='lime',deck=myDeck,picks={}){game=createGame(id,seed,map,deck,picks);setup=false;title=false;started=true;render();}};
 render();

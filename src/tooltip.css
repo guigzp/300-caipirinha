@@ -1,0 +1,7 @@
+/* Game-styled tooltips (tooltip.js) that replace native title bubbles. */
+/* v0.46: game-styled tooltips (replace native title bubbles) */
+.game-tip{position:fixed;left:0;top:0;z-index:1000;max-width:280px;padding:9px 12px;border-radius:11px;background:linear-gradient(150deg,#21493ff7,#163a35f7);border:1.5px solid #d5eb86aa;color:#f1f6dc;font:600 12.5px/1.45 "DM Sans",sans-serif;box-shadow:0 10px 30px #06201f66,0 0 0 4px #d5eb8614;pointer-events:none;opacity:0;transition:opacity .14s ease,margin .14s ease;margin-top:4px}
+.game-tip.is-on{opacity:1;margin-top:0}
+.game-tip::after{content:"";position:absolute;left:var(--arrow,50%);bottom:-7px;width:12px;height:12px;margin-left:-6px;background:#173b36;border-right:1.5px solid #d5eb86aa;border-bottom:1.5px solid #d5eb86aa;transform:rotate(45deg)}
+.game-tip.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+@media(prefers-reduced-motion:reduce){.game-tip{transition:none}}
