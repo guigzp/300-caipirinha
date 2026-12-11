@@ -33,7 +33,7 @@ export function combatOverlay(game,canPlay,animation=null,presentation={}){
   // Pose: KO; attack/rolled while this fighter's die is in the air; then hit/evaded while the
   // damage badge shows, attack for the one who landed it; otherwise idle.
   const rollingNow=currentRoll&&currentRoll.actor===p.name&&animation.stage!=='between';
-  const pose=p.hp===0?'ko':rollingNow?(currentRoll.label==='Attack'?'attack':'rolled'):last?.defender===p.id?(last.damage?'hit':'evaded'):last?.attacker===p.id?'attack':'idle';
+  const pose=p.hp===0?'out':rollingNow?(currentRoll.label==='Attack'?'attack':'action'):last?.defender===p.id?(last.damage?'sad':'happy'):last?.attacker===p.id?'attack':'idle';
   const cue=mode?`<div class="bb-cue cue-${mode} ${resolving?'is-resolving':''}" role="status">${mode==='defend'?'DEFEND':'EVADE'}</div>`:'';
   const damaged=last?.defender===p.id;
   const freshRoll=animation?.stage==='landed'&&currentRoll?.actor===p.name;

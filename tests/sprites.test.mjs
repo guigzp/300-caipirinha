@@ -12,23 +12,23 @@ import { cleanLobby, cycleLobby, pickLobby } from '../src/lobby.js';
 import { createGame } from '../src/engine.js';
 import { combatOverlay } from '../src/combat.js';
 
-const hero={id:'x',name:'X',color:'#abcdef',sprites:{idle:'i.png',hit:'h.png',ko:'k.png'}};
+const hero={id:'x',name:'X',color:'#abcdef',sprites:{idle:'i.png',sad:'h.png',out:'k.png'}};
 const href=svg=>svg.match(/<image href="([^"]+)"/)?.[1];
 
 test('action sprites: each pose uses its own picture, falling back to idle',()=>{
- assert.deepEqual(POSES,['idle','rolled','hit','evaded','attack','ko']);
- assert.equal(href(figure(hero,{pose:'hit'})),'h.png');
- assert.equal(href(figure(hero,{pose:'ko'})),'k.png');
+ assert.deepEqual(POSES,['idle','action','sad','happy','attack','out']);
+ assert.equal(href(figure(hero,{pose:'sad'})),'h.png');
+ assert.equal(href(figure(hero,{pose:'out'})),'k.png');
  assert.equal(href(figure(hero,{pose:'attack'})),'i.png');
  assert.equal(href(figure(hero)),'i.png');
  assert.equal(href(portrait(hero)),'i.png');
- assert.equal(spriteFor(hero,'evaded'),'i.png');
- assert.match(figure(hero,{pose:'rolled'}),/pose-rolled/);
+ assert.equal(spriteFor(hero,'happy'),'i.png');
+ assert.match(figure(hero,{pose:'action'}),/pose-action/);
 });
 
 test('sprites face left by default; flip mirrors them to face right',()=>{
  assert.doesNotMatch(figure(hero),/scale\(-1 1\)|is-flipped/);
- const flipped=figure(hero,{pose:'hit',flip:true});
+ const flipped=figure(hero,{pose:'sad',flip:true});
  assert.match(flipped,/is-flipped/);assert.match(flipped,/<image href="h\.png"[^>]*transform="translate\(94 0\) scale\(-1 1\)"/);
 });
 
@@ -40,17 +40,17 @@ test('in battle the left fighter is flipped to face right; the right fighter kee
  assert.match(left,/is-flipped/);assert.doesNotMatch(right,/is-flipped/);
 });
 
-test('battle fighters show attack on the striker and hit, evaded or KO on the target',()=>{
+test('battle fighters show attack on the striker and sad, happy or out on the target',()=>{
  const s=createGame('abacaxi',3),[a,b]=s.players;
  const all=Object.fromEntries(POSES.map(p=>[p,p+'.png']));
  for(const p of [a,b])p.sprites=all;
  s.phase='battle-end';s.battle={first:a,second:b,attacker:a,defender:b,round:1,buffs:{},exchanges:[{attacker:a.id,defender:b.id,damage:2,mode:'defend',attackRoll:4,attackModifier:0,attackTotal:4,defenseRoll:1,defenseModifier:0,defenseTotal:1}],strike:{attacker:a.id,attackRoll:4,attackModifier:0,attackTotal:4}};
  const poses=()=>[...combatOverlay(s,()=>false).matchAll(/<image href="([a-z]+)\.png"/g)].map(m=>m[1]);
- assert.deepEqual(poses(),['attack','hit']);
- s.battle.exchanges[0].damage=0;assert.deepEqual(poses(),['attack','evaded']);
- b.hp=0;assert.deepEqual(poses(),['attack','ko']);
+ assert.deepEqual(poses(),['attack','sad']);
+ s.battle.exchanges[0].damage=0;assert.deepEqual(poses(),['attack','happy']);
+ b.hp=0;assert.deepEqual(poses(),['attack','out']);
  const rolling={rolls:[{label:'Defense',actor:b.name}],index:0,stage:'tumbling',next:s};b.hp=3;s.battle.exchanges=[];
- assert.deepEqual([...combatOverlay(s,()=>false,rolling).matchAll(/<image href="([a-z]+)\.png"/g)].map(m=>m[1]),['idle','rolled']);
+ assert.deepEqual([...combatOverlay(s,()=>false,rolling).matchAll(/<image href="([a-z]+)\.png"/g)].map(m=>m[1]),['idle','action']);
 });
 
 test('src/sprites.json matches the character folders (run npm run sprites if this fails)',()=>{
@@ -65,8 +65,8 @@ test('folder rule: default/recolor/alternative skins, poses by _00…_05, other 
   skin('default',['00','01','02','03','04','05']);skin('recolor_02',['00','04']);skin('recolor_10',['00']);skin('alternative_01',['00']);skin('alternative_01_recolor_01',['00'],'fig_01_01');skin('extras',['hyper']);
   const [fig]=Object.values(scanSprites(root));
   assert.deepEqual(fig.map(k=>k.name),['Default','Recolor 2','Recolor 10','Alternative 1','Alternative 1 · Recolor 1']);
-  assert.deepEqual(fig[0].poses,Object.fromEntries(['idle','attack','hit','evaded','ko','rolled'].map((p,i)=>[p,`src/img/characters/fig/default/fig_00_00_0${i}.png`])));
-  assert.deepEqual(Object.keys(fig[1].poses),['idle','ko']);
+  assert.deepEqual(fig[0].poses,Object.fromEntries(['idle','attack','sad','happy','out','action'].map((p,i)=>[p,`src/img/characters/fig/default/fig_00_00_0${i}.png`])));
+  assert.deepEqual(Object.keys(fig[1].poses),['idle','out']);
  }finally{rmSync(root,{recursive:true,force:true});}
 });
 
