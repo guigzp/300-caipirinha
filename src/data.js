@@ -2,15 +2,12 @@ import ROSTER from './characters.json' with { type: 'json' };
 import BESTIARY from './enemies.json' with { type: 'json' };
 import { SIGNATURES, PASSIVES } from './abilities.js';
 import COMPACT_SPRITES from './sprites.json' with { type: 'json' };
-import COMPACT_ENEMY_SPRITES from './enemy-sprites.json' with { type: 'json' };
-import { expandSprites, ENEMY_SPRITE_BASE } from './skins.js';
+import { expandSprites } from './skins.js';
 // Sprites: src/img/characters/<folder>/<skin>/…_NN.png, listed in src/sprites.json by scripts/sprites.mjs
 // (npm run sprites). Every character has a "default" skin; the other skin folders (recolors,
 // alternatives) are picked in the lobby. A skin's poses map to files; a missing pose falls back to idle.
 export const SPRITES=expandSprites(COMPACT_SPRITES);
 export const skinsFor=folder=>SPRITES[folder]||[];
-// Enemy sprites: src/img/enemies/<folder>/<skin>/…, listed in src/enemy-sprites.json the same way. Enemies wear their default skin.
-export const ENEMY_SPRITES=expandSprites(COMPACT_ENEMY_SPRITES,ENEMY_SPRITE_BASE);
 // The roster is data: src/characters.json. Each entry names its sprite folder, its stats, and a passive and
 // a signature from abilities.js with their parameters ("name", "icon" and "text" are display only;
 // everything else is a parameter). makeCharacter turns an entry into the flat shape the game and UI use.
@@ -75,15 +72,18 @@ export const CARDS = {
 // shuffled together into the shared center deck everyone draws from.
 // Enemies are data: src/enemies.json, all loaded here. Like characters, each entry has an id, a name and stats
 // (hp, atk, def, evd), but no passive or signature. isBoss splits them into wild creatures and bosses.
-// "sprites" names its folder under src/img/enemies (defaults to the id).
+// Ids start with "enemy_" so they never clash with a character id. "sprites" names a folder under
+// src/img/characters (shared with the characters, so it may be a playable character's folder too); enemies wear its default skin.
 // Optional: "title", "text", "stars" (starting pocket, 0). makeEnemy turns an entry into the flat shape the game uses.
 export function makeEnemy(e){
   if(typeof e.isBoss!=='boolean')throw Error(`${e.id}: enemies need "isBoss": true or false`);
-  const skin=ENEMY_SPRITES[e.sprites||e.id]?.[0];
-  if(!skin)throw Error(`${e.id}: no sprites in src/img/enemies/${e.sprites||e.id}/ (run npm run sprites)`);
+  const skin=skinsFor(e.sprites)[0];
+  if(!skin)throw Error(`${e.id}: no sprites in src/img/characters/${e.sprites}/ (run npm run sprites)`);
   return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),isBoss:e.isBoss,...e.stats,stars:e.stars??0,text:e.text??'',sprites:skin.poses,top:skin.top};
 }
 export const ENEMIES=BESTIARY.map(makeEnemy);
+for(const e of ENEMIES)if(!e.id.startsWith('enemy_')||CHARACTERS.some(c=>c.id===e.id))throw Error(`${e.id}: enemy ids start with "enemy_" and must not match a character id`);
+if(new Set(ENEMIES.map(e=>e.id)).size!==ENEMIES.length)throw Error('src/enemies.json has duplicate ids');
 // Wild creatures and bosses, by id. Each match draws its own line-up from these (engine.js pickEnemies):
 // WILD_PER_GAME random wild creatures and one random boss.
 export const WILD=Object.fromEntries(ENEMIES.filter(e=>!e.isBoss).map(e=>[e.id,e]));

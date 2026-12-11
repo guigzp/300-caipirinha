@@ -1,6 +1,6 @@
 [
     {
-        "id": "chicken",
+        "id": "enemy_chicken",
         "name": "Chicken",
         "isBoss": false,
         "sprites": "chicken",
@@ -13,7 +13,7 @@
         "text": "Plump and stubborn. Soaks a hit or two."
     },
     {
-        "id": "ball",
+        "id": "enemy_ball",
         "name": "Ball",
         "isBoss": false,
         "sprites": "ball",
@@ -26,7 +26,7 @@
         "text": "Spiky and rolls right at you."
     },
     {
-        "id": "seagull",
+        "id": "enemy_seagull",
         "name": "Seagull",
         "isBoss": false,
         "sprites": "seagull",
@@ -39,7 +39,7 @@
         "text": "Hits hard, hard to catch."
     },
     {
-        "id": "bpoppo",
+        "id": "enemy_bpoppo",
         "name": "Bpoppo",
         "isBoss": true,
         "sprites": "bpoppo",
@@ -52,7 +52,7 @@
         "text": "Glowing eyes and quick on her feet. Fragile for a boss."
     },
     {
-        "id": "brobo",
+        "id": "enemy_brobo",
         "name": "Brobo",
         "isBoss": true,
         "sprites": "brobo",
@@ -65,7 +65,7 @@
         "text": "A walking war machine. Hits hard, can't dodge."
     },
     {
-        "id": "castle",
+        "id": "enemy_castle",
         "name": "Castle",
         "isBoss": true,
         "sprites": "castle",
@@ -78,7 +78,7 @@
         "text": "A flying fortress with cannons. Very hard to hurt, impossible to miss."
     },
     {
-        "id": "golem",
+        "id": "enemy_golem",
         "name": "Golem",
         "isBoss": true,
         "sprites": "golem",
@@ -91,7 +91,7 @@
         "text": "A mossy stone giant. Slow, sturdy, patient."
     },
     {
-        "id": "master",
+        "id": "enemy_master",
         "name": "Master",
         "isBoss": true,
         "sprites": "master",

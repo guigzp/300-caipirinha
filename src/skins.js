@@ -1,13 +1,11 @@
 // The sprite manifest's format, shared by the game (src/data.js) and its generator (scripts/sprites.mjs).
 //
-// src/sprites.json is compact: {character: [[skinId, top, filePrefix, poseCodes?, ext?], …]}. Every pose of a skin
+// src/sprites.json is compact (enemies share these folders): {character: [[skinId, top, filePrefix, poseCodes?, ext?], …]}. Every pose of a skin
 // lives at src/img/characters/<character>/<skinId>/<filePrefix>_NN.<ext>, so the paths are rebuilt here instead
 // of being stored. poseCodes lists which _NN pictures exist (left out when all six do); ext defaults to png.
 // top is the first visible row of the idle picture (portraits use it to find the head), or null if unknown.
 export const POSE_CODES = ['idle', 'attack', 'sad', 'happy', 'out', 'action'];
 export const SPRITE_BASE = 'src/img/characters';
-// Enemies use the same layout and format under their own folder, listed in src/enemy-sprites.json.
-export const ENEMY_SPRITE_BASE = 'src/img/enemies';
 const ALL = POSE_CODES.map((_, i) => i).join('');
 
 export function skinName(id) {

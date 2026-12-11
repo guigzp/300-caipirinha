@@ -1,7 +1,7 @@
 // A fixed enemy roster for rule tests (tests/fixture-enemies.json): three wild creatures and one boss with known
 // stats, so tests can name them and count on their numbers however src/enemies.json changes. Importing this
 // replaces the enemy tables in place, the way fixture-roster.mjs swaps in its characters.
-// They borrow sprites from real enemies. tests/enemies.test.mjs checks the real src/enemies.json.
+// They borrow sprites from the shared src/img/characters folders. tests/enemies.test.mjs checks the real src/enemies.json.
 import { ENEMIES, WILD, WILD_IDS, BOSSES, BOSS_IDS, makeEnemy } from '../src/data.js';
 import FIXTURE_ENEMIES from './fixture-enemies.json' with { type: 'json' };
 

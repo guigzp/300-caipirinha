@@ -1,4 +1,4 @@
-// Scans src/img/characters/ and writes src/sprites.json (and src/img/enemies/ into src/enemy-sprites.json), the sprite manifest the game reads
+// Scans src/img/characters/ (characters and enemies alike) and writes src/sprites.json, the sprite manifest the game reads
 // (a browser can't list folders on a static host). Run with `npm run sprites`; `npm run dev` runs it too.
 //
 // Layout: src/img/characters/<character>/<skin>/<anything>_NN.png
@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { POSE_CODES, SPRITE_BASE as BASE, ENEMY_SPRITE_BASE, skinName, compactSprites } from '../src/skins.js';
+import { POSE_CODES, SPRITE_BASE as BASE, skinName, compactSprites } from '../src/skins.js';
 
 export { POSE_CODES, skinName };
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -67,11 +67,9 @@ export function scanSprites(root = ROOT, BASE_DIR = BASE) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  for (const [dir, file, what] of [[BASE, 'src/sprites.json', 'characters'], [ENEMY_SPRITE_BASE, 'src/enemy-sprites.json', 'enemies']]) {
-    const manifest = scanSprites(ROOT, dir), compact = compactSprites(manifest);
-    // One character per line keeps the file small and its diffs readable.
-    writeFileSync(join(ROOT, file), '{\n' + Object.entries(compact).map(([c, skins]) => ` ${JSON.stringify(c)}: ${JSON.stringify(skins)}`).join(',\n') + '\n}\n');
-    const n = Object.values(manifest).reduce((t, s) => t + s.length, 0);
-    console.log(`${file}: ${Object.keys(manifest).length} ${what}, ${n} skins`);
-  }
+  const manifest = scanSprites(ROOT), compact = compactSprites(manifest);
+  // One character per line keeps the file small and its diffs readable.
+  writeFileSync(join(ROOT, 'src/sprites.json'), '{\n' + Object.entries(compact).map(([c, skins]) => ` ${JSON.stringify(c)}: ${JSON.stringify(skins)}`).join(',\n') + '\n}\n');
+  const n = Object.values(manifest).reduce((t, s) => t + s.length, 0);
+  console.log(`src/sprites.json: ${Object.keys(manifest).length} sprite folders, ${n} skins`);
 }

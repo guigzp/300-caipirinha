@@ -36,7 +36,8 @@ The full rules are in the game under **How to play**.
 - `src/app.js` — the interface and turn scheduler.
 - `src/*.css` — styles.
 - `src/img/` — character sprites (one folder per character, one subfolder per skin), field textures and panel pictures.
-- `src/sprites.json` — the sprite manifest; rebuild it with `npm run sprites` after adding or changing sprite folders.
+- `src/enemies.json` — the enemies: `enemy_`-prefixed ids, stats, and a sprite folder under `src/img/characters/` (shared with characters).
+- `src/sprites.json` — the sprite manifest for every folder in `src/img/characters/`; rebuild it with `npm run sprites` after adding or changing sprite folders.
 - `tests/` — rule and UI tests (`npm test`).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for details and [QA.md](QA.md) for what has been checked.
