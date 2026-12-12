@@ -78,15 +78,14 @@ test('Random event slots draw only from the Random pool, which keeps at least 3 
  assert.deepEqual(cleanLobby({pool:['fog']}).pool,EVENT_IDS);          // a saved pool under 3 resets to all
 });
 
-test('the roster searches, filters by trait and sorts, for any roster size (v0.104)',async()=>{
+test('the roster searches by name and sorts, for any roster size (v0.104)',async()=>{
  const { rosterList } = await import('../src/lobby.js');
  assert.deepEqual(rosterList().map(c=>c.name),[...CHARACTERS].map(c=>c.name).sort((a,b)=>a.localeCompare(b)));
  assert.deepEqual(rosterList({query:'CHER'}).map(c=>c.id),['cherry']);
- assert.deepEqual(rosterList({query:'perfect wave'}).map(c=>c.id),['cranberry']);     // moves count too
+ assert.deepEqual(rosterList({query:'perfect wave'}),[]);                            // names only, not moves
  assert.deepEqual(rosterList({query:'zzz'}),[]);
  assert.equal(rosterList({sort:'hp'})[0].id,'cherry');
  assert.equal(rosterList({sort:'evd'})[0].id,'cranberry');
- assert.ok(rosterList({trait:'hitter'}).every(c=>c.atk>0));
  assert.equal(rosterList().length,CHARACTERS.length);                                // never mutates the roster order
 });
 

@@ -26,7 +26,7 @@ import { STARTER_DECK,randomDeck,maxCopies,DECK_LIMIT,validDeck } from './data.j
 
 // The lobby's picks (v0.83): island, your character, three bots and three events; Random where left open.
 let lobby=loadLobby(localStorage);
-// The roster sheet (v0.104), open over the Lobby for one slot: {slot, query, sort, trait, peek}. UI only, not saved.
+// The roster sheet (v0.104), open over the Lobby for one slot: {slot, query, sort, peek}. UI only, not saved.
 let roster=null,focusNext=null;
 let game=createGame(lobby.character,Date.now(),lobby.map,undefined,lobby), setup=true, started=false, rules=false, paceIndex=Number(localStorage.getItem('caipirinha-pace')??1)||0, timer, previous={};
 let rolling=null;
@@ -253,11 +253,10 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
   sound.play('select');render();return;}
  if(action==='lobby'||action==='lobby-random'||action==='lobby-pool'){lobby=action==='lobby'?cycleLobby(lobby,el.dataset.slot,Number(el.dataset.dir)||1):action==='lobby-pool'?togglePool(lobby,el.dataset.event):{...lobby,events:[null,null,null]};saveLobby(localStorage,lobby);sound.play('select');render();return;}
  if(action?.startsWith('roster-')){
-  if(action==='roster-open'){roster={slot:el.dataset.slot,query:'',sort:'name',trait:null};focusNext='[data-roster-search]';}
+  if(action==='roster-open'){roster={slot:el.dataset.slot,query:'',sort:'name'};focusNext='[data-roster-search]';}
   if(action==='roster-close'){closeRoster();return;}
   if(action==='roster-sort')roster={...roster,sort:el.dataset.sort};
-  if(action==='roster-trait')roster={...roster,trait:roster.trait===el.dataset.trait?null:el.dataset.trait};
-  if(action==='roster-clear'){roster={...roster,query:'',trait:null};focusNext='[data-roster-search]';}
+  if(action==='roster-clear'){roster={...roster,query:''};focusNext='[data-roster-search]';}
   if(action==='roster-pick'||action==='roster-random'){let id=el.dataset.character||null;
    if(action==='roster-random'){const open=rosterList(roster).filter(c=>c.id!==lobby.character||roster.slot==='you');if(!open.length)return;id=open[Math.floor(Math.random()*open.length)].id;}
    lobby=pickLobby(lobby,roster.slot,id);saveLobby(localStorage,lobby);sound.play('select');closeRoster();return;}

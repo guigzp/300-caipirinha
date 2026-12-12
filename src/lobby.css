@@ -132,9 +132,6 @@
 .rs-seg{display:flex;padding:3px;border-radius:12px;background:var(--sand);border:2px solid var(--sand-lo)}
 .rs-seg button{padding:5px 10px;border:0;border-radius:9px;background:none;font-weight:800;font-size:12.5px;color:var(--ink-soft)}
 .rs-seg button[aria-checked="true"]{background:#fffdf6;color:var(--ink);box-shadow:0 2px 0 var(--sand-lo)}
-.rs-traits{display:flex;flex-wrap:wrap;gap:6px}
-.rs-trait{padding:5px 11px;border-radius:11px;border:2px dashed var(--sand-lo);background:#fffdf680;font-weight:700;font-size:12.5px;color:var(--ink-soft)}
-.rs-trait[aria-pressed="true"]{border-style:solid;border-color:var(--sea-deep);background:var(--sea-hi);color:var(--ink)}
 
 .rs-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 290px}
 .rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:16px 18px 22px;overflow-y:auto;overscroll-behavior:contain}
@@ -175,7 +172,7 @@
 @media(max-width:700px){
  #app .roster-backdrop.modal-backdrop{padding:0}.roster{border-radius:0;height:100%;border:0}
  .rs-head{padding:10px 10px 10px 14px;gap:8px}.rs-head h2{font-size:19px;flex:1}.rs-count{display:none}.rs-head .lb-chip-btn span{display:none}
- .rs-tools{padding:10px 12px;gap:8px}.rs-search{flex-basis:100%}.rs-seg{flex:1}.rs-seg button{flex:1;padding:5px 4px}.rs-traits{flex-wrap:nowrap;overflow-x:auto;width:100%}.rs-trait{flex:none}
+ .rs-tools{padding:10px 12px;gap:8px}.rs-search{flex-basis:100%}.rs-seg{flex:1}.rs-seg button{flex:1;padding:5px 4px}
  .rs-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:12px}.rs-tile>b{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.rs-tile,.lb-browse,.rs-flip{transition:none}}
