@@ -1,11 +1,11 @@
 .board-area{background:#368a98;border-color:#648b7a;isolation:isolate;box-shadow:0 10px 35px #051c2529}
 .world-board:focus{outline:none}.scenic-board:has(>.world-board:focus-visible){outline:2px solid #f2d78a;outline-offset:-3px}
 .route-destination{cursor:pointer;outline:none}.destination-glow{vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #305b35);animation:destination-breathe 1.2s ease-in-out infinite alternate;pointer-events:none}.route-hit{fill:transparent;stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;pointer-events:all}.route-destination:hover .destination-glow,.route-destination:focus-visible .destination-glow{stroke:#fffce4;fill:#edffae33;stroke-width:5;animation:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}@keyframes destination-breathe{to{stroke:#b9e96c;fill:#eaffae29}}@media(prefers-reduced-motion:reduce){.destination-glow{animation:none}}
-.trap-marker{color:#4a6f3c;filter:drop-shadow(0 2px 1px #634a3133)}.trap-marker>rect{fill:#fff0c5;stroke:#aa6748;stroke-width:1.5}.trap-marker>text{font:900 11px "DM Sans",sans-serif;fill:#884532}.trapped-tile:hover .trap-marker>rect,.trapped-tile:focus-visible .trap-marker>rect{fill:#fff8df;stroke:#7d4230;stroke-width:2}
+.trap-marker{color:#4a6f3c;filter:drop-shadow(0 2px 1px #634a3133)}.trap-marker>rect{fill:#fff0c5;stroke:#aa6748;stroke-width:1.5}.trap-marker>text{font:900 11px "DM Sans",sans-serif;fill:#884532}
 .panel-inspector>div{min-width:0;flex:1}.trap-details{margin-top:3px;padding:9px 10px;background:#f0d18b14;border:1px solid #eabf7c66;border-radius:7px;display:flex;flex-direction:column;gap:4px}.trap-details>div{display:flex;align-items:center;gap:7px;color:#f5dc9b}.trap-details .icon{width:19px;height:19px;flex-shrink:0}.trap-details strong{font-size:12px}.trap-details .trap-damage{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap;color:#ffb5a0;font-size:13px}.trap-damage .icon{width:13px;height:13px;fill:currentColor}.panel-inspector .trap-details>span{font-size:10px;line-height:1.4}.panel-inspector .trap-details .trap-consumed{color:#a9c6b4}.panel-inspector>.icon-button{flex-shrink:0;align-self:flex-start}
 
 .scenic-board.board-wrap{aspect-ratio:960/560;min-height:0;max-height:none;overflow:hidden;flex:1}.world-board{overflow:visible}.water-waves{animation:ocean-drift 18s linear infinite}
-.tile.world-tile{cursor:pointer}.tile-shadow{fill:#2d5b53;opacity:.25}.tile-top{transition:fill .15s,stroke .15s}.world-tile:hover .tile-top,.world-tile.inspected-tile .tile-top{fill:#fff9bd;stroke:#416e62;stroke-width:3}.world-tile.occupied-tile .tile-top{fill:#ffffdc}.world-tile.route-option .tile-side{fill:#a4c469}
+.tile-shadow{fill:#2d5b53;opacity:.25}.tile-top{transition:fill .15s,stroke .15s}.world-tile.occupied-tile .tile-top{fill:#ffffdc}.world-tile.route-option .tile-side{fill:#a4c469}
 .world-legend{gap:7px 15px;flex-wrap:wrap;padding:8px 12px;min-height:49px;background:#173d3d;border-top:1px solid #70958a;justify-content:center}.world-legend>span{font-size:10px}.world-legend .icon{width:14px;height:14px}.inspect-hint{color:#9ebcae;font-size:9px!important;margin-left:auto;white-space:nowrap}
 .board-feedback{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#183a36f2;border:1px solid #e0dda47a;box-shadow:0 3px 12px #123e4c44;color:#fff1c8;border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:10px;z-index:5;max-width:85%;pointer-events:none;animation:feedback-in .3s ease-out}.board-feedback>.icon{color:#dfeb99;width:26px;height:26px}.board-feedback>div{display:flex;flex-direction:column;gap:3px}.board-feedback b{font:600 16px "Outfit",sans-serif;white-space:nowrap}.board-feedback span{font-size:11px;color:#c4d9bc}.party-feedback{border-color:#edb1dc;background:#593b59f5}.party-feedback>.icon{color:#f2d084}
 .panel-inspector{position:absolute;bottom:12px;left:12px;right:12px;background:#183a38f5;border:1px solid #aac5a5;border-radius:9px;padding:12px;display:flex;gap:11px;align-items:center;z-index:6;box-shadow:0 4px 15px #123e4c44}.panel-inspector>.icon{color:#d7e69b}.panel-inspector>div{display:flex;flex-direction:column;gap:5px}.panel-inspector b{font-size:14px}.panel-inspector small{font-size:11px;font-weight:400;color:#abc7b0}.panel-inspector span{font-size:12px;line-height:1.5;color:#cbdcc1}.panel-inspector .icon-button{margin-left:auto;width:27px;height:27px}
@@ -42,7 +42,6 @@
 /* ===== v0.4 board revamp: chunky raised game panels on an island diorama ===== */
 
 .world-tile .tile-top{transition:filter .15s}
-.world-tile:hover .tile-top,.world-tile:focus-visible .tile-top{filter:brightness(1.12) saturate(1.1)}
 
 .world-tile.occupied-tile .tile-top{filter:brightness(1.06)}
 .world-tile.route-option .tile-top{animation:panel-pulse .8s ease-in-out infinite alternate!important;stroke:#fffbd0!important;stroke-width:5}
@@ -62,14 +61,12 @@
 
 .world-tile .tile-shadow{fill:#0f3b3a;opacity:.3}
 
-.world-tile.inspected-tile .tile-top{stroke:#fff!important;stroke-width:4}
 .destination-glow{fill:#fffbd033!important;stroke:#fff36b!important;stroke-width:4!important}
 
 .route-destination:focus,.route-destination:focus-visible,.world-tile:focus:not(:focus-visible){outline:none}
 
 /* ===== v0.6 readable panels: picture badges, label pills, picture legend ===== */
 .panel-badge image{filter:drop-shadow(0 2px 1px #0004)}
-.world-tile:hover .panel-badge circle,.world-tile.inspected-tile .panel-badge circle{stroke:#fff36b;stroke-width:3.5}
 .fullscreen-game .world-legend{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;width:400px}
 .fullscreen-game .world-legend.is-open{display:grid}
 .world-legend .legend-panel{display:grid!important;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left}
@@ -80,8 +77,6 @@
 [data-board-layer="labels"]{pointer-events:none}
 /* ---- v0.7 isometric tile board ---- */
 .iso-board .world-tile .tile-shadow{fill:#052b45;opacity:.35}
-.iso-board .world-tile:hover .tile-top,.iso-board .world-tile:focus-visible .tile-top{filter:brightness(1.12) saturate(1.1)}
-.iso-board .world-tile.inspected-tile .tile-top{stroke:#fff!important;stroke-width:6}
 .iso-board .panel-badge image{filter:drop-shadow(0 3px 2px #0005)}
 .seam-arrow path{fill:none;stroke:#fffdf4;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #0006)}
 .seam-arrow.fork-arrow path{stroke:#fff36b}
@@ -111,7 +106,7 @@
 
 /* ---- v0.11 route choice: grey out every panel you can't pick ---- */
 .iso-board .world-tile{transition:filter .25s,opacity .25s}
-.iso-board .world-tile.not-option{filter:grayscale(1) brightness(.62) contrast(.85);opacity:.8;cursor:not-allowed}
+.iso-board .world-tile.not-option{filter:grayscale(1) brightness(.62) contrast(.85);opacity:.8}
 .iso-board.is-choosing [data-board-layer="labels"]{opacity:.45}
 /* ---- warp: the character spins up and vanishes, then spins back down on the destination ---- */
 .standing-pawn .pawn-body{filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 4px 3px #0b2e3355)}
@@ -131,8 +126,6 @@
 /* The sea texture no longer scrolls: animating a full-screen SVG pattern forced a repaint of the whole board every frame. */
 .iso-board .water-waves{animation:none}
 .bokeh{animation-duration:16s}
-/* While choosing a route, grey panels don't react to hover at all. */
-.iso-board .world-tile.not-option:hover .tile-top,.iso-board .world-tile.not-option:focus-visible .tile-top{filter:none}
 /* A little thump on every panel a pawn steps onto. */
 .world-tile.just-landed>g{animation:tile-thump .32s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tile-thump{0%{translate:0 0}35%{translate:0 4px}100%{translate:0 0}}
@@ -145,5 +138,4 @@
 /* Textured panels: the art is the whole top face; the tile-top rect stays empty except for selection outlines. */
 .world-tile .tile-top.is-textured{fill:none;stroke:none}
 .world-tile .tile-texture{transition:filter .15s}
-.world-tile:hover .tile-texture,.world-tile:focus-visible .tile-texture{filter:brightness(1.12) saturate(1.1)}
 .world-tile.occupied-tile .tile-texture{filter:brightness(1.06)}
