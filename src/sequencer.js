@@ -76,7 +76,7 @@ function animateDraw(before,next,action,cards){
  ui.cardReveal={kind:'draw',cards,index:0,stage:'arriving',duration:reduced?200:ui.pace().cardExit,timing:{...ui.pace()},next};
  // Keep the new cards out of the dock until each one has flown in.
  ui.game={...next,phase:'card-reveal',players:next.players.map(p=>p.player===0?{...p,hand:p.hand.slice(0,-cards.length)}:p)};
- ui.inspected=null;ui.discardSelection=null;
+ ui.discardSelection=null;
  hear(before,ui.game,action);ui.render();
  const moved=before.players[0].pos!==next.players[0].pos;
  ui.timer=setTimeout(showDrawCard,moved&&!reduced?ui.cardReveal.timing.step:0);
@@ -110,7 +110,6 @@ function leaveDrawCard(){
 function animateWarp(before,next,action){
  const reduced=reducedMotion(),timing={...ui.pace()};
  ui.warp={...next.warp,stage:'landing',duration:0,reduced};
- ui.inspected=null;
  // Keep landing effects (including destination traps) hidden until the character reappears.
  const atPanel=pos=>({...before,phase:'landing',remaining:0,feedback:null,players:before.players.map(p=>p.player===ui.warp.player?{...p,pos}:p)});
  ui.game=atPanel(ui.warp.from);hear(before,ui.game,action);ui.render();

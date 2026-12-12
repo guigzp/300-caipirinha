@@ -28,7 +28,7 @@ import { STARTER_DECK,randomDeck,maxCopies,DECK_LIMIT,validDeck } from './data.j
 let lobby=loadLobby(localStorage);
 // The roster sheet (v0.104), open over the Lobby for one slot: {slot, query, sort, trait, peek}. UI only, not saved.
 let roster=null,focusNext=null;
-let game=createGame(lobby.character,Date.now(),lobby.map,undefined,lobby), setup=true, started=false, rules=false, paceIndex=Number(localStorage.getItem('caipirinha-pace')??1)||0, timer, previous={}, inspected=null;
+let game=createGame(lobby.character,Date.now(),lobby.map,undefined,lobby), setup=true, started=false, rules=false, paceIndex=Number(localStorage.getItem('caipirinha-pace')??1)||0, timer, previous={};
 let rolling=null;
 // The title screen (v0.84) shows before the Lobby; titleView is its menu or settings page.
 let title=true,titleView='menu';
@@ -85,7 +85,7 @@ function render(){
  const focusSelector=focusNext||(focused?.routeKey?`[data-route-key="${focused.routeKey}"]`:focused?.rosterSearch!==undefined?'[data-roster-search]':focused?.action?`[data-action="${focused.action}"]${['character','map','index','slot','dir','sort','trait'].map(k=>focused[k]!==undefined?`[data-${k}="${focused[k]}"]`:'').join('')}`:null);focusNext=null;
  clearTimeout(timer);
  trackStarPoses();
- drawBoard=()=>renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,inspected,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,warp,poses:boardPoses()});
+ drawBoard=()=>renderBoard(boardScene,game,{previous:window.matchMedia('(prefers-reduced-motion: reduce)').matches?{}:previous,zoom,pan,legendOpen,routeChoices,stepDuration:pace().step*.7,warp,poses:boardPoses()});
  drawBoard();
  // The log reads oldest to newest; it follows new entries only when you are already at the bottom.
  const logBox=document.querySelector('.log'),logAtEnd=!logBox||logBox.scrollHeight-logBox.scrollTop-logBox.clientHeight<12;
@@ -192,7 +192,7 @@ const {act,schedule}=createSequencer({
  get warp(){return warp;},set warp(v){warp=v;},get cardReveal(){return cardReveal;},set cardReveal(v){cardReveal=v;},
  get rivalCard(){return rivalCard;},set rivalCard(v){rivalCard=v;},get battlePick(){return battlePick;},set battlePick(v){battlePick=v;},
  get routePlan(){return routePlan;},set routePlan(v){routePlan=v;},get discardSelection(){return discardSelection;},set discardSelection(v){discardSelection=v;},
- get inspected(){return inspected;},set inspected(v){inspected=v;},get timer(){return timer;},set timer(v){timer=v;},
+ get timer(){return timer;},set timer(v){timer=v;},
  get battleClosing(){return battleClosing;},set battleClosing(v){battleClosing=v;},
  get pickRoll(){return pickRoll;},get skipBotFights(){return skipBotFights;},get setup(){return setup;},get rules(){return rules;},
  render,pace,isBattle,humanBattle});
@@ -222,7 +222,7 @@ document.addEventListener('pointerdown',e=>{if(e.isTrusted)sound.unlock();},{cap
 document.addEventListener('keydown',e=>{if(e.isTrusted)sound.unlock();if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();toggleSound();if(setup&&title)render();}},{capture:true});
 document.addEventListener('visibilitychange',()=>sound.visibility(document.hidden));
 // Elements now persist across renders, so each one is wired exactly once.
-const wired={action:new WeakSet(),route:new WeakSet(),tile:new WeakSet()};
+const wired={action:new WeakSet(),route:new WeakSet()};
 function bind(){
  syncFullscreenButton();
  const map=document.querySelector('.world-board');
@@ -238,7 +238,6 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
  if(action==='choice-min'){choiceMin=!choiceMin;sound.play('select');render();if(!choiceMin)document.querySelector('.choice-dialog button:not(.choice-min)')?.focus();return;}
  if(action==='turn-cards'){turnCards=!turnCards;sound.play('select');render();return;}
  if(action==='legend'){legendOpen=!legendOpen;render();return;}
- if(action==='close-inspector'){inspected=null;render();return;}
  if(action?.startsWith('deck-')){const id=el.dataset.card;
   if(action==='deck-open'){deckDraft=[...myDeck];deckFilter='all';}
   if(action==='deck-filter')deckFilter=el.dataset.filter;
@@ -266,7 +265,7 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
  if(['title-menu','title-settings'].includes(action)){titleView=action.slice(6);sound.play('select');render();return;}
  if(action==='sound'){toggleSound();render();return;}
  if(action==='pace-set'){paceIndex=Number(index)||0;localStorage.setItem('caipirinha-pace',paceIndex);sound.play('select');render();return;}
- if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);preloadSprites([...game.players,...matchEnemies(game)]);routePlan=null;previous={};inspected=null;pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}
+ if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);preloadSprites([...game.players,...matchEnemies(game)]);routePlan=null;previous={};pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}
  if(action==='new'){sound.stop();clearTimeout(timer);setup=true;started=false;render();return;}
  if(action==='rules'){rules=!rules;if(rules)sound.stop();render();return;}
  if(action==='music'){music.toggle();if(music.on)sound.play('select');render();return;}
@@ -277,7 +276,7 @@ if(action==='speed'){paceIndex=(paceIndex+1)%PACES.length;localStorage.setItem('
  if(action==='special-skip'&&game.phase==='special'&&game.turn===0){act({type:'special'});return;}
  act({type:action,...(index!==undefined?{index:Number(index)}:{}),...(to!==undefined?{to:Number(to)}:{}),...(stop!==undefined?{stop:stop==='true'}:{}),...(goal?{goal}:{}),...(el.dataset.choice?{choice:el.dataset.choice}:{}),...(el.dataset.pick!==undefined?{pick:Number(el.dataset.pick)}:{}),...(el.dataset.player!==undefined?{player:Number(el.dataset.player)}:{}),...(el.dataset.mode?{mode:el.dataset.mode}:{}),...(el.dataset.move?{move:el.dataset.move}:{})});
  });});
- document.querySelectorAll('[data-route-key]').forEach(el=>{if(wired.route.has(el))return;wired.route.add(el);const choose=()=>{if(rolling||warp||cardReveal||suppressTileClick||game.turn!==0)return;if(game.phase==='warp'){inspected=null;act({type:'warp',to:Number(el.dataset.destination)});return;}if(game.phase!=='route')return;const choice=movementRoutes(player().pos,game.remaining,game).find(c=>c.key===el.dataset.routeKey);if(!choice)return;inspected=null;routePlan={from:player().pos,path:choice.path};act({type:'route',to:choice.path[0]});};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose();}});});
+ document.querySelectorAll('[data-route-key]').forEach(el=>{if(wired.route.has(el))return;wired.route.add(el);const choose=()=>{if(rolling||warp||cardReveal||suppressTileClick||game.turn!==0)return;if(game.phase==='warp'){act({type:'warp',to:Number(el.dataset.destination)});return;}if(game.phase!=='route')return;const choice=movementRoutes(player().pos,game.remaining,game).find(c=>c.key===el.dataset.routeKey);if(!choice)return;routePlan={from:player().pos,path:choice.path};act({type:'route',to:choice.path[0]});};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose();}});});
 }
 // Number keys pick a highlighted destination (1 = first route).
 document.addEventListener('keydown',e=>{if(!/^[1-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||rolling||warp||cardReveal||setup||rules||!['route','warp'].includes(game.phase)||game.turn!==0||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const el=document.querySelectorAll('[data-route-key]')[Number(e.key)-1];if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
