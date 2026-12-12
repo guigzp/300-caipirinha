@@ -49,7 +49,6 @@
 #app.fullscreen-game .chip-order.goal-wins .order-meter i{background:var(--coral-lo)}
 #app.fullscreen-game .chip-order.ready .order-line{color:var(--coral-deep)}
 #app.fullscreen-game .chip-order.ready .order-meter i{background:var(--coral)}
-#app.fullscreen-game .chip-avatar .turn-indicator{background:var(--coral);box-shadow:0 0 0 2px var(--sand-hi)}
 
 /* ---------- table talk (log) ---------- */
 #app.fullscreen-game .activity{background:var(--sand-hi);border:2px solid var(--sand-lo);color:var(--ink);box-shadow:inset 0 -4px 0 var(--sand-lo),0 8px 22px #2d4a4f2e;backdrop-filter:none}
