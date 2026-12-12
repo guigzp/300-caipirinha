@@ -45,7 +45,7 @@ export class SoundEffects{
    source.start(this.context.currentTime+.006+delay);
   });
  }
- turnVoice(turn){const name=CLIPS[turn];if(name)this.sample(name,{delay:.15});}
+ turnVoice(turn,delay=.15){const name=CLIPS[turn];if(name)this.sample(name,{delay});}
  save(){if(this.persist)try{localStorage.setItem(KEY,JSON.stringify({volume:this.volume,muted:this.muted}));}catch{}}
  updateGain(){
   if(this.master){const t=this.context.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setTargetAtTime(this.muted?0:this.volume*.55,t,.012);}

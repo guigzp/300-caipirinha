@@ -265,7 +265,7 @@ document.querySelectorAll('[data-action]').forEach(el=>{if(wired.action.has(el))
  if(['title-menu','title-settings'].includes(action)){titleView=action.slice(6);sound.play('select');render();return;}
  if(action==='sound'){toggleSound();render();return;}
  if(action==='pace-set'){paceIndex=Number(index)||0;localStorage.setItem('caipirinha-pace',paceIndex);sound.play('select');render();return;}
- if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);preloadSprites([...game.players,...matchEnemies(game)]);routePlan=null;previous={};pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}
+ if(action==='start'){discardSelection=null;sound.stop();sound.play('start');game=createGame(lobby.character,Date.now(),lobby.map,myDeck,lobby);sound.turnVoice(game.turn,.45);preloadSprites([...game.players,...matchEnemies(game)]);routePlan=null;previous={};pan={x:0,y:0};zoom=1;setup=false;started=true;render();return;}
  if(action==='new'){sound.stop();clearTimeout(timer);setup=true;started=false;render();return;}
  if(action==='rules'){rules=!rules;if(rules)sound.stop();render();return;}
  if(action==='music'){music.toggle();if(music.on)sound.play('select');render();return;}
