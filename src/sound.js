@@ -1,9 +1,11 @@
 const KEY='caipirinha.audio';
+const SAMPLES=new URL('./audio/sys/',import.meta.url);
+const CLIPS=['PLAYER1','PLAYER2','PLAYER3','PLAYER4','BONUS','DROP','DRAW','CHECK','BATTLE'];
 const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:.45));
 
 export class SoundEffects{
  constructor({context=null,persist=true}={}){
-  this.context=context;this.persist=persist;this.voices=new Set();this.volume=.45;this.muted=false;
+  this.context=context;this.persist=persist;this.voices=new Set();this.samples=new Map();this.volume=.45;this.muted=false;
   if(persist)try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){this.volume=clamp(saved.volume);this.muted=!!saved.muted;}}catch{}
   if(context)this.connect();
  }
@@ -21,8 +23,29 @@ export class SoundEffects{
   try{
    if(!this.context){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Context)return;this.context=new Context({latencyHint:'interactive'});this.connect();}
    if(this.context.state==='suspended'&&!this.context.startRendering)this.context.resume().catch(()=>{});
+   this.preload(CLIPS);
   }catch{}
  }
+ // Recorded clips in src/audio/sys, decoded once and kept for reuse.
+ load(name){
+  if(!this.samples.has(name)){
+   const ready=typeof fetch==='function'&&this.context?fetch(new URL(`${name}.oga`,SAMPLES)).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>this.context.decodeAudioData(b)).catch(()=>null):Promise.resolve(null);
+   this.samples.set(name,ready);
+  }
+  return this.samples.get(name);
+ }
+ preload(names){for(const name of names)this.load(name);}
+ sample(name,{delay=0,level=1}={}){
+  if(this.muted||this.volume===0||!this.context||globalThis.document?.hidden)return;
+  this.load(name).then(buffer=>{
+   if(!buffer||this.muted||this.volume===0||this.context.state!=='running'||this.voices.size>=40)return;
+   const source=this.context.createBufferSource(),gain=this.context.createGain();source.buffer=buffer;gain.gain.value=level;
+   source.connect(gain);gain.connect(this.master);this.voices.add(source);
+   source.onended=()=>{this.voices.delete(source);source.disconnect();gain.disconnect();};
+   source.start(this.context.currentTime+.006+delay);
+  });
+ }
+ turnVoice(turn){const name=CLIPS[turn];if(name)this.sample(name,{delay:.15});}
  save(){if(this.persist)try{localStorage.setItem(KEY,JSON.stringify({volume:this.volume,muted:this.muted}));}catch{}}
  updateGain(){
   if(this.master){const t=this.context.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setTargetAtTime(this.muted?0:this.volume*.55,t,.012);}
@@ -86,24 +109,27 @@ export class SoundEffects{
   if(played)this.play('card');
   else if(action.type==='discard'&&after.players[after.turn].hand.length<before.players[before.turn].hand.length)this.play('card');
  }
- transition(before,after,action){
+ transition(before,after,action,{stars=true,panel=null,battle=true}={}){
+  if(panel)this.sample(panel);
   if(after.phase==='won'&&before.phase!=='won'){this.play('win');return;}
   const exchanges=after.battle?.exchanges||[],previous=before.battle?.exchanges?.length||0;
   if(exchanges.length>previous){const hit=exchanges.at(-1);this.play(hit.damage?'hit':'evade',{damage:hit.damage});}
   else {const damage=after.players.reduce((max,p,i)=>Math.max(max,before.players[i].hp-p.hp),0);if(damage>0)this.play('hit',{damage});}
   const knockedOut=after.players.some((p,i)=>p.hp===0&&before.players[i].hp>0)||after.battle&&before.battle&&[after.battle.first,after.battle.second].some((p,i)=>p.hp===0&&[before.battle.first,before.battle.second][i].hp>0);
   if(knockedOut)this.play('ko',{delay:.13});
+  const home=after.homeArrival;
+  if(home&&(home.id!==before.homeArrival?.id||home.player!==before.homeArrival?.player))this.sample('CHECK');
   if(after.players.some((p,i)=>p.norma>before.players[i].norma)){this.play('fanfare');return;}
-  if(after.battle&&!before.battle)this.play('battle');
-  if(action.type!=='card'&&after.players.some((p,i)=>p.hand.length>before.players[i].hand.length))this.play('card');
+  if(battle&&after.battle&&!before.battle)this.sample('BATTLE');
+  if(action.type!=='card'&&after.players.some((p,i)=>p.hand.length>before.players[i].hand.length))this.sample('DRAW');
   const newFeedback=after.feedback&&after.feedback.id!==before.feedback?.id;
   if(newFeedback&&after.feedback.kind==='warp')this.play('warp');
   else if(after.players.some((p,i)=>p.pos!==before.players[i].pos))this.play('step');
   if(after.players.some((p,i)=>p.hp>before.players[i].hp))this.play('heal');
   const panelAction=['step','route','home','challenge','party','kiosk','warp','minigame'].includes(action.type);
-  if(panelAction&&!before.battle&&!after.battle&&!knockedOut){const change=after.players[after.turn].stars-before.players[before.turn].stars;if(change)this.play(change>0?'gain':'lose');}
+  if(stars&&panelAction&&!before.battle&&!after.battle&&!knockedOut){const change=after.players[after.turn].stars-before.players[before.turn].stars;if(change)this.play(change>0?'gain':'lose');}
   if(after.chapter!==before.chapter&&after.started?.length)this.play('event');
-  else if(after.turn===0&&before.turn!==0)this.play('turn');
+  if(after.turn!==before.turn&&after.phase!=='won')this.turnVoice(after.turn);
  }
 }
 

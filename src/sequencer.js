@@ -14,6 +14,16 @@ const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').ma
 
 export function createSequencer(ui){
 let rivalTimer=0;
+// Sounds belong to the moment a token reaches its panel: when someone moved, wait out the hop
+// (the board animates it over pace().step*.7, see app.js) before playing what the landing did.
+function hear(before,after,action,options={}){
+ // A bot-vs-bot fight that is being skipped starts silently.
+ const b=after.battle;
+ if(b&&!before.battle&&ui.skipBotFights&&b.first.player!==0&&b.second.player!==0)options={...options,battle:false};
+ const moved=after.players.some((p,i)=>p.pos!==before.players[i]?.pos),hop=reducedMotion()?0:ui.pace().step*.7;
+ if(!moved||!hop){sound.transition(before,after,action,options);return;}
+ const snapshot=structuredClone(after);setTimeout(()=>sound.transition(before,snapshot,action,options),hop);
+}
 function act(action){
  if(ui.rolling||ui.warp||ui.cardReveal||ui.rivalCard)return;
  ui.battlePick=false;
@@ -45,14 +55,16 @@ function present(before,action){
  const drawn=ui.game.draws?.filter(draw=>draw.player===0).map(draw=>draw.card)||[];
  if(drawn.length){animateDraw(before,ui.game,action,drawn);return;}
  if(ui.game.warp){animateWarp(before,ui.game,action);return;}
- if(!ui.game.rolls?.length){sound.transition(before,ui.game,action);ui.render();return;}
+ if(!ui.game.rolls?.length){hear(before,ui.game,action);ui.render();return;}
  const reduced=reducedMotion();
  ui.rolling={rolls:ui.game.rolls,index:0,next:ui.game,before,action,stage:'intent',reduced,timing:{...ui.pace()},duration:reduced?0:ui.pace().roll};
  if(ui.game.rolls.some(r=>['Bonus','Drop','Sprint'].includes(r.label))){
   // Show the final movement before revealing a panel die or changing stars.
   const arrived={...before,phase:'landing',remaining:ui.game.remaining,players:before.players.map((p,i)=>i===ui.game.turn?{...p,pos:ui.game.players[i].pos}:p)};
-  sound.transition(before,arrived,action);
-  ui.rolling.before=arrived;ui.rolling.stage='arriving';ui.game=arrived;ui.render();
+  // A Bonus or Drop panel announces itself on landing; its die only sets how many stars.
+  const panel=ui.game.rolls.find(r=>['Bonus','Drop'].includes(r.label))?.label;
+  hear(before,arrived,action,{panel:panel?.toUpperCase()});
+  ui.rolling.before=arrived;ui.rolling.starsHeard=!!panel;ui.rolling.stage='arriving';ui.game=arrived;ui.render();
   setTimeout(animateRoll,(reduced?0:ui.rolling.timing.step)+ui.rolling.timing.gap);
   return;
  }
@@ -65,7 +77,7 @@ function animateDraw(before,next,action,cards){
  // Keep the new cards out of the dock until each one has flown in.
  ui.game={...next,phase:'card-reveal',players:next.players.map(p=>p.player===0?{...p,hand:p.hand.slice(0,-cards.length)}:p)};
  ui.inspected=null;ui.discardSelection=null;
- sound.transition(before,ui.game,action);ui.render();
+ hear(before,ui.game,action);ui.render();
  const moved=before.players[0].pos!==next.players[0].pos;
  ui.timer=setTimeout(showDrawCard,moved&&!reduced?ui.cardReveal.timing.step:0);
 }
@@ -101,7 +113,7 @@ function animateWarp(before,next,action){
  ui.inspected=null;
  // Keep landing effects (including destination traps) hidden until the character reappears.
  const atPanel=pos=>({...before,phase:'landing',remaining:0,feedback:null,players:before.players.map(p=>p.player===ui.warp.player?{...p,pos}:p)});
- ui.game=atPanel(ui.warp.from);sound.transition(before,ui.game,action);ui.render();
+ ui.game=atPanel(ui.warp.from);hear(before,ui.game,action);ui.render();
  ui.timer=setTimeout(()=>{
   // Spin up and vanish on the start panel…
   ui.warp.stage='out';ui.warp.duration=timing.warpOut;sound.play('warp');ui.render();
@@ -111,6 +123,7 @@ function animateWarp(before,next,action){
    ui.timer=setTimeout(()=>{
     // The warp sound already played on the way out; still announce trap/KO effects.
     const silentWarp={...next,feedback:next.feedback?.kind==='warp'?null:next.feedback};
+    // Already standing on the destination (it spun in, no hop): play now.
     sound.transition(before,silentWarp,action);ui.game=next;ui.warp=null;ui.render();
    },timing.warpIn);
   },timing.warpOut);
@@ -129,7 +142,7 @@ function animateRoll(){
     setTimeout(()=>{
      ui.rolling.index++;
      if(ui.rolling.index<ui.rolling.rolls.length){ui.rolling.stage='between';ui.render();setTimeout(animateRoll,ui.rolling.timing.gap);}
-     else {sound.transition(ui.rolling.before,ui.rolling.next,ui.rolling.action);ui.game=ui.rolling.next;ui.rolling=null;ui.render();}
+     else {hear(ui.rolling.before,ui.rolling.next,ui.rolling.action,{stars:!ui.rolling.starsHeard});ui.game=ui.rolling.next;ui.rolling=null;ui.render();}
     },ui.rolling.reduced?0:ui.rolling.timing.rollExit);
    },ui.rolling.timing.result);
   },ui.rolling.duration);
@@ -139,7 +152,7 @@ function fastForwardBattle(){
  // Resolve a bot-vs-bot fight instantly with the same engine actions and dice.
  const before=cloneGame(ui.game);
  while(ui.isBattle()&&!ui.humanBattle()){if(ui.game.phase==='attack')dispatch(ui.game,{type:'attack'});else if(ui.game.phase==='battle-end'){finishBattle(ui.game);break;}else break;}
- ui.game.rolls=[];sound.transition(before,ui.game,{type:'skip'});ui.render();
+ ui.game.rolls=[];hear(before,ui.game,{type:'skip'});ui.render();
 }
 function schedule(){if(ui.rolling||ui.warp||ui.cardReveal||ui.rivalCard||ui.battleClosing||ui.setup||ui.rules||ui.game.phase==='won')return;
  const phase=ui.game.phase,timing=ui.pace();let fn=null,delay=timing.bot;
