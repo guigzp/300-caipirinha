@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import COMPACT from '../src/sprites.json' with { type: 'json' };
 import { expandSprites, compactSprites } from '../src/skins.js';
 import { CHARACTERS, withSkin } from '../src/data.js';
-import { scanSprites } from '../scripts/sprites.mjs';
+import { scanSprites, scanPortraits } from '../scripts/sprites.mjs';
+import PORTRAITS from '../src/portraits.json' with { type: 'json' };
 import { cleanLobby, cycleLobby, pickLobby } from '../src/lobby.js';
 import { createGame } from '../src/engine.js';
 import { combatOverlay } from '../src/combat.js';
@@ -60,6 +61,11 @@ test('src/sprites.json matches the character folders (run npm run sprites if thi
  assert.deepEqual(compactSprites(scanned),COMPACT);
  assert.deepEqual(expandSprites(COMPACT),scanned,'the compact manifest expands back to the scanned paths');
  for(const c of CHARACTERS){assert.equal(c.skins[0].id,'default',`${c.id}: default skin first`);assert.equal(c.sprites,c.skins[0].sprites);}
+});
+
+test('src/portraits.json matches the portraits folders, and every character has two portrait paths',()=>{
+ assert.deepEqual(scanPortraits(),PORTRAITS,'run npm run sprites');
+ for(const c of CHARACTERS){assert.equal(c.portraits.length,2,`${c.id}: no portraits`);if(PORTRAITS[c.id]===1)assert.equal(c.portraits[0],c.portraits[1]);}
 });
 
 test('folder rule: default/recolor/alternative skins, poses by _00…_05, other folders skipped',()=>{

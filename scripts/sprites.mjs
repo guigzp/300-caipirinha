@@ -3,7 +3,8 @@
 //
 // Layout: src/img/characters/<character>/<skin>/<anything>_NN.png
 //   skins:  default, recolor_NN, alternative_NN, alternative_NN_recolor_NN (any other folder with an
-//           idle picture is a skin too, listed last). A folder without an _00 picture (e.g. extras) is skipped.
+//           idle picture is a skin too, listed last). A folder without an _00 picture (e.g. extras) is skipped,
+//           and so is portraits/ (face pictures, not a skin).
 //   poses:  _00 idle, _01 attack, _02 sad (damage taken), _03 happy (evaded), _04 out (KO), _05 action (dice roll).
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
@@ -53,7 +54,7 @@ export function scanSprites(root = ROOT, BASE_DIR = BASE) {
   const out = {}, base = join(root, BASE_DIR);
   for (const character of dirs(base)) {
     const skins = [];
-    for (const id of dirs(join(base, character)).sort(byKey)) {
+    for (const id of dirs(join(base, character)).filter(d => d !== 'portraits').sort(byKey)) {
       const poses = {};
       for (const file of readdirSync(join(base, character, id)).sort()) {
         const m = IMAGE.exec(file), pose = m && POSE_CODES[+m[1]];
@@ -66,10 +67,26 @@ export function scanSprites(root = ROOT, BASE_DIR = BASE) {
   return out;
 }
 
+// Face pictures: src/img/characters/<character>/portraits/portrait_1.png, portrait_2.png, … → {character: count}.
+// Written to src/portraits.json; the roster grid shows portrait_1 and flips to portrait_2 on hover.
+export function scanPortraits(root = ROOT, BASE_DIR = BASE) {
+  const out = {}, base = join(root, BASE_DIR);
+  for (const character of dirs(base)) {
+    const dir = join(base, character, 'portraits');
+    let n = 0;
+    try { while (statSync(join(dir, `portrait_${n + 1}.png`)).isFile()) n++; } catch {}
+    if (n) out[character] = n;
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const manifest = scanSprites(ROOT), compact = compactSprites(manifest);
   // One character per line keeps the file small and its diffs readable.
   writeFileSync(join(ROOT, 'src/sprites.json'), '{\n' + Object.entries(compact).map(([c, skins]) => ` ${JSON.stringify(c)}: ${JSON.stringify(skins)}`).join(',\n') + '\n}\n');
   const n = Object.values(manifest).reduce((t, s) => t + s.length, 0);
   console.log(`src/sprites.json: ${Object.keys(manifest).length} sprite folders, ${n} skins`);
+  const portraits = scanPortraits(ROOT);
+  writeFileSync(join(ROOT, 'src/portraits.json'), JSON.stringify(portraits, null, 1) + '\n');
+  console.log(`src/portraits.json: ${Object.keys(portraits).length} folders with portraits`);
 }

@@ -142,6 +142,12 @@
 .rs-tile:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 0 #2d4a4f26}
 .rs-face{position:relative;flex:none;display:block;aspect-ratio:100/92;overflow:hidden;background:linear-gradient(180deg,#fff0 30%,color-mix(in srgb,var(--player,#c9d6cf),transparent 35%))}
 .rs-face img{position:absolute;left:-69%;top:calc(-60% - var(--lift,0) * .977%);width:230%;height:auto;pointer-events:none;user-select:none}
+/* Portrait tiles: a two-sided card, portrait_1 in front, portrait_2 behind; hover or focus flips it horizontally. */
+.rs-face.is-portrait{perspective:420px}
+.rs-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.rs-face.is-portrait img{left:50%;top:50%;width:124%;transform:translate(-50%,-50%);backface-visibility:hidden}
+.rs-face.is-portrait img.rs-back{transform:translate(-50%,-50%) rotateY(180deg)}
+.rs-tile:is(:hover,:focus-visible):not(:disabled) .rs-flip{transform:rotateY(180deg)}
 .rs-face .lb-mystery{position:absolute;inset:0;margin:auto;width:58%;height:auto;aspect-ratio:1}.rs-face .lb-mystery span{font-size:36px}
 .rs-tile>b{flex:none;padding:4px 4px 5px;font:800 13px/1.15 "Outfit",sans-serif;text-align:center;background:color-mix(in srgb,var(--player,#c9d6cf),#fff 45%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs-tile>em{position:absolute;top:5px;left:5px;padding:1px 6px;border-radius:7px;background:var(--ink);color:#fffaf0;font:900 10px "Outfit",sans-serif;font-style:normal;letter-spacing:.8px}
@@ -172,4 +178,4 @@
  .rs-tools{padding:10px 12px;gap:8px}.rs-search{flex-basis:100%}.rs-seg{flex:1}.rs-seg button{flex:1;padding:5px 4px}.rs-traits{flex-wrap:nowrap;overflow-x:auto;width:100%}.rs-trait{flex:none}
  .rs-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:12px}.rs-tile>b{font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){.rs-tile,.lb-browse{transition:none}}
+@media(prefers-reduced-motion:reduce){.rs-tile,.lb-browse,.rs-flip{transition:none}}

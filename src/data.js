@@ -2,12 +2,16 @@ import ROSTER from './characters.json' with { type: 'json' };
 import BESTIARY from './enemies.json' with { type: 'json' };
 import { SIGNATURES, PASSIVES } from './abilities.js';
 import COMPACT_SPRITES from './sprites.json' with { type: 'json' };
+import PORTRAITS from './portraits.json' with { type: 'json' };
 import { expandSprites } from './skins.js';
 // Sprites: src/img/characters/<folder>/<skin>/…_NN.png, listed in src/sprites.json by scripts/sprites.mjs
 // (npm run sprites). Every character has a "default" skin; the other skin folders (recolors,
 // alternatives) are picked in the lobby. A skin's poses map to files; a missing pose falls back to idle.
 export const SPRITES=expandSprites(COMPACT_SPRITES);
 export const skinsFor=folder=>SPRITES[folder]||[];
+// Portraits: src/img/characters/<folder>/portraits/portrait_N.png, counted in src/portraits.json by the same script.
+// Always two paths (the first reused when there's only one), or none when the folder has no portraits.
+export const portraitsFor=folder=>{const n=PORTRAITS[folder]||0,at=i=>`src/img/characters/${folder}/portraits/portrait_${i}.png`;return n?[at(1),at(n>1?2:1)]:[];};
 // The roster is data: src/characters.json. Each entry names its sprite folder, its stats, and a passive and
 // a signature from abilities.js with their parameters ("name", "icon" and "text" are display only;
 // everything else is a parameter). makeCharacter turns an entry into the flat shape the game and UI use.
@@ -15,7 +19,7 @@ const ability=(registry,{id,name,icon,text,...params},c)=>{const def=registry[id
   const p={...def.params,...params};return {id,params:p,name,icon,text:text??def.text(p,c)};};
 export function makeCharacter(e){
   const passive=ability(PASSIVES,e.passive,e),signature=ability(SIGNATURES,e.signature,e),skins=skinsFor(e.sprites||e.id).map(({id,name,top,poses})=>({id,name,top,sprites:poses}));
-  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),skins,sprites:skins[0]?.sprites||{},top:skins[0]?.top,...e.stats,
+  return {id:e.id,name:e.name,...(e.title?{title:e.title}:{}),skins,portraits:portraitsFor(e.sprites||e.id),sprites:skins[0]?.sprites||{},top:skins[0]?.top,...e.stats,
     passive:passive.name,description:passive.text,move:signature.name,moveIcon:signature.icon,moveText:signature.text,
     abilities:{passive:{id:passive.id,params:passive.params},signature:{id:signature.id,params:signature.params}}};
 }
