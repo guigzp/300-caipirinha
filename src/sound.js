@@ -1,6 +1,7 @@
+import {tileType} from './engine.js';
 const KEY='caipirinha.audio';
-const SAMPLES=new URL('./audio/sys/',import.meta.url);
-const CLIPS=['PLAYER1','PLAYER2','PLAYER3','PLAYER4','BONUS','DROP','DRAW','CHECK','BATTLE'];
+const SAMPLES=new URL('./audio/',import.meta.url);
+const CLIPS=['PLAYER1','PLAYER2','PLAYER3','PLAYER4','BONUS','DROP','DRAW','CHECK','BATTLE','se/HIT','se/EVASION','se/HEALING','se/CARDGET','se/NORMACLEAR','se/ENCOUNTER','se/DISCARD','se/WIN','se/BATTLEWIN'];
 const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:.45));
 
 export class SoundEffects{
@@ -26,10 +27,10 @@ export class SoundEffects{
    this.preload(CLIPS);
   }catch{}
  }
- // Recorded clips in src/audio/sys, decoded once and kept for reuse.
+ // Recorded clips in src/audio/sys (or src/audio/se for names given as 'se/NAME'), decoded once and kept for reuse.
  load(name){
   if(!this.samples.has(name)){
-   const ready=typeof fetch==='function'&&this.context?fetch(new URL(`${name}.oga`,SAMPLES)).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>this.context.decodeAudioData(b)).catch(()=>null):Promise.resolve(null);
+   const ready=typeof fetch==='function'&&this.context?fetch(new URL(`${name.includes('/')?name:`sys/${name}`}.oga`,SAMPLES)).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>this.context.decodeAudioData(b)).catch(()=>null):Promise.resolve(null);
    this.samples.set(name,ready);
   }
   return this.samples.get(name);
@@ -98,8 +99,6 @@ export class SoundEffects{
    case 'event':notes([587,784,988],.07,.23,.11);break;
    case 'whoosh':this.noise(t,.22,.07,2400);this.tone(300,t,.2,.05,'sine',900);break;
    case 'coin':this.tone(1568,t,.05,.06,'triangle',1760);this.tone(2093,t+.04,.07,.05,'triangle');break;
-   case 'fanfare':notes([523,659,784,1047],.09,.22,.12);notes([784,988,1175,1568],.09,.3,.08);this.noise(t+.36,.25,.05,5000);break;
-   case 'win':notes([523,659,784,1047,988,1175,1047],.12,.3,.13);break;
    default:return false;
   }
   return true;
@@ -107,25 +106,39 @@ export class SoundEffects{
  action(before,after,action){
   const played=!before.usedCard&&after.usedCard||after.battle?.used.some(id=>!before.battle?.used.includes(id));
   if(played)this.play('card');
-  else if(action.type==='discard'&&after.players[after.turn].hand.length<before.players[before.turn].hand.length)this.play('card');
+  else if(action.type==='discard'&&after.players[after.turn].hand.length<before.players[before.turn].hand.length)this.sample('se/DISCARD');
+  // Trading a card in at home for the special card throws that card away.
+  else if(action.type==='special'&&action.index!==undefined&&after.discard?.length>before.discard?.length)this.sample('se/DISCARD');
  }
  transition(before,after,action,{stars=true,panel=null,battle=true}={}){
   if(panel)this.sample(panel);
-  if(after.phase==='won'&&before.phase!=='won'){this.play('win');return;}
   const exchanges=after.battle?.exchanges||[],previous=before.battle?.exchanges?.length||0;
-  if(exchanges.length>previous){const hit=exchanges.at(-1);this.play(hit.damage?'hit':'evade',{damage:hit.damage});}
+  if(exchanges.length>previous)this.sample(exchanges.at(-1).damage?'se/HIT':'se/EVASION');
   else {const damage=after.players.reduce((max,p,i)=>Math.max(max,before.players[i].hp-p.hp),0);if(damage>0)this.play('hit',{damage});}
-  const knockedOut=after.players.some((p,i)=>p.hp===0&&before.players[i].hp>0)||after.battle&&before.battle&&[after.battle.first,after.battle.second].some((p,i)=>p.hp===0&&[before.battle.first,before.battle.second][i].hp>0);
-  if(knockedOut)this.play('ko',{delay:.13});
+  // A knockout inside a battle is a battle won; one outside it (a trap, a blast) keeps the plain KO sting.
+  const battleKO=!!(after.battle&&before.battle&&[after.battle.first,after.battle.second].some((p,i)=>p.hp===0&&[before.battle.first,before.battle.second][i].hp>0));
+  const knockedOut=battleKO||after.players.some((p,i)=>p.hp===0&&before.players[i].hp>0);
+  if(battleKO)this.sample('se/BATTLEWIN',{delay:.3});
+  else if(knockedOut)this.play('ko',{delay:.13});
   const home=after.homeArrival;
-  if(home&&(home.id!==before.homeArrival?.id||home.player!==before.homeArrival?.player))this.sample('CHECK');
-  if(after.players.some((p,i)=>p.norma>before.players[i].norma)){this.play('fanfare');return;}
-  if(battle&&after.battle&&!before.battle)this.sample('BATTLE');
-  if(action.type!=='card'&&after.players.some((p,i)=>p.hand.length>before.players[i].hand.length))this.sample('DRAW');
+  const arrived=home&&(home.id!==before.homeArrival?.id||home.player!==before.homeArrival?.player);
+  if(arrived)this.sample('CHECK');
+  if(after.phase==='won'&&before.phase!=='won'){this.sample('se/WIN',{delay:arrived?.35:0});return;}
+  if(after.players.some((p,i)=>p.norma>before.players[i].norma)){this.sample('se/NORMACLEAR',{delay:.35});return;}
+  // A Crab or Boss panel announces itself on landing; the fight starting is its own sound.
+  if(battle&&after.battle&&!before.battle){
+   const fighter=after.players[before.turn],panel=!after.battle.challenge&&['encounter','boss'].includes(tileType(after,fighter?.pos));
+   if(panel)this.sample('BATTLE');
+   this.sample('se/ENCOUNTER',{delay:panel?.3:0});
+  }
+  // Landing on a card panel announces the panel; getting the card is its own sound.
+  const mover=after.players[before.turn];
+  if(mover&&mover.pos!==before.players[before.turn].pos&&tileType(after,mover.pos)==='draw'&&after.draws?.some(d=>d.player===before.turn))this.sample('DRAW');
+  if(action.type!=='card'&&after.players.some((p,i)=>p.hand.length>before.players[i].hand.length))this.sample('se/CARDGET');
   const newFeedback=after.feedback&&after.feedback.id!==before.feedback?.id;
   if(newFeedback&&after.feedback.kind==='warp')this.play('warp');
   else if(after.players.some((p,i)=>p.pos!==before.players[i].pos))this.play('step');
-  if(after.players.some((p,i)=>p.hp>before.players[i].hp))this.play('heal');
+  if(after.players.some((p,i)=>p.hp>before.players[i].hp))this.sample('se/HEALING');
   const panelAction=['step','route','home','challenge','party','kiosk','warp','minigame'].includes(action.type);
   if(stars&&panelAction&&!before.battle&&!after.battle&&!knockedOut){const change=after.players[after.turn].stars-before.players[before.turn].stars;if(change)this.play(change>0?'gain':'lose');}
   if(after.chapter!==before.chapter&&after.started?.length)this.play('event');

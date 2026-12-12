@@ -82,7 +82,7 @@ function animateDraw(before,next,action,cards){
  ui.timer=setTimeout(showDrawCard,moved&&!reduced?ui.cardReveal.timing.step:0);
 }
 function showDrawCard(){
- ui.cardReveal.stage='reading';sound.play('card');ui.render();
+ ui.cardReveal.stage='reading';sound.sample('se/CARDGET');ui.render();
  ui.timer=setTimeout(leaveDrawCard,ui.cardReveal.timing.cardRead);
 }
 function leaveDrawCard(){
